@@ -6,9 +6,8 @@ from fractions import Fraction
 from math import floor
 from typing import Hashable, Iterable, TypeAlias
 
-from layout_common.hierarchy import DummyNode, validate_proper_hierarchy
-
 from . import constants
+from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
 Edge: TypeAlias = tuple[Node, Node]
@@ -36,10 +35,6 @@ def reduce_crossings(
     boundaries = defaultdict(list)
     for edge in edge_list:
         boundaries[node_layers[edge[0]]].append(edge)
-    # Section V-D contracts a singleton first level to the center. Its
-    # segments are straight spokes, with zero crossings and no parting.
-    if order and len(order[min(order)]) == 1:
-        boundaries.pop(min(order), None)
     inner_boundaries = {layer: [edge for edge in boundary if _is_inner(edge)]
                         for layer, boundary in boundaries.items()}
     winding = dict.fromkeys(edge_list, 0)
@@ -65,7 +60,7 @@ def reduce_crossings(
         if state in seen:
             break
         seen.add(state)
-        for downward in (True, False):
+        for downward in ((True,) if len(order) == 2 else (True, False)):
             dirty = set()
             levels = sorted(boundaries, reverse=not downward)
             for layer in levels:
@@ -73,11 +68,13 @@ def reduce_crossings(
                 previous_order = tuple(order[free_layer])
                 previous_winding = [winding[edge] for edge in boundaries[layer]]
                 if downward:
-                    _sift_boundary(order[layer], order[layer + 1], boundaries[layer], winding)
+                    _sift_boundary(order[layer], order[layer + 1], boundaries[layer], winding,
+                                   inner_weight=len(edge_list))
                 else:
                     reversed_edges = [(v, u) for u, v in boundaries[layer]]
                     reversed_winding = {(v, u): -winding[u, v] for u, v in boundaries[layer]}
-                    _sift_boundary(order[layer + 1], order[layer], reversed_edges, reversed_winding)
+                    _sift_boundary(order[layer + 1], order[layer], reversed_edges, reversed_winding,
+                                   inner_weight=len(edge_list))
                     winding.update({(v, u): -offset for (u, v), offset in reversed_winding.items()})
                 if tuple(order[free_layer]) != previous_order:
                     dirty.update((free_layer - 1, free_layer))
@@ -90,8 +87,7 @@ def reduce_crossings(
             if current < best_score:
                 best, best_winding, best_score = _copy_order(order), winding.copy(), current
 
-    # Algorithm 2 averages the signed span. Use the span of Eq. (4) in our
-    # counterclockwise angles: a clockwise rotation reduces it by r/n.
+    # Apply the two-level postprocessing along the hierarchy, inner to outer.
     for layer, boundary in sorted(boundaries.items()):
         balance_level_rotation(best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()))
 
@@ -113,7 +109,7 @@ def _order_dummy_chains(order, inner_boundaries):
     chain_order = {}
     for layer, nodes in order.items():
         for node in nodes:
-            if isinstance(node, DummyNode):
+            if is_dummy_node(node):
                 chain_order[node] = (
                     chain_order[predecessors[node]] if node in predecessors else len(chain_order)
                 )
@@ -137,21 +133,21 @@ def rotate_level(order, winding, layer, steps, incoming, outgoing):
 
 
 def balance_level_rotation(order, winding, level, incoming, outgoing):
-    """Rotate by the nearest position to the mean signed incoming span."""
+    """Compute the signed rotation printed in Algorithm 2, lines 4–9."""
     fixed, free = order[level - 1], order[level]
     fixed_pos = {node: i for i, node in enumerate(fixed)}
     free_pos = {node: i for i, node in enumerate(free)}
-    span = sum(Fraction(free_pos[v], len(free)) - Fraction(fixed_pos[u], len(fixed))
+    span = sum(Fraction(fixed_pos[u], len(fixed)) - Fraction(free_pos[v], len(free))
                + winding[u, v] for u, v in incoming)
     rotation = floor(span * len(free) / len(incoming) + Fraction(1, 2))
     rotate_level(order, winding, level, rotation, incoming, outgoing)
 
 
 def _is_inner(edge):
-    return all(isinstance(node, DummyNode) for node in edge)
+    return all(is_dummy_node(node) for node in edge)
 
 
-def _sift_boundary(fixed, free, edges, winding):
+def _sift_boundary(fixed, free, edges, winding, *, inner_weight=None):
     """One round of Algorithm 1, with the §5.1.1 inner crossing weight."""
     fixed_pos = {node: i for i, node in enumerate(fixed)}
     moving_pos = {node: i for i, node in enumerate(free)}
@@ -159,6 +155,8 @@ def _sift_boundary(fixed, free, edges, winding):
     for edge in edges:
         incident[edge[1]].append(edge)
     inner = {edge for edge in edges if _is_inner(edge)}
+    if inner_weight is None:
+        inner_weight = len(edges)
 
     def crossings(first, second):
         count = _crossings_from_signs(
@@ -166,7 +164,7 @@ def _sift_boundary(fixed, free, edges, winding):
             _sign(moving_pos[second[1]] - moving_pos[first[1]]),
             winding[second] - winding[first],
         )
-        return count * len(edges) if first in inner and second in inner else count
+        return count * inner_weight if first in inner and second in inner else count
 
     for node in tuple(free):
         moving = sorted(incident[node], key=lambda edge: fixed_pos[edge[0]])
@@ -182,7 +180,7 @@ def _sift_boundary(fixed, free, edges, winding):
         best_change = change = 0
         parting = 0
 
-        for position in range(max(1, len(free) - 1)):
+        for position in range(len(free) - 1):
             while parting < 2 * len(moving):
                 edge = moving[parting % len(moving)]
                 before = sum(crossings(edge, other) for other in edges if other != edge)

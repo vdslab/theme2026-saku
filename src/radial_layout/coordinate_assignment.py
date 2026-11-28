@@ -3,14 +3,12 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
 import math
-from statistics import median
 from typing import Hashable, Iterable, TypeAlias
 
-from layout_common.brandes_koepf import assign_within_layer_coordinates
-from layout_common.hierarchy import DummyNode
-
 from . import constants
-from .crossing_reduction import RadialEmbedding, balance_level_rotation, count_crossings, rotate_level
+from .brandes_koepf import assign_within_layer_coordinates
+from .crossing_reduction import RadialEmbedding, count_crossings, rotate_level
+from .dummy_insertion import is_dummy_node
 
 Node: TypeAlias = Hashable
 Point: TypeAlias = tuple[float, float]
@@ -63,7 +61,7 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) 
     order = {level: list(nodes) for level, nodes in sorted(embedding.order.items())}
     winding = embedding.winding.copy()
     node_layers = {node: level for level, nodes in order.items() for node in nodes}
-    dummies = {node for node in node_layers if isinstance(node, DummyNode)}
+    dummies = {node for node in node_layers if is_dummy_node(node)}
     if not node_layers:
         return RadialCoordinates({}, {}, {}, winding)
     boundaries = defaultdict(list)
@@ -79,22 +77,29 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) 
         for edge in boundaries[first + 1]:
             winding[edge] = 0
 
-    for level, nodes in order.items():
-        incoming = boundaries[level]
-        inner = [edge for edge in incoming if set(edge) <= dummies]
-        if not inner:
-            # A ray rotation on the previous level changes this band as
-            # well. Here there are no inner segments to constrain the ray.
-            if incoming and not (at_center and level == first + 1):
-                balance_level_rotation(order, winding, level, incoming, boundaries[level + 1])
-            continue
-        common = min(winding[edge] for edge in inner)
-        for edge in incoming:
+    inner_by_level = defaultdict(list)
+    for edge in inner_segments:
+        inner_by_level[node_layers[edge[1]]].append(edge)
+
+    def unwind(level):
+        common = min(winding[edge] for edge in inner_by_level[level])
+        for edge in boundaries[level]:
             winding[edge] -= common
+
+    # Algorithm 3 first unwinds every level. Only then move the rays.
+    inner_levels = sorted(inner_by_level)
+    for level in inner_levels:
+        unwind(level)
+    for level in inner_levels:
+        inner = inner_by_level[level]
+        if any(winding[edge] > 1 for edge in inner):
+            # The previous ray move can invalidate Lemma 5 for this band.
+            # Restore it by turning the whole outer subgraph (Algorithm 3).
+            unwind(level)
         wraps = {edge[1] for edge in inner if winding[edge] == 1}
         if wraps:
-            steps = max(i + 1 for i, node in enumerate(nodes) if node in wraps)
-            rotate_level(order, winding, level, steps, incoming, boundaries[level + 1])
+            steps = max(i + 1 for i, node in enumerate(order[level]) if node in wraps)
+            rotate_level(order, winding, level, steps, boundaries[level], boundaries[level + 1])
 
     radii = {
         level: gap * (level - first + (0 if at_center else 0.5)) for level in order
@@ -116,20 +121,7 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) 
     origin = min(horizontal.values(), default=0.0)
     angles = {node: start_angle + math.tau * (horizontal.get(node, origin) - origin) / period
               for node in node_layers}
-    aligned_levels = {node_layers[v] for _, v in inner_segments}
-    phase = 0.0
-    polar = {}
-    for level, nodes in order.items():
-        incoming = boundaries[level]
-        if incoming and level not in aligned_levels and radii[level - 1] > 0:
-            # In a band without an aligned dummy chain, rotate the entire
-            # outer drawing by the median signed angle after compaction.
-            # The common shift preserves intersection counts and minimizes
-            # summed angular travel in this band.
-            phase -= median(angles[v] - angles[u] + math.tau * winding[u, v]
-                            for u, v in incoming)
-        for node in nodes:
-            polar[node] = radii[level], angles[node] + phase
+    polar = {node: (radii[level], angles[node]) for node, level in node_layers.items()}
     cartesian = {node: (radius * math.cos(angle), radius * math.sin(angle))
                  for node, (radius, angle) in polar.items()}
     return RadialCoordinates(cartesian, polar, radii, winding)

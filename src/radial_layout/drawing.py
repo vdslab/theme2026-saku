@@ -2,6 +2,7 @@
 
 from . import constants
 
+from collections import defaultdict
 from collections.abc import Hashable, Mapping, Sequence
 from itertools import combinations
 import math
@@ -104,14 +105,14 @@ def create_radial_figure(
             )
         )
 
-    steps_by_band = _sampling_steps(polar_positions, winding)
+    steps_by_segment = _sampling_steps(polar_positions, winding)
     for original_edge in original_edges:
         layout_edge = (
             (original_edge[1], original_edge[0])
             if original_edge in reversed_edges
             else original_edge
         )
-        sampled = _sample_chain(chains[layout_edge], polar_positions, winding, steps_by_band)
+        sampled = _sample_chain(chains[layout_edge], polar_positions, winding, steps_by_segment)
         if original_edge in reversed_edges:
             sampled.reverse()
         _draw_sampled_edge(
@@ -148,10 +149,10 @@ def _sample_chain(
     chain: Sequence[Node],
     polar_positions: Mapping[Node, PolarPoint],
     winding: Mapping[Edge, int],
-    steps_by_band: Mapping[tuple[float, float], int] | None = None,
+    steps_by_segment: Mapping[Edge, int] | None = None,
 ) -> list[Point]:
-    if steps_by_band is None:
-        steps_by_band = _sampling_steps(
+    if steps_by_segment is None:
+        steps_by_segment = _sampling_steps(
             polar_positions, {edge: winding[edge] for edge in zip(chain, chain[1:])}
         )
     sampled: list[Point] = []
@@ -163,7 +164,7 @@ def _sample_chain(
             delta = 0.0
         else:
             delta = angle_end - angle_start + math.tau * winding[source, target]
-        steps = steps_by_band[radius_start, radius_end] if abs(delta) > 1e-12 else 1
+        steps = steps_by_segment[source, target]
         for step in range(int(segment_index > 0), steps):
             ratio = step / steps
             radius = radius_start + ratio * (radius_end - radius_start)
@@ -175,20 +176,40 @@ def _sample_chain(
 
 
 def _sampling_steps(polar_positions, winding):
-    steps_by_band = {}
+    steps_by_segment = {}
+    bands = defaultdict(list)
     for (u, v), offset in winding.items():
         inner, start = polar_positions[u]
         outer, end = polar_positions[v]
         span = abs(end - start + math.tau * offset) if inner else 0.0
+        if span == 0:
+            steps_by_segment[u, v] = 1
+            continue
         radial_level = outer / (outer - inner)
-        # Eq. (5), plus a sufficient bound for every chord to move strictly
-        # outward: r_next * cos(span / steps) > r_previous.
-        steps = max(1, math.ceil(radial_level * span / math.tau * constants.CURVE_SAMPLES_PER_TURN),
-                    math.ceil(span / constants.CURVE_MAX_ANGLE_STEP),
-                    math.floor(radial_level * span**2 / 2) + 1)
-        band = inner, outer
-        steps_by_band[band] = max(steps_by_band.get(band, 1), steps)
-    return steps_by_band
+        # Eq. (5) leaves rounding and the polyline implementation open.
+        # The second bound keeps each chord strictly outward in its ring.
+        steps_by_segment[u, v] = max(
+            math.ceil(radial_level * span / math.tau * constants.CURVE_SAMPLES_PER_TURN),
+            math.floor(radial_level * span**2 / 2) + 1,
+        )
+        steps = steps_by_segment[u, v]
+        bands[inner, outer].append(((u, v), start, end + math.tau * offset, span / steps))
+    for segments in bands.values():
+        coupled = nx.Graph()
+        for (a, a_start, a_end, a_step), (b, b_start, b_end, b_step) in combinations(segments, 2):
+            lower, upper = sorted((a_start - b_start, a_end - b_end))
+            # Both the true angle and the chord angle lie between its sample
+            # endpoints. A pair outside this error bound cannot change order.
+            error = a_step + b_step
+            if math.ceil((lower - error) / math.tau) <= math.floor((upper + error) / math.tau):
+                coupled.add_edge(a, b)
+        # Use matching radii only for spirals that can affect one another.
+        # Between matched samples, two outward chords can cross at most once.
+        for component in nx.connected_components(coupled):
+            steps = max(steps_by_segment[edge] for edge in component)
+            for edge in component:
+                steps_by_segment[edge] = steps
+    return steps_by_segment
 
 
 class _EdgeEnd(ConnectionStyle.Arc3):
