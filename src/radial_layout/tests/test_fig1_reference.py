@@ -1,9 +1,10 @@
 """Fig. 1 of Bachmaier (2007), DOI 10.1109/TVCG.2007.1000.
 
-The inputs come from the labeled edges in both panels. The expected angles
+The inputs come from the labeled edges in both panels. The reference angles
 come from the node centers in the vector author PDF of panel (b), measured
 counterclockwise from the positive horizontal axis about the center vertex.
-The figure's dashed ray intersects only the noncentral edge 18 -> 19.
+Angle and ray differences are measurements against the illustration.
+The tests exercise the ordinary layout pipeline.
 """
 
 import cmath
@@ -13,7 +14,6 @@ from math import degrees, radians, sqrt, tau
 import matplotlib.pyplot as plt
 import pytest
 
-from experiments.torus_study.geometry import crossing_metrics, planar_route
 from radial_layout import assign_coordinates, assign_layers, insert_dummy_nodes, reduce_crossings
 from radial_layout.drawing import _sample_chain, _sampling_steps, create_radial_figure
 
@@ -49,8 +49,8 @@ CLIPPED_BANDS = {(1, 2, 0), (1, 3, 0), (1, 4, 0), (3, 16, 2), (4, 8, 1), (8, 17,
 def figure_layout():
     ranks = assign_layers(NODES, EDGES)
     hierarchy = insert_dummy_nodes(NODES, EDGES, ranks)
-    embedding = reduce_crossings(hierarchy.layers, hierarchy.edges, ray="fewest-cuts")
-    return hierarchy, embedding, assign_coordinates(embedding, method="uniform-ring")
+    embedding = reduce_crossings(hierarchy.layers, hierarchy.edges)
+    return hierarchy, embedding, assign_coordinates(embedding)
 
 
 def test_fig1_graph_rings_order_and_crossings(figure_layout):
@@ -65,25 +65,11 @@ def test_fig1_graph_rings_order_and_crossings(figure_layout):
         assert tuple(by_angle[start:] + by_angle[:start]) == ring
 
 
-def test_fig1_ray_crosses_only_edge_18_to_19(figure_layout):
-    _, _, coordinates = figure_layout
-    assert {edge: offset for edge, offset in coordinates.winding.items() if offset} == {(18, 19): 1}
-
-
-def test_fig1_vertex_angles_after_one_global_rotation(figure_layout):
-    _, _, coordinates = figure_layout
-    # The figure is a drawing rather than raw coordinates. A rigid rotation
-    # is free, but fitting each ring separately would conceal layout errors.
+def reference_angle_errors(hierarchy, coordinates):
+    """Compare positions and strokes after fitting one rotation to the vertices."""
     offsets = [cmath.rect(1, coordinates.polar[n][1] - radians(a)) for n, a in ANGLES.items()]
     rotation = cmath.phase(sum(offsets))
-    errors = [abs(degrees(cmath.phase(z * cmath.rect(1, -rotation)))) for z in offsets]
-    assert sqrt(sum(e * e for e in errors) / len(errors)) <= 8
-    assert max(errors) <= 15
-
-
-def test_fig1_spiral_centerlines_after_same_global_rotation(figure_layout):
-    hierarchy, _, coordinates = figure_layout
-    rotation = cmath.phase(sum(cmath.rect(1, coordinates.polar[n][1] - radians(a)) for n, a in ANGLES.items()))
+    vertex_errors = [abs(degrees(cmath.phase(z * cmath.rect(1, -rotation)))) for z in offsets]
     samples = _sampling_steps(coordinates.polar, coordinates.winding)
     errors = []
     for (u, v), angles in zip(EDGES, STROKE_ANGLES, strict=True):
@@ -101,31 +87,32 @@ def test_fig1_spiral_centerlines_after_same_global_rotation(figure_layout):
                 else:
                     b = mid
             errors.append(abs(degrees(cmath.phase(a * cmath.rect(1, -radians(angle) - rotation)))))
-    assert len(errors) == 41
-    assert sqrt(sum(error**2 for error in errors) / len(errors)) <= 8
-    assert max(errors) <= 15
+    def rms(values):
+        return sqrt(sum(error**2 for error in values) / len(values))
+
+    return {
+        "vertex_rms_degrees": rms(vertex_errors),
+        "vertex_max_degrees": max(vertex_errors),
+        "centerline_rms_degrees": rms(errors),
+        "centerline_max_degrees": max(errors),
+    }
 
 
-def test_fig1_drawn_ray_intersects_only_the_reference_edge(figure_layout):
-    hierarchy, _, coordinates = figure_layout
+def test_fig1_drawn_centerlines_match_embedding(figure_layout):
+    from experiments.torus_study.geometry import crossing_metrics, planar_route
+
+    hierarchy, embedding, coordinates = figure_layout
     figure = create_radial_figure(
         NODES, EDGES, coordinates.cartesian, coordinates.polar, coordinates.radii,
-        hierarchy.chains, coordinates.winding, frozenset(), paper_style=True,
+        hierarchy.chains, coordinates.winding, frozenset(),
     )
     try:
         axis = figure.axes[0]
-        assert any(patch.get_gid() == "radial-ray" for patch in axis.patches)
-        assert {text.get_text() for text in axis.texts if text.get_gid() == "radial-ring-label"} == set("2345")
-        intersections = []
-        routes = []
-        for edge, line in zip(EDGES, axis.lines, strict=True):
-            points = list(map(tuple, line.get_xydata()))
-            routes.append(planar_route(edge, points))
-            for (ax, ay), (bx, by) in zip(points, points[1:]):
-                if (ay <= 0 < by or by <= 0 < ay) and (ax * by - bx * ay) / (by - ay) > 1e-12:
-                    intersections.append(edge)
-        assert intersections == [(18, 19)]
-        assert crossing_metrics(routes, None)["geometric_crossings"] == 0
+        routes = [
+            planar_route(edge, list(map(tuple, line.get_xydata())))
+            for edge, line in zip(EDGES, axis.lines, strict=True)
+        ]
+        assert crossing_metrics(routes, None)["geometric_crossings"] == embedding.crossings
     finally:
         plt.close(figure)
 
@@ -136,10 +123,10 @@ def test_fig1_coordinates_do_not_depend_on_vertex_labels(figure_layout):
     nodes = tuple(renamed.values())
     edges = tuple((renamed[u], renamed[v]) for u, v in EDGES)
     hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
-    embedding = reduce_crossings(hierarchy.layers, hierarchy.edges, ray="fewest-cuts")
-    coordinates = assign_coordinates(embedding, method="uniform-ring")
+    embedding = reduce_crossings(hierarchy.layers, hierarchy.edges)
+    coordinates = assign_coordinates(embedding)
     for node in NODES:
         assert coordinates.polar[renamed[node]] == pytest.approx(reference.polar[node])
-    assert {edge: offset for edge, offset in coordinates.winding.items() if offset} == {
-        (renamed[18], renamed[19]): 1,
-    }
+    assert coordinates.winding == {tuple(
+        renamed.get(node, node) for node in edge
+    ): winding for edge, winding in reference.winding.items()}

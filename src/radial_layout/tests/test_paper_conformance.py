@@ -60,7 +60,7 @@ def test_algorithm_2_uses_the_printed_average(source, target, expected_order, ex
     order = {0: list("ab"), 1: list("xyz")}
     edge = source, target
     winding = {edge: 0}
-    crossing.balance_level_rotation(order, winding, 1, [edge], [])
+    crossing.balance_level_rotation(order, winding, 1, [edge], [], angle_difference="printed")
     assert order[1] == expected_order
     assert winding[edge] == expected_offset
 
@@ -77,6 +77,19 @@ def test_algorithm_2_geometric_average_can_shorten_a_spiral():
     assert coordinates.polar["a"][1] == pytest.approx(coordinates.polar["y"][1])
 
 
+def test_algorithm_2_default_minimizes_the_absolute_mean_signed_span():
+    order = {0: list("abcd"), 1: list("xyz")}
+    edges = (("a", "z"), ("b", "z"), ("a", "y"))
+    winding = {edge: 0 for edge in edges}
+    crossing.balance_level_rotation(order, winding, 1, edges, ())
+    signed_mean = sum(
+        Fraction(order[1].index(v), len(order[1])) - Fraction(order[0].index(u), len(order[0]))
+        + winding[u, v]
+        for u, v in edges
+    ) / len(edges)
+    assert abs(signed_mean) <= Fraction(1, 2 * len(order[1]))
+
+
 def test_algorithm_1_accepts_the_initial_embedding_windings(monkeypatch):
     layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
     edges = (("a", "z"), ("b", "x"), ("c", "y"))
@@ -88,17 +101,6 @@ def test_algorithm_1_accepts_the_initial_embedding_windings(monkeypatch):
     assert calls[0] == initial
     assert embedding.crossings == crossing.count_crossings(layers, edges, initial) == 0
     assert initial["a", "z"] == -1
-
-
-def test_ray_selection_preserves_crossings_and_uses_the_fewest_cuts(monkeypatch):
-    layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
-    edges = (("a", "z"), ("b", "x"), ("c", "y"))
-    initial = {("a", "z"): -1, ("b", "x"): 0, ("c", "y"): 0}
-    monkeypatch.setattr(crossing, "_sift_boundary", lambda *args, **kwargs: None)
-    embedding = crossing.reduce_crossings(layers, edges, initial_winding=initial, ray="fewest-cuts")
-    assert embedding.order == {0: layers[0], 1: ("z", "x", "y")}
-    assert set(embedding.winding.values()) == {0}
-    assert embedding.crossings == crossing.count_crossings(embedding.order, edges, embedding.winding) == 0
 
 
 def test_sweeps_restart_from_the_best_half_round_and_stop_at_a_plateau(monkeypatch):
@@ -114,7 +116,7 @@ def test_sweeps_restart_from_the_best_half_round_and_stop_at_a_plateau(monkeypat
             free[:] = ["x", "y", "z"]
 
     monkeypatch.setattr(crossing, "_sift_boundary", sweep)
-    embedding = crossing.reduce_crossings(layers, edges, rounds=10, ray="fewest-cuts")
+    embedding = crossing.reduce_crossings(layers, edges, rounds=10)
     assert starts == [layers[1], ("y", "x", "z")]
     assert embedding.crossings == 1
 
@@ -206,16 +208,6 @@ def test_sections_v_b_to_v_d_do_not_rotate_bands_without_inner_segments():
     assert coordinates.winding == winding
     for node, expected in {"a": (0.5, 0), "b": (0.5, pi), "x": (1.5, pi / 3), "y": (1.5, 2 * pi / 3)}.items():
         assert coordinates.polar[node] == pytest.approx(expected)
-
-
-def test_uniform_ring_refinement_anchors_the_densest_ring():
-    order = {0: ("root",), 1: ("a", "b", "c"), 2: ("p", "q", "r", "s")}
-    winding = dict.fromkeys((("root", "a"), ("root", "b"), ("root", "c"),
-                            ("a", "p"), ("a", "q"), ("b", "r"), ("c", "s")), 0)
-    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0), method="uniform-ring")
-    assert [coordinates.polar[v][1] for v in order[2]] == pytest.approx([pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4])
-    assert [coordinates.polar[v][1] for v in order[1]] == pytest.approx([pi / 2, 5 * pi / 4, 7 * pi / 4])
-    assert coordinates.winding == winding
 
 
 def test_bk_compacts_blocks_inside_each_class_before_shifting_classes():

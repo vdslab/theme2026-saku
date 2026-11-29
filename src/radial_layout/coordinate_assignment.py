@@ -6,7 +6,6 @@ import math
 from typing import Hashable, Iterable, TypeAlias
 
 from . import constants
-from .angular_refinement import refine_angles
 from .brandes_koepf import assign_within_layer_coordinates
 from .crossing_reduction import RadialEmbedding, rotate_level
 from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
@@ -14,7 +13,7 @@ from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 Node: TypeAlias = Hashable
 Point: TypeAlias = tuple[float, float]
 PolarPoint: TypeAlias = tuple[float, float]
-COORDINATE_METHODS = ("brandes-koepf", "brandes-koepf-overview", "uniform-ring")
+COORDINATE_METHODS = ("brandes-koepf", "brandes-koepf-overview")
 
 
 @dataclass(frozen=True)
@@ -43,7 +42,7 @@ def assign_coordinates(
     if isinstance(layers, RadialEmbedding):
         return _draw_embedding(layers, layer_gap, start_angle, method)
     if method != "brandes-koepf":
-        raise ValueError("angular refinement requires an embedding")
+        raise ValueError("this coordinate method requires an embedding")
 
     if inner_radius <= 0 or layer_gap <= 0:
         raise ValueError("inner_radius and layer_gap must be positive")
@@ -128,8 +127,6 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
     )
     origin = min(horizontal.values(), default=0.0)
     angles = {node: math.tau * (value - origin) / period for node, value in horizontal.items()}
-    if method == "uniform-ring":
-        angles = refine_angles(remaining, uncut_edges, dummies, angles)
     polar = {node: (radii[level], start_angle + angles.get(node, 0.0)) for node, level in node_layers.items()}
     cartesian = {node: (radius * math.cos(angle), radius * math.sin(angle))
                  for node, (radius, angle) in polar.items()}

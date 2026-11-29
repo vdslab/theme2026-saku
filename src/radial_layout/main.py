@@ -7,7 +7,7 @@ from generator.dag import generate_dag
 
 from .constants import CURVE_SAMPLES_PER_TURN, DEFAULT_DAG_EDGE_PROBABILITY, DEFAULT_ROUNDS, DEFAULT_SEED, DEFAULT_SIZE
 from .coordinate_assignment import COORDINATE_METHODS, assign_coordinates
-from .crossing_reduction import CROSSING_METHODS, RAY_POLICIES, count_crossings, reduce_crossings
+from .crossing_reduction import CROSSING_METHODS, count_crossings, reduce_crossings
 from .drawing import draw_radial_graph
 from .dummy_insertion import insert_dummy_nodes
 from .layer_assignment import DEFAULT_LAYER_WIDTH, LAYERING_METHODS, assign_layers
@@ -31,9 +31,8 @@ def parse_arguments() -> argparse.Namespace:
         default=DEFAULT_ROUNDS,
         help=f"crossing-reduction rounds (default: {DEFAULT_ROUNDS})",
     )
-    parser.add_argument("--ray", choices=RAY_POLICIES, default=RAY_POLICIES[0])
     parser.add_argument("--crossing", choices=CROSSING_METHODS, default=CROSSING_METHODS[0])
-    parser.add_argument("--angle-difference", choices=("printed", "geometric"), default="printed")
+    parser.add_argument("--angle-difference", choices=("printed", "geometric"), default="geometric")
     parser.add_argument("--exclude-center-spokes", action="store_true",
                         help="omit spokes of a singleton center from crossing reduction")
     parser.add_argument("--coordinates", choices=COORDINATE_METHODS, default=COORDINATE_METHODS[0])
@@ -59,7 +58,6 @@ def main() -> None:
         hierarchy.layers,
         hierarchy.edges,
         rounds=args.rounds,
-        ray=args.ray,
         method=args.crossing,
         angle_difference=args.angle_difference,
         exclude_center_spokes=args.exclude_center_spokes,

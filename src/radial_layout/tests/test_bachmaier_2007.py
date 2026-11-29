@@ -61,7 +61,7 @@ def test_center_edges_are_straight_even_when_offset_was_nonzero():
 
 def test_postprocessing_uses_the_printed_algorithm_2_sign():
     layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
-    embedding = reduce_crossings(layers, (("a", "y"),))
+    embedding = reduce_crossings(layers, (("a", "y"),), angle_difference="printed")
     # The one-sided search keeps the zero-crossing input on a tie;
     # Algorithm 2 then rotates by -1 for the edge a -> y.
     assert embedding.order[1] == ("z", "x", "y")

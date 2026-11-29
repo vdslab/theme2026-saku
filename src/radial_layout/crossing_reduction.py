@@ -5,7 +5,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from math import atan2, cos, floor, fsum, hypot, sin, tau
-from statistics import median_high
 from typing import Hashable, Iterable, TypeAlias
 
 import numpy as np
@@ -15,7 +14,6 @@ from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
 Edge: TypeAlias = tuple[Node, Node]
-RAY_POLICIES = ("paper", "fewest-cuts")
 CROSSING_METHODS = ("sifting", "cartesian-barycenter", "cartesian-median")
 
 
@@ -32,8 +30,7 @@ def reduce_crossings(
     *,
     rounds: int = constants.DEFAULT_ROUNDS,
     initial_winding: Mapping[Edge, int] | None = None,
-    angle_difference: str = "printed",
-    ray: str = "paper",
+    angle_difference: str = "geometric",
     method: str = "sifting",
     exclude_center_spokes: bool = False,
 ) -> RadialEmbedding:
@@ -42,14 +39,11 @@ def reduce_crossings(
         raise ValueError("rounds must be positive")
     if angle_difference not in ("printed", "geometric"):
         raise ValueError("angle_difference must be 'printed' or 'geometric'")
-    if ray not in RAY_POLICIES:
-        raise ValueError(f"unknown ray policy: {ray!r}")
     if method not in CROSSING_METHODS:
         raise ValueError(f"unknown crossing reduction method: {method!r}")
     edge_list = tuple(dict.fromkeys(edges))
     order = {layer: list(nodes) for layer, nodes in sorted(layers.items())}
     node_layers = validate_proper_hierarchy(order, edge_list)
-    input_position = {node: i for level in order.values() for i, node in enumerate(level)}
     boundaries = defaultdict(list)
     for edge in edge_list:
         boundaries[node_layers[edge[0]]].append(edge)
@@ -135,60 +129,9 @@ def reduce_crossings(
                 best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
                 angle_difference=angle_difference,
             )
-    if ray == "fewest-cuts":
-        _minimize_ray_cuts(best, best_winding, boundaries, input_position)
 
     frozen = {layer: tuple(nodes) for layer, nodes in best.items()}
     return RadialEmbedding(frozen, best_winding, best_score[1])
-
-
-def _minimize_ray_cuts(order, winding, boundaries, input_position):
-    """Choose ring cuts without changing cyclic order or crossings."""
-    if not order:
-        return
-    first_level = min(order)
-    first_is_center = len(order[first_level]) == 1
-    choices = {}
-    previous = {0: (0, ())}
-    for level, nodes in order.items():
-        source_positions = {u: i for i, u in enumerate(order.get(level - 1, ()))}
-        target_positions = {v: i for i, v in enumerate(nodes)}
-        band = boundaries.get(level - 1, ())
-        inner_indices = [i for i, edge in enumerate(band) if _is_inner(edge)]
-        current = {}
-        choices[level] = {}
-        for cut in range(max(1, len(nodes))):
-            tie = input_position[nodes[cut]] if nodes else 0
-            candidates = []
-            for source_cut, (prior_cost, prior_tie) in previous.items():
-                offsets = [winding[u, v] + (source_positions[u] < source_cut) - (target_positions[v] < cut)
-                           for u, v in band]
-                if inner_indices:
-                    shift = offsets[inner_indices[0]]
-                    if any(offsets[i] != shift for i in inner_indices):
-                        continue
-                else:
-                    shift = median_high(offsets) if offsets else 0
-                cost = sum(abs(offset - shift) for offset in offsets)
-                if first_is_center and level == first_level + 1:
-                    cost = 0  # The drawing flattens the center spokes.
-                candidates.append((prior_cost + cost, prior_tie + (tie,), source_cut, shift))
-            if candidates:
-                cost, ties, source_cut, shift = min(candidates)
-                current[cut] = cost, ties
-                choices[level][cut] = source_cut, shift
-        if not current:
-            return  # The input has no ray that avoids all inner segments.
-        previous = current
-
-    cut = min(previous, key=previous.__getitem__)
-    for level in reversed(order):
-        source_cut, shift = choices[level][cut]
-        inbound = boundaries.get(level - 1, ())
-        rotate_level(order, winding, level, cut, inbound, boundaries.get(level, ()))
-        for edge in inbound:
-            winding[edge] -= shift
-        cut = source_cut
 
 
 def _order_dummy_chains(order, inner_boundaries):
@@ -228,13 +171,15 @@ def rotate_level(order, winding, layer, steps, incoming, outgoing):
         winding[edge] += turns + (edge[0] in moved)
 
 
-def balance_level_rotation(order, winding, level, incoming, outgoing, *, angle_difference="printed"):
+def balance_level_rotation(order, winding, level, incoming, outgoing, *, angle_difference="geometric"):
     """Balance a band using Algorithm 2 or the signed span in Eq. (4)."""
     fixed, free = order[level - 1], order[level]
     fixed_pos = {node: i for i, node in enumerate(fixed)}
     free_pos = {node: i for i, node in enumerate(free)}
     if angle_difference not in ("printed", "geometric"):
         raise ValueError("angle_difference must be 'printed' or 'geometric'")
+    # A clockwise rotation by k slots subtracts k / len(free) from each
+    # signed span in Eq. (4). Round the mean to the nearest such rotation.
     sign = 1 if angle_difference == "geometric" else -1
     span = sum(sign * (Fraction(free_pos[v], len(free)) - Fraction(fixed_pos[u], len(fixed)))
                + winding[u, v] for u, v in incoming)

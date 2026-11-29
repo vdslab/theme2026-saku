@@ -4,7 +4,7 @@
 
 1. CLI は単純な DAG を生成します。§III の最長経路法でシンクを最外層に揃えるか、放射型 Coffman–Graham 法で第 `i` 層に最大 `W*i` 個の実頂点を置きます。Coffman–Graham の番号付けでは推移辺を除き、同点は頂点の入力順で決めます。どちらの方式でも元の全辺を保持し、長辺をまたぐ各層にダミーを挿入します。
 2. §IV-A と Algorithm 1 で辺対の交差、隣接交換、parting を評価します。二層では内層を固定し、多層では外向き・内向きに掃引します。内部区間同士の交差は §V-A1 に従って探索対象の区間数で重み付けします。§IV-B/C のデカルト重心・中央値も `--crossing` で選べます。
-3. Algorithm 2 は既定で印字式 `αu − αv + 2πψ(e)` の平均を使います。`--angle-difference geometric` では式 (4) の符号 `αv − αu + 2πψ(e)` を使います。どちらも回転量を `floor(r + 0.5)` 相当に丸めます。
+3. Algorithm 2 の本文が平均する螺旋の符号付き角度幅には、式 (4) の `αv − αu + 2πψ(e)` を使います。この符号で回転後の平均角度幅の絶対値が最小になります。印字式の `αu − αv + 2πψ(e)` は `--angle-difference printed` で確認できます。回転量は `floor(r + 0.5)` 相当に丸めます。
 4. §V-B の Algorithm 3 で全対象層の共通巻きを除いてから、内側からレイを回します。レイ移動で直後の内部区間の巻きが `+1` を超えた場合は、その境界に Algorithm 3 を再適用します。巻き 0 の区間を Brandes–Köpf 法で配置し、半径に反比例した同層間隔を極座標に変換します。最内層が 1 頂点ならこの工程で中心へ置き、その辺を直線にします。`--exclude-center-spokes` は座標割当より前に、その辺を交差削減から外します。`--coordinates brandes-koepf-overview` は §V-A2 の概説に合わせ、クラス間圧縮より前にブロック全体の最長路を使います。 [水平圧縮の原典](https://kim246.wwwdns.kim.uni-konstanz.de/publications/bk-fshca-01.pdf) · [クラス間シフトの訂正](https://arxiv.org/abs/2008.01252)
 5. 式 (4) の螺旋を折れ線近似します。式 (5) の品質係数は既定 24 で、`--quality` で変更できます。必要に応じて弦が半径方向に単調になる分割数まで増やし、折れ線近似で角度順が入れ替わり得る区間は共通の半径刻みを使います。
 
@@ -18,12 +18,13 @@ PYTHONPATH=src MPLBACKEND=Agg ./theme2026-saku/bin/python -m radial_layout \
   --save radial-example.png --no-show
 ```
 
-## Fig. 1(b) の再現
+## Fig. 1(b) を入力とした検証
 
-[Fig. 1(a)・(b)](https://www.infosun.fim.uni-passau.de/~chris/down/RadialVisualization.pdf#page=2) のベクトル図版から共通の DAG を読み取り、[回帰テスト](tests/test_fig1_reference.py) に保存しました。23 頂点、36 辺、5 層で、長辺を分割すると 5 ダミー・41 区間です。
+[著者公開の Fig. 1(a)・(b)](https://www.infosun.fim.uni-passau.de/~chris/down/RadialVisualization.pdf#page=2) から読み取った 23 頂点・36 辺の DAG を、通常の最長経路法、radial sifting、Brandes–Köpf に通します。回帰テストでは、5 層と各リングの頂点の循環順、中心線の交差 0、頂点のラベル変更に対する不変性を確認します。
 
-- `--ray fewest-cuts` は、埋め込みの循環順と交差数を保ち、内部区間の巻きが 0 になるレイの中で総通過回数を最小にします。同数なら各層の入力順で決めます。
-- `--coordinates uniform-ring` は、頂点数が最大のリングを等間隔に置き、巻き 0 の各辺の角度差の二乗和を端点の次数の積で重み付けして最小化します。連続するダミーは同じ角度に置きます。循環順が変わる候補は破棄します。これは図版の配置から推定した手順です。
-- `--paper-style` は白抜き頂点、リング番号、破線のレイを描きます。Fig. 1(b) のテストは、同じ全体回転を使って頂点角度と各 proper 区間の中心線を比較し、交差数とレイを横切る辺も照合します。
+図版のレイ通過辺は `18→19` です。通常経路の出力で巻き数が 0 でない辺は `8→16` と `16→23` です。図全体を一度だけ回転して合わせると、頂点の角度差は RMS 13.29°・最大 26.50°、41 区間の中心線では RMS 13.05°・最大 26.51° です。図版の座標やレイ位置を決めた設定は確認できていないため、これらの測定値は回帰テストの合否条件から外しています。
 
-この組み合わせでは、Fig. 1(b) と交差 0、レイ通過 1 本（`18→19`）、全リングの頂点循環順が一致します。頂点角度差は RMS 4.03°・最大 11.55°、41 区間の中心線の角度差は RMS 3.93°・最大 12.47° です。図版には小さな半径差もあり、印刷時の頂点中心と描画座標の間には差が残ります。
+```sh
+PYTHONPATH=src MPLBACKEND=Agg ./theme2026-saku/bin/python \
+  experiments/measure_radial_fig1.py --output tmp/radial-fig1-standard
+```
