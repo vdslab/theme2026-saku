@@ -7,7 +7,12 @@ from typing import Hashable, Iterable, TypeAlias
 
 from . import constants
 from .brandes_koepf import assign_within_layer_coordinates
-from .crossing_reduction import RadialEmbedding, balance_level_rotation, rotate_level
+from .crossing_reduction import (
+    RadialEmbedding,
+    balance_level_rotation,
+    rotate_level,
+    tighten_band_windings,
+)
 from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
@@ -154,6 +159,18 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
     polar = {node: (radii[level], start_angle + angles.get(node, 0.0)) for node, level in node_layers.items()}
     cartesian = {node: (radius * math.cos(angle), radius * math.sin(angle))
                  for node, (radius, angle) in polar.items()}
+    for level in sorted(order):
+        if level == first or radii[level - 1] == 0 or not boundaries[level]:
+            continue
+        tighten_band_windings(
+            order[level - 1],
+            order[level],
+            boundaries[level],
+            winding,
+            angles=angles,
+            allow_crossing_reduction=False,
+            max_abs_winding=1,
+        )
     return RadialCoordinates(cartesian, polar, radii, winding)
 
 

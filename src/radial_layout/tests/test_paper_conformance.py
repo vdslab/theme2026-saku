@@ -369,3 +369,46 @@ def test_global_angle_span_stays_within_single_turn_across_shifted_layers():
     angles = [angle for _, angle in coordinates.polar.values()]
     assert max(angles) - min(angles) < tau
     assert all(0.0 <= angle < tau for angle in angles)
+
+
+def test_assign_coordinates_tightens_crossing_preserving_wrapped_edges():
+    order = {0: ("u0", "u1", "u2", "u3", "u4"), 1: ("v0",)}
+    edges = (("u0", "v0"), ("u1", "v0"), ("u4", "v0"))
+    winding = dict.fromkeys(edges, 0)
+    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0), layer_gap=1, start_angle=0)
+    assert coordinates.winding["u4", "v0"] == 1
+    assert count_crossings(order, edges, coordinates.winding) == 0
+    span = abs((coordinates.polar["v0"][1] - coordinates.polar["u4"][1] + tau * coordinates.winding["u4", "v0"]) / tau)
+    assert span < 0.5
+
+
+def test_ws_20_4_1_has_no_improvable_long_windings():
+    from radial_layout.cycle_removal import remove_cycles
+    from radial_layout.dummy_insertion import is_dummy_node
+    from radial_layout.random_graph import generate_watts_strogatz_digraph
+
+    nodes, edges = generate_watts_strogatz_digraph(20, 1, neighbor_count=4, rewiring_probability=0.3)
+    dag = remove_cycles(nodes, edges)
+    hierarchy = insert_dummy_nodes(nodes, dag.edges, assign_layers(nodes, dag.edges))
+    embedding = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
+    coordinates = assign_coordinates(embedding)
+    max_turns = max(
+        abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * w) / tau)
+        for (u, v), w in coordinates.winding.items()
+        if coordinates.polar[u][0] > 0
+    )
+    assert max_turns < 0.55
+    order_after = {
+        lvl: sorted(ns, key=lambda n: coordinates.polar[n][1]) for lvl, ns in embedding.order.items()
+    }
+    base_crossings = count_crossings(order_after, hierarchy.edges, coordinates.winding)
+    for (u, v), w in coordinates.winding.items():
+        if is_dummy_node(u) and is_dummy_node(v) or coordinates.polar[u][0] == 0:
+            continue
+        t0 = abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * w) / tau)
+        for dw in (-1, 1):
+            t1 = abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * (w + dw)) / tau)
+            if t1 < t0 - 1e-6:
+                alt = coordinates.winding.copy()
+                alt[u, v] = w + dw
+                assert count_crossings(order_after, hierarchy.edges, alt) > base_crossings
