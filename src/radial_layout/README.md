@@ -2,13 +2,13 @@
 
 [原論文](https://doi.org/10.1109/TVCG.2007.1000) の最長経路階層割当と radial sifting を既定で使います。§IV-E の比較では radial sifting の残存交差数が最少でした。論文の二層ベンチマークに使われた Java 版と元のグラフ集合は特定できていません。公開 Gravisto の 2018 年版との照合は [esa の先行監査](https://vdslab.esa.io/posts/9259) を参照してください。
 
-1. CLI は単純な DAG を生成します。§III の最長経路法でシンクを最外層に揃えるか、放射型 Coffman–Graham 法で第 `i` 層に最大 `W*i` 個の実頂点を置きます。Coffman–Graham の番号付けでは推移辺を除き、同点は頂点の入力順で決めます。どちらの方式でも元の全辺を保持し、長辺をまたぐ各層にダミーを挿入します。
+1. CLI の既定は単純 DAG です。`--graph ws` で Watts–Strogatz グラフに切り替えると、閉路を解消するため一部の辺を一時反転し、描画時に矢印の向きを戻します。§III の最長経路法でシンクを最外層に揃えるか、放射型 Coffman–Graham 法で第 `i` 層に最大 `W*i` 個の実頂点を置きます。Coffman–Graham の番号付けでは推移辺を除き、同点は頂点の入力順で決めます。どちらの方式でも元の全辺を保持し、長辺をまたぐ各層にダミーを挿入します。
 2. §IV-A と Algorithm 1 で辺対の交差、隣接交換、parting を評価します。二層では内層を固定し、多層では外向き・内向きに掃引します。内部区間同士の交差は §V-A1 に従って探索対象の区間数で重み付けします。§IV-B/C のデカルト重心・中央値も `--crossing` で選べます。
 3. Algorithm 2 の本文が平均する螺旋の符号付き角度幅には、式 (4) の `αv − αu + 2πψ(e)` を使います。この符号で回転後の平均角度幅の絶対値が最小になります。印字式の `αu − αv + 2πψ(e)` は `--angle-difference printed` で確認できます。回転量は `floor(r + 0.5)` 相当に丸めます。
 4. §V-B の Algorithm 3 で全対象層の共通巻きを除いてから、内側からレイを回します。レイ移動で直後の内部区間の巻きが `+1` を超えた場合は、その境界に Algorithm 3 を再適用します。巻き 0 の区間を Brandes–Köpf 法で配置し、半径に反比例した同層間隔を極座標に変換します。最内層が 1 頂点ならこの工程で中心へ置き、その辺を直線にします。`--exclude-center-spokes` は座標割当より前に、その辺を交差削減から外します。`--coordinates brandes-koepf-overview` は §V-A2 の概説に合わせ、クラス間圧縮より前にブロック全体の最長路を使います。 [水平圧縮の原典](https://kim246.wwwdns.kim.uni-konstanz.de/publications/bk-fshca-01.pdf) · [クラス間シフトの訂正](https://arxiv.org/abs/2008.01252)
 5. 式 (4) の螺旋を折れ線近似します。式 (5) の品質係数は既定 24 で、`--quality` で変更できます。必要に応じて弦が半径方向に単調になる分割数まで増やし、折れ線近似で角度順が入れ替わり得る区間は共通の半径刻みを使います。
 
-多層の反復回数や採択条件は論文で固定されていません。sifting の初期オフセットは既定 0 で、API の `initial_winding` で指定できます。初期順で内部区間が交差する入力はダミー鎖を整列してから探索します。各往復の前後と片道後の状態から内部区間交差数、総交差数の順で最良の埋め込みを選び、次の往復をその状態から始めます。改善がなくなるか交差が 0 になれば停止します。安全上限の既定は 10 往復です。
+多層の反復回数や採択条件は論文で固定されていません。sifting の初期オフセットは既定 0 で、API の `initial_winding` で指定できます。初期順で内部区間が交差する入力はダミー鎖を整列してから探索します。各往復の前後と片道後の状態から内部区間交差数、総交差数の順で最良の埋め込みを選び、次の往復をその状態から始めます。既定の初期化を使う多層入力で改善が止まったときは、§IV のデカルト重心・中央値による初期配置を一度試し、同じ基準で改善する配置から sifting を再開します。交差が 0 になった時点、再開できない時点、または往復の上限に達した時点で停止します。上限の既定は 10 往復です。
 
 `reduce_crossings` の `RadialEmbedding` を `assign_coordinates` に渡し、描画には座標割当後の `winding` を使用します。層順だけを渡す API は等角度配置です。独立した放射型の実装は既存の比較ランナーが作るダミー形式も受理します。グラフ生成は従来どおり共有しています。
 
@@ -16,6 +16,14 @@
 PYTHONPATH=src MPLBACKEND=Agg ./theme2026-saku/bin/python -m radial_layout \
   --size 20 --seed 11 --prob 0.3 --layering coffman-graham --layer-width 2 \
   --save radial-example.png --no-show
+```
+
+Watts–Strogatz グラフでは、`--neighbors` が各頂点のリング上の近傍数、`--prob` が再配線確率です。
+
+```sh
+PYTHONPATH=src MPLBACKEND=Agg ./theme2026-saku/bin/python -m radial_layout \
+  --graph ws --size 20 --neighbors 4 --seed 11 --prob 0.3 \
+  --save tmp/radial-ws.png --no-show
 ```
 
 ## Fig. 1(b) を入力とした検証

@@ -69,26 +69,31 @@ def reduce_crossings(
         else:
             _cartesian_boundary(fixed, free, boundary, offsets, method)
 
-    def score_boundary(layer):
+    def score_boundary(layer, layer_order, offsets):
         positions = {node: index for level in (layer, layer + 1)
-                     for index, node in enumerate(order[level])}
+                     for index, node in enumerate(layer_order[level])}
         return (
-            _count_boundary(inner_boundaries[layer], positions, winding),
-            _count_boundary(boundaries[layer], positions, winding),
+            _count_boundary(inner_boundaries[layer], positions, offsets),
+            _count_boundary(boundaries[layer], positions, offsets),
         )
 
-    scores = {layer: score_boundary(layer) for layer in boundaries}
+    def total_score(scores):
+        return (sum(inner for inner, _ in scores.values()), sum(total for _, total in scores.values()))
+
+    scores = {layer: score_boundary(layer, order, winding) for layer in boundaries}
     if any(inner for inner, _ in scores.values()):
         _order_dummy_chains(order, inner_boundaries)
         if method != "sifting":
             winding.update(assign_winding_numbers(order, swept_edges))
-        scores = {layer: score_boundary(layer) for layer in boundaries}
+        scores = {layer: score_boundary(layer, order, winding) for layer in boundaries}
     best = _copy_order(order)
     best_winding = winding.copy()
-    best_score = (sum(inner for inner, _ in scores.values()),
-                  sum(total for _, total in scores.values()))
+    best_score = total_score(scores)
     best_scores = scores.copy()
-    for _ in range(rounds):
+    restart_order = (
+        _copy_order(order) if method == "sifting" and initial_winding is None and len(order) > 2 else None
+    )
+    for round_index in range(rounds):
         before_round = best_score
         for downward in ((True,) if len(order) == 2 else (True, False)):
             dirty = set()
@@ -112,14 +117,32 @@ def reduce_crossings(
                 winding.update(assign_winding_numbers(order, swept_edges))
                 dirty.update(boundaries)
             for layer in dirty & boundaries.keys():
-                scores[layer] = score_boundary(layer)
-            current = (sum(inner for inner, _ in scores.values()),
-                       sum(total for _, total in scores.values()))
+                scores[layer] = score_boundary(layer, order, winding)
+            current = total_score(scores)
             if current < best_score:
                 best, best_winding, best_score = _copy_order(order), winding.copy(), current
                 best_scores = scores.copy()
-        if best_score == before_round or best_score == (0, 0):
+        if best_score == (0, 0):
             break
+        if best_score == before_round:
+            if restart_order is None or round_index + 1 == rounds:
+                break
+            # A two-sided sweep can stall even though another embedding is
+            # substantially better. Try the other §IV heuristics as seeds
+            # once, keeping the same preference for noncrossing inner chains.
+            for seed_method in ("cartesian-barycenter", "cartesian-median"):
+                seed = reduce_crossings(
+                    restart_order, edge_list, rounds=rounds, method=seed_method,
+                    exclude_center_spokes=exclude_center_spokes,
+                )
+                seed_scores = {layer: score_boundary(layer, seed.order, seed.winding) for layer in boundaries}
+                seed_score = total_score(seed_scores)
+                if seed_score < best_score:
+                    best = _copy_order(seed.order)
+                    best_winding, best_score, best_scores = seed.winding, seed_score, seed_scores
+            restart_order = None
+            if best_score == before_round:
+                break
         order, winding, scores = _copy_order(best), best_winding.copy(), best_scores.copy()
 
     # Apply the two-level postprocessing along the hierarchy, inner to outer.

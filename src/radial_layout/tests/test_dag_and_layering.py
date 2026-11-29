@@ -1,4 +1,4 @@
-"""Red tests for the DAG entry point and the §III selector."""
+"""Tests for the CLI input modes and the §III selector."""
 
 import sys
 
@@ -60,3 +60,29 @@ def test_cli_generates_a_dag_and_selects_layering(method, monkeypatch):
                                      "--layering", method, "--layer-width", "2", "--no-show"])
     radial_main.main()
     assert calls == {"generator": (3, .4, 7), "layering": (method, 2), "draw": (nodes, edges)}
+
+
+def test_cli_draws_ws_with_original_edge_directions(monkeypatch):
+    nodes = (0, 1, 2)
+    edges = ((0, 1), (1, 2), (2, 0))
+    calls = {}
+
+    def ws(size, seed, *, neighbor_count, rewiring_probability):
+        calls["generator"] = (size, seed, neighbor_count, rewiring_probability)
+        return nodes, edges
+
+    def draw(nodes, original_edges, positions, polar, radii, chains, winding, reversed_edges, **kwargs):
+        calls["draw"] = (nodes, original_edges, reversed_edges)
+        assert chains[0, 2][::len(chains[0, 2]) - 1] == (0, 2)
+
+    monkeypatch.setattr(radial_main, "generate_watts_strogatz_digraph", ws)
+    monkeypatch.setattr(radial_main, "draw_radial_graph", draw)
+    monkeypatch.setattr(sys, "argv", [
+        "radial_layout", "--graph", "ws", "--size", "3", "--neighbors", "2",
+        "--seed", "7", "--prob", ".4", "--no-show",
+    ])
+    radial_main.main()
+    assert calls == {
+        "generator": (3, 7, 2, .4),
+        "draw": (nodes, edges, frozenset({(2, 0)})),
+    }

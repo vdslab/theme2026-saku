@@ -116,9 +116,25 @@ def test_sweeps_restart_from_the_best_half_round_and_stop_at_a_plateau(monkeypat
             free[:] = ["x", "y", "z"]
 
     monkeypatch.setattr(crossing, "_sift_boundary", sweep)
-    embedding = crossing.reduce_crossings(layers, edges, rounds=10)
+    embedding = crossing.reduce_crossings(layers, edges, rounds=10, initial_winding={})
     assert starts == [layers[1], ("y", "x", "z")]
     assert embedding.crossings == 1
+
+
+def test_stalled_sifting_can_restart_from_a_better_cartesian_embedding():
+    from generator.dag import generate_dag
+
+    nodes, edges = generate_dag(20, 0.3, 11)
+    hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
+    median_seed = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges, method="cartesian-median")
+    embedding = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
+    assert embedding.crossings <= median_seed.crossings
+    coordinates = assign_coordinates(embedding)
+    assert all(
+        abs((coordinates.polar[v][1] - coordinates.polar[u][1]) / tau + offset) < 1
+        for (u, v), offset in coordinates.winding.items()
+        if coordinates.polar[u][0] > 0
+    )
 
 
 def test_section_iv_sifts_the_first_band_of_a_singleton_first_level(monkeypatch):
