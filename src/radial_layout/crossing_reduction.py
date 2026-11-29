@@ -148,10 +148,14 @@ def reduce_crossings(
     # Apply the two-level postprocessing along the hierarchy, inner to outer.
     if method == "sifting":
         for layer, boundary in sorted(boundaries.items()):
-            balance_level_rotation(
-                best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
-                angle_difference=angle_difference,
-            )
+            if len(best[layer + 1]) == 1:
+                for edge in boundary:
+                    best_winding[edge] = 0
+            else:
+                balance_level_rotation(
+                    best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
+                    angle_difference=angle_difference,
+                )
 
     frozen = {layer: tuple(nodes) for layer, nodes in best.items()}
     return RadialEmbedding(frozen, best_winding, best_score[1])
@@ -232,6 +236,11 @@ def _sift_boundary(fixed, free, edges, winding, *, inner_weight=None):
             winding[second] - winding[first],
         )
         return count * inner_weight if first in inner and second in inner else count
+
+    if len(free) <= 1:
+        for edge in edges:
+            winding[edge] = 0
+        return
 
     for node in tuple(free):
         moving = sorted(incident[node], key=lambda edge: fixed_pos[edge[0]])

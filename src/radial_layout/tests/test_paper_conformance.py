@@ -193,9 +193,9 @@ def test_section_v_b_removes_wraps_propagated_by_the_previous_ray():
     for u, v in inner:
         assert coordinates.winding[u, v] == 0
         assert coordinates.polar[u][1] == pytest.approx(coordinates.polar[v][1])
-    # The common turn leaves the next band alone. Only B3 still has offset
-    # +1 and is moved past the ray, so X3's outgoing edge is untouched.
-    assert (coordinates.winding[B3, "y"], coordinates.winding[X3, "z"]) == (1, 0)
+    # Layer 3's ray move wrapped (B3, y), so layer 4 (which has no inner
+    # segments) re-balances to remove the artificial ray wrap from outer edges.
+    assert (coordinates.winding[B3, "y"], coordinates.winding[X3, "z"]) == (0, 0)
 
 
 def test_section_v_rejects_type_2_without_enumerating_pairs(monkeypatch):
@@ -333,3 +333,39 @@ def test_sections_iii_to_v_pipeline_has_aligned_inner_segment_and_center():
     assert coordinates.winding[inner] == 0
     assert coordinates.polar[inner[0]][1] == pytest.approx(coordinates.polar[inner[1]][1])
     assert len(_sample_chain(inner, coordinates.polar, coordinates.winding)) == 2
+
+
+def test_singleton_free_layer_has_zero_winding_in_sifting_and_postprocessing():
+    fixed = ["a", "b", "c", "d"]
+    free = ["sink"]
+    edges = [("b", "sink"), ("c", "sink"), ("d", "sink")]
+    winding = dict.fromkeys(edges, 1)
+    crossing._sift_boundary(fixed, free, edges, winding)
+    assert winding == dict.fromkeys(edges, 0)
+
+    embedding = crossing.reduce_crossings({0: fixed, 1: free}, edges)
+    assert embedding.winding == dict.fromkeys(edges, 0)
+    assert embedding.crossings == 0
+
+
+def test_non_inner_outer_layer_rebalances_after_preceding_ray_rotation():
+    a, b = DummyNode(0, 1), DummyNode(1, 1)
+    A, B = DummyNode(0, 2), DummyNode(1, 2)
+    order = {0: ("p", "q"), 1: (a, b), 2: (B, A), 3: ("x", "y")}
+    winding = {("p", a): 0, ("q", b): 0, (a, A): 0, (b, B): 1, (A, "y"): 0, (B, "x"): 0}
+    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0), layer_gap=1)
+    assert coordinates.winding[a, A] == 0
+    assert coordinates.winding[b, B] == 0
+    assert coordinates.winding[A, "y"] == 0
+    assert coordinates.winding[B, "x"] == 0
+
+
+def test_global_angle_span_stays_within_single_turn_across_shifted_layers():
+    # Layer 1 is shifted right relative to layer 0 via disconnected vertices,
+    # so the global horizontal span exceeds every individual layer's span.
+    order = {0: ("a0", "a1", "a2"), 1: ("b0", "b1", "b2", "b3")}
+    winding = {("a2", "b0"): 0}
+    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0), layer_gap=1, start_angle=0)
+    angles = [angle for _, angle in coordinates.polar.values()]
+    assert max(angles) - min(angles) < tau
+    assert all(0.0 <= angle < tau for angle in angles)

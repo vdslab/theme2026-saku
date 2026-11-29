@@ -7,7 +7,7 @@ from typing import Hashable, Iterable, TypeAlias
 
 from . import constants
 from .brandes_koepf import assign_within_layer_coordinates
-from .crossing_reduction import RadialEmbedding, rotate_level
+from .crossing_reduction import RadialEmbedding, balance_level_rotation, rotate_level
 from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
@@ -95,16 +95,36 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
     inner_levels = sorted(inner_by_level)
     for level in inner_levels:
         unwind(level)
-    for level in inner_levels:
-        inner = inner_by_level[level]
-        if any(winding[edge] > 1 for edge in inner):
-            # The previous ray move can invalidate Lemma 5 for this band.
-            # Restore it by turning the whole outer subgraph (Algorithm 3).
-            unwind(level)
-        wraps = {edge[1] for edge in inner if winding[edge] == 1}
-        if wraps:
-            steps = max(i + 1 for i, node in enumerate(order[level]) if node in wraps)
-            rotate_level(order, winding, level, steps, boundaries[level], boundaries[level + 1])
+    dirty_levels: set[int] = set()
+    for level in sorted(order):
+        if level == first or (at_center and level == first + 1):
+            continue
+        if level in inner_by_level:
+            inner = inner_by_level[level]
+            if any(winding[edge] > 1 or winding[edge] < 0 for edge in inner):
+                # The previous ray move can invalidate Lemma 5 for this band.
+                # Restore it by turning the whole outer subgraph (Algorithm 3).
+                unwind(level)
+            wraps = {edge[1] for edge in inner if winding[edge] == 1}
+            if wraps:
+                steps = max(i + 1 for i, node in enumerate(order[level]) if node in wraps)
+                rotate_level(order, winding, level, steps, boundaries[level], boundaries[level + 1])
+                dirty_levels.add(level + 1)
+        elif level in dirty_levels and boundaries[level]:
+            if len(order[level]) == 1:
+                for edge in boundaries[level]:
+                    winding[edge] = 0
+            else:
+                previous_order = list(order[level])
+                previous_winding = [winding[edge] for edge in boundaries[level]]
+                balance_level_rotation(
+                    order, winding, level, boundaries[level], boundaries[level + 1]
+                )
+                if (
+                    order[level] != previous_order
+                    or [winding[edge] for edge in boundaries[level]] != previous_winding
+                ):
+                    dirty_levels.add(level + 1)
 
     radii = {
         level: gap * (level - first + (0 if at_center else 0.5)) for level in order
@@ -120,12 +140,16 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
         separation=separation,
         compact_globally=method == "brandes-koepf-overview",
     )
-    period = max(
+    origin = min(horizontal.values(), default=0.0)
+    global_span = (
+        max(horizontal.values(), default=0.0) - origin + min(separation.values(), default=0.0)
+    )
+    level_span = max(
         (max(horizontal[node] for node in nodes) - min(horizontal[node] for node in nodes)
          + separation[level] for level, nodes in remaining.items() if nodes),
         default=1.0,
     )
-    origin = min(horizontal.values(), default=0.0)
+    period = max(global_span, level_span)
     angles = {node: math.tau * (value - origin) / period for node, value in horizontal.items()}
     polar = {node: (radii[level], start_angle + angles.get(node, 0.0)) for node, level in node_layers.items()}
     cartesian = {node: (radius * math.cos(angle), radius * math.sin(angle))
