@@ -2,6 +2,7 @@
 
 from . import constants
 
+from collections import defaultdict
 from collections.abc import Hashable, Mapping, Sequence
 from itertools import combinations
 import math
@@ -31,6 +32,9 @@ def draw_radial_graph(
     *,
     save_path: str | Path | None = None,
     show: bool = constants.DEFAULT_SHOW_DRAWING,
+    quality: float = constants.CURVE_SAMPLES_PER_TURN,
+    paper_style: bool = False,
+    ray_angle: float = 0.0,
 ) -> None:
     """Render the radial drawing, optionally save it, and close the figure."""
 
@@ -43,6 +47,9 @@ def draw_radial_graph(
         chains,
         winding,
         reversed_edges,
+        quality=quality,
+        paper_style=paper_style,
+        ray_angle=ray_angle,
     )
     if save_path is not None:
         output = Path(save_path)
@@ -64,6 +71,9 @@ def create_radial_figure(
     reversed_edges: frozenset[Edge],
     *,
     figsize: tuple[float, float] | None = None,
+    quality: float = constants.CURVE_SAMPLES_PER_TURN,
+    paper_style: bool = False,
+    ray_angle: float = 0.0,
 ):
     """Create a radial drawing without displaying or closing it."""
 
@@ -89,7 +99,7 @@ def create_radial_figure(
     points_per_unit = (axis.get_window_extent().width / (2 * limit)) * 72 / figure.dpi
     marker_scale = min(1.0, nearest * points_per_unit / marker_clearance) if nearest else 1.0
 
-    for radius in radii.values():
+    for ring_number, (_, radius) in enumerate(sorted(radii.items()), start=1):
         if radius == 0:
             continue
         axis.add_patch(
@@ -99,19 +109,34 @@ def create_radial_figure(
                 fill=False,
                 linewidth=constants.RING_WIDTH,
                 linestyle=constants.RING_LINESTYLE,
-                edgecolor=constants.RING_COLOR,
+                edgecolor="#222222" if paper_style else constants.RING_COLOR,
                 zorder=0,
             )
         )
+        if paper_style:
+            label_angle = ray_angle + math.pi * 0.86
+            axis.text(
+                (radius - 0.19) * math.cos(label_angle),
+                (radius - 0.19) * math.sin(label_angle),
+                str(ring_number), fontfamily="serif", ha="center", va="center",
+                zorder=1, gid="radial-ring-label",
+            )
+    if paper_style:
+        ray_end = outer_radius + constants.DRAWING_MARGIN * 0.6
+        axis.add_patch(FancyArrowPatch(
+            (0, 0), (ray_end * math.cos(ray_angle), ray_end * math.sin(ray_angle)),
+            arrowstyle="->", mutation_scale=12, shrinkA=0, shrinkB=0,
+            linewidth=1, linestyle="--", color="#222222", zorder=0.5, gid="radial-ray",
+        ))
 
-    steps_by_band = _sampling_steps(polar_positions, winding)
+    steps_by_segment = _sampling_steps(polar_positions, winding, quality=quality)
     for original_edge in original_edges:
         layout_edge = (
             (original_edge[1], original_edge[0])
             if original_edge in reversed_edges
             else original_edge
         )
-        sampled = _sample_chain(chains[layout_edge], polar_positions, winding, steps_by_band)
+        sampled = _sample_chain(chains[layout_edge], polar_positions, winding, steps_by_segment)
         if original_edge in reversed_edges:
             sampled.reverse()
         _draw_sampled_edge(
@@ -129,8 +154,8 @@ def create_radial_figure(
         nodelist=list(nodes),
         ax=axis,
         node_size=constants.NODE_SIZE * marker_scale**2,
-        node_color=constants.NODE_COLOR,
-        edgecolors=constants.NODE_EDGE_COLOR,
+        node_color="white" if paper_style else constants.NODE_COLOR,
+        edgecolors="#222222" if paper_style else constants.NODE_EDGE_COLOR,
         linewidths=constants.NODE_EDGE_WIDTH * marker_scale,
     )
     nx.draw_networkx_labels(
@@ -139,6 +164,7 @@ def create_radial_figure(
         labels={node: node for node in nodes},
         ax=axis,
         font_size=constants.FONT_SIZE * marker_scale,
+        font_family="serif" if paper_style else "sans-serif",
     )
 
     return figure
@@ -148,10 +174,10 @@ def _sample_chain(
     chain: Sequence[Node],
     polar_positions: Mapping[Node, PolarPoint],
     winding: Mapping[Edge, int],
-    steps_by_band: Mapping[tuple[float, float], int] | None = None,
+    steps_by_segment: Mapping[Edge, int] | None = None,
 ) -> list[Point]:
-    if steps_by_band is None:
-        steps_by_band = _sampling_steps(
+    if steps_by_segment is None:
+        steps_by_segment = _sampling_steps(
             polar_positions, {edge: winding[edge] for edge in zip(chain, chain[1:])}
         )
     sampled: list[Point] = []
@@ -163,7 +189,7 @@ def _sample_chain(
             delta = 0.0
         else:
             delta = angle_end - angle_start + math.tau * winding[source, target]
-        steps = steps_by_band[radius_start, radius_end] if abs(delta) > 1e-12 else 1
+        steps = steps_by_segment[source, target]
         for step in range(int(segment_index > 0), steps):
             ratio = step / steps
             radius = radius_start + ratio * (radius_end - radius_start)
@@ -174,21 +200,43 @@ def _sample_chain(
     return sampled
 
 
-def _sampling_steps(polar_positions, winding):
-    steps_by_band = {}
+def _sampling_steps(polar_positions, winding, *, quality=constants.CURVE_SAMPLES_PER_TURN):
+    if not math.isfinite(quality) or quality <= 0:
+        raise ValueError("curve quality must be finite and positive")
+    steps_by_segment = {}
+    bands = defaultdict(list)
     for (u, v), offset in winding.items():
         inner, start = polar_positions[u]
         outer, end = polar_positions[v]
         span = abs(end - start + math.tau * offset) if inner else 0.0
+        if span == 0:
+            steps_by_segment[u, v] = 1
+            continue
         radial_level = outer / (outer - inner)
-        # Eq. (5), plus a sufficient bound for every chord to move strictly
-        # outward: r_next * cos(span / steps) > r_previous.
-        steps = max(1, math.ceil(radial_level * span / math.tau * constants.CURVE_SAMPLES_PER_TURN),
-                    math.ceil(span / constants.CURVE_MAX_ANGLE_STEP),
-                    math.floor(radial_level * span**2 / 2) + 1)
-        band = inner, outer
-        steps_by_band[band] = max(steps_by_band.get(band, 1), steps)
-    return steps_by_band
+        # Eq. (5) leaves rounding and the polyline implementation open.
+        # The second bound keeps each chord strictly outward in its ring.
+        steps_by_segment[u, v] = max(
+            math.ceil(radial_level * span / math.tau * quality),
+            math.floor(radial_level * span**2 / 2) + 1,
+        )
+        steps = steps_by_segment[u, v]
+        bands[inner, outer].append(((u, v), start, end + math.tau * offset, span / steps))
+    for segments in bands.values():
+        coupled = nx.Graph()
+        for (a, a_start, a_end, a_step), (b, b_start, b_end, b_step) in combinations(segments, 2):
+            lower, upper = sorted((a_start - b_start, a_end - b_end))
+            # Both the true angle and the chord angle lie between its sample
+            # endpoints. A pair outside this error bound cannot change order.
+            error = a_step + b_step
+            if math.ceil((lower - error) / math.tau) <= math.floor((upper + error) / math.tau):
+                coupled.add_edge(a, b)
+        # Use matching radii only for spirals that can affect one another.
+        # Between matched samples, two outward chords can cross at most once.
+        for component in nx.connected_components(coupled):
+            steps = max(steps_by_segment[edge] for edge in component)
+            for edge in component:
+                steps_by_segment[edge] = steps
+    return steps_by_segment
 
 
 class _EdgeEnd(ConnectionStyle.Arc3):

@@ -1,16 +1,15 @@
 """放射型方式のCLI・交差削減・座標・描画の既定値。"""
 
-import math
 from typing import Final
 
 # CLIの入力設定。generatorの関数既定値とは独立。
 DEFAULT_SIZE: Final = 10
 DEFAULT_SEED: Final = None
-DEFAULT_REWIRING_PROBABILITY: Final = 0.15
-DEFAULT_ROUNDS: Final = 4
+DEFAULT_DAG_EDGE_PROBABILITY: Final = 0.3
+DEFAULT_ROUNDS: Final = 10
 DEFAULT_INNER_RADIUS: Final = 1.8
-DEFAULT_LAYER_GAP: Final = 1.8
-DEFAULT_START_ANGLE: Final = math.pi / 2
+DEFAULT_LAYER_GAP: Final = 1.0
+DEFAULT_START_ANGLE: Final = 0.0
 
 # 描画。
 DEFAULT_SHOW_DRAWING: Final = True
@@ -35,4 +34,3 @@ FIGURE_MAX_SIDE: Final = 12.0
 FIGURE_RADIUS_SCALE: Final = 1.5
 DRAWING_MARGIN: Final = 0.75
 CURVE_SAMPLES_PER_TURN: Final = 24
-CURVE_MAX_ANGLE_STEP: Final = math.radians(4)

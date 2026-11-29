@@ -59,20 +59,23 @@ def test_center_edges_are_straight_even_when_offset_was_nonzero():
     assert all(math.isclose(px * y - py * x, 0, abs_tol=1e-12) for px, py in points)
 
 
-def test_postprocessing_reduces_the_signed_span_of_the_drawn_spiral():
+def test_postprocessing_uses_the_printed_algorithm_2_sign():
     layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
-    embedding = reduce_crossings(layers, (("a", "y"),))
-    target_turn = embedding.order[1].index("y") / len(layers[1])
-    assert target_turn + embedding.winding["a", "y"] == 0
+    embedding = reduce_crossings(layers, (("a", "y"),), angle_difference="printed")
+    # The one-sided search keeps the zero-crossing input on a tie;
+    # Algorithm 2 then rotates by -1 for the edge a -> y.
+    assert embedding.order[1] == ("z", "x", "y")
+    assert embedding.winding["a", "y"] == 0
     assert embedding.crossings == 0
 
 
-def test_center_spokes_have_zero_offset_after_sifting():
+def test_center_spokes_have_zero_offset_after_coordinate_assignment():
     layers = {0: ("root",), 1: ("a", "b", "c"), 2: ("x", "y", "z")}
     spokes = (("root", "a"), ("root", "b"), ("root", "c"))
     edges = spokes + (("a", "z"), ("b", "y"), ("c", "x"))
     embedding = reduce_crossings(layers, edges)
-    assert all(embedding.winding[edge] == 0 for edge in spokes)
+    coordinates = assign_coordinates(embedding)
+    assert all(coordinates.winding[edge] == 0 for edge in spokes)
     assert embedding.crossings == count_crossings(embedding.order, edges, embedding.winding)
 
 

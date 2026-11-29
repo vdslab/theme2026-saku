@@ -11,15 +11,15 @@ from radial_layout import assign_layers as radial_layers
 from sugiyama_layout import assign_layers as planar_layers
 
 
-def test_compatibility_exports_share_implementations():
+def test_radial_exports_own_layout_algorithms_and_shares_the_generator():
     import radial_layout as radial
     import sugiyama_layout as planar
 
     for name in ("remove_cycles", "CycleRemovalResult", "insert_dummy_nodes",
-                 "DummyNode", "ProperHierarchy", "generate_watts_strogatz_digraph"):
-        assert getattr(radial, name) is getattr(planar, name)
-    assert radial.assign_layers is not planar.assign_layers
-    assert radial.assign_coordinates is not planar.assign_coordinates
+                 "DummyNode", "ProperHierarchy", "assign_layers", "assign_coordinates"):
+        assert getattr(radial, name).__module__.startswith("radial_layout.")
+        assert getattr(radial, name) is not getattr(planar, name)
+    assert radial.generate_watts_strogatz_digraph is planar.generate_watts_strogatz_digraph
 
 
 def test_cycle_removal_preserves_original_edge_directions_as_metadata():
