@@ -17,6 +17,7 @@ def assign_within_layer_coordinates(
     *,
     dummy_nodes: Iterable[Node] = (),
     separation: dict[int, float],
+    compact_globally: bool = False,
 ) -> dict[Node, float]:
     """平面向けの Brandes--Köpf アルゴリズムで座標を割り当てる。"""
 
@@ -48,7 +49,7 @@ def assign_within_layer_coordinates(
                 align_with_predecessors,
             )
             coordinates = _horizontal_compaction(
-                oriented_order, root, separation
+                oriented_order, root, separation, compact_globally=compact_globally,
             )
             if not left_to_right:
                 coordinates = {
@@ -183,6 +184,8 @@ def _horizontal_compaction(
     layers: dict[int, tuple[Node, ...]],
     root: dict[Node, Node],
     separation: dict[int, float],
+    *,
+    compact_globally: bool = False,
 ) -> dict[Node, float]:
     """Compact alignment blocks with the separation of each level."""
     blocks = nx.DiGraph()
@@ -214,7 +217,7 @@ def _horizontal_compaction(
     for block in nx.topological_sort(blocks):
         coordinates[block] = max(
             (coordinates[pred] + data["gap"] for pred, data in blocks.pred[block].items()
-             if class_id[pred] == class_id[block]),
+             if compact_globally or class_id[pred] == class_id[block]),
             default=0.0,
         )
 

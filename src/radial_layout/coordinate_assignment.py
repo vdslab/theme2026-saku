@@ -6,13 +6,15 @@ import math
 from typing import Hashable, Iterable, TypeAlias
 
 from . import constants
+from .angular_refinement import refine_angles
 from .brandes_koepf import assign_within_layer_coordinates
-from .crossing_reduction import RadialEmbedding, count_crossings, rotate_level
-from .dummy_insertion import is_dummy_node
+from .crossing_reduction import RadialEmbedding, rotate_level
+from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
 Point: TypeAlias = tuple[float, float]
 PolarPoint: TypeAlias = tuple[float, float]
+COORDINATE_METHODS = ("brandes-koepf", "brandes-koepf-overview", "uniform-ring")
 
 
 @dataclass(frozen=True)
@@ -29,14 +31,19 @@ def assign_coordinates(
     inner_radius: float = constants.DEFAULT_INNER_RADIUS,
     layer_gap: float = constants.DEFAULT_LAYER_GAP,
     start_angle: float = constants.DEFAULT_START_ANGLE,
+    method: str = "brandes-koepf",
 ) -> RadialCoordinates:
     """Draw a Bachmaier embedding, or space an order-only input evenly.
 
     The embedding uses the radii specified in §5.4, scaled by layer_gap.
     inner_radius applies to the order-only input.
     """
+    if method not in COORDINATE_METHODS:
+        raise ValueError(f"unknown radial coordinate method: {method!r}")
     if isinstance(layers, RadialEmbedding):
-        return _draw_embedding(layers, layer_gap, start_angle)
+        return _draw_embedding(layers, layer_gap, start_angle, method)
+    if method != "brandes-koepf":
+        raise ValueError("angular refinement requires an embedding")
 
     if inner_radius <= 0 or layer_gap <= 0:
         raise ValueError("inner_radius and layer_gap must be positive")
@@ -54,21 +61,24 @@ def assign_coordinates(
     return RadialCoordinates(cartesian, polar, radii)
 
 
-def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) -> RadialCoordinates:
+def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, method: str) -> RadialCoordinates:
     """Unwind cut inner segments and transform the compacted strip (§5)."""
     if gap <= 0:
         raise ValueError("layer_gap must be positive")
     order = {level: list(nodes) for level, nodes in sorted(embedding.order.items())}
     winding = embedding.winding.copy()
-    node_layers = {node: level for level, nodes in order.items() for node in nodes}
+    node_layers = validate_proper_hierarchy(order, tuple(winding))
     dummies = {node for node in node_layers if is_dummy_node(node)}
     if not node_layers:
         return RadialCoordinates({}, {}, {}, winding)
     boundaries = defaultdict(list)
-    for edge in winding:
-        boundaries[node_layers[edge[1]]].append(edge)
-    inner_segments = tuple(edge for edge in winding if set(edge) <= dummies)
-    if count_crossings(order, inner_segments, winding):
+    inner_by_level = defaultdict(list)
+    for u, v in winding:
+        level = node_layers[v]
+        boundaries[level].append((u, v))
+        if u in dummies and v in dummies:
+            inner_by_level[level].append((u, v))
+    if _has_crossing_inner_segments(order, inner_by_level, winding):
         raise ValueError("Bachmaier coordinate assignment requires no crossing inner segments")
 
     first = min(order)
@@ -76,10 +86,6 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) 
     if at_center:
         for edge in boundaries[first + 1]:
             winding[edge] = 0
-
-    inner_by_level = defaultdict(list)
-    for edge in inner_segments:
-        inner_by_level[node_layers[edge[1]]].append(edge)
 
     def unwind(level):
         common = min(winding[edge] for edge in inner_by_level[level])
@@ -106,12 +112,14 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) 
     }
     remaining = {level: nodes for level, nodes in order.items() if not (at_center and level == first)}
     separation = {level: gap / radii[level] for level in remaining}
+    uncut_edges = tuple(edge for edge, offset in winding.items()
+                        if offset == 0 and (not at_center or node_layers[edge[0]] != first))
     horizontal = assign_within_layer_coordinates(
         remaining,
-        (edge for edge, offset in winding.items()
-         if offset == 0 and (not at_center or node_layers[edge[0]] != first)),
+        uncut_edges,
         dummy_nodes=dummies.intersection(node for nodes in remaining.values() for node in nodes),
         separation=separation,
+        compact_globally=method == "brandes-koepf-overview",
     )
     period = max(
         (max(horizontal[node] for node in nodes) - min(horizontal[node] for node in nodes)
@@ -119,9 +127,33 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float) 
         default=1.0,
     )
     origin = min(horizontal.values(), default=0.0)
-    angles = {node: start_angle + math.tau * (horizontal.get(node, origin) - origin) / period
-              for node in node_layers}
-    polar = {node: (radii[level], angles[node]) for node, level in node_layers.items()}
+    angles = {node: math.tau * (value - origin) / period for node, value in horizontal.items()}
+    if method == "uniform-ring":
+        angles = refine_angles(remaining, uncut_edges, dummies, angles)
+    polar = {node: (radii[level], start_angle + angles.get(node, 0.0)) for node, level in node_layers.items()}
     cartesian = {node: (radius * math.cos(angle), radius * math.sin(angle))
                  for node, (radius, angle) in polar.items()}
     return RadialCoordinates(cartesian, polar, radii, winding)
+
+
+def _has_crossing_inner_segments(order, inner_by_level, winding):
+    """Scan the target lifts in source order, including the wrap at the ray."""
+    for level, edges in inner_by_level.items():
+        target_order = order[level]
+        period = len(target_order)
+        positions = {node: i for i, node in enumerate(target_order)}
+        lifts_by_source = defaultdict(list)
+        for u, v in edges:
+            lifts_by_source[u].append(positions[v] + period * winding[u, v])
+        first = last = None
+        for node in order[level - 1]:
+            if node not in lifts_by_source:
+                continue
+            low = min(lifts_by_source[node])
+            high = max(lifts_by_source[node])
+            if first is None:
+                first = low
+            if (last is not None and last > low) or high - first > period:
+                return True
+            last = high
+    return False

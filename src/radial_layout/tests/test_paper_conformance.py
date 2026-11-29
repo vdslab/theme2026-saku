@@ -37,6 +37,21 @@ def test_algorithm_1_parting_orders_incident_edges_by_fixed_endpoints():
     assert count_crossings({0: fixed, 1: free}, edges, winding) == 0
 
 
+@pytest.mark.parametrize(("method", "expected"), [
+    ("cartesian-barycenter", ("y", "x", "z")),
+    ("cartesian-median", ("x", "y", "z")),
+])
+def test_cartesian_heuristics_use_componentwise_centers(method, expected):
+    # x's neighbors have angles 0°, 45°, and 180°, producing mean angle
+    # 45° and componentwise median angle 0°. y has angle 22.5° for both.
+    fixed, free = tuple("abcdefgh"), list("zyx")
+    edges = tuple(map(tuple, ("ax", "bx", "ex", "ay", "by", "cz")))
+    winding = dict.fromkeys(edges, 0)
+    crossing._cartesian_boundary(fixed, free, edges, winding, method)
+    assert tuple(free) == expected
+    assert winding == crossing.assign_winding_numbers({0: fixed, 1: free}, edges)
+
+
 @pytest.mark.parametrize("source,target,expected_order,expected_offset", [
     ("a", "z", list("yzx"), 1),  # -2 positions in a ring of three vertices.
     ("b", "x", list("zxy"), -1),  # floor(1.5 + 0.5) = 2; x crosses the ray.
@@ -48,6 +63,60 @@ def test_algorithm_2_uses_the_printed_average(source, target, expected_order, ex
     crossing.balance_level_rotation(order, winding, 1, [edge], [])
     assert order[1] == expected_order
     assert winding[edge] == expected_offset
+
+
+def test_algorithm_2_geometric_average_can_shorten_a_spiral():
+    order = {0: list("abc"), 1: list("xyz")}
+    edge = ("a", "y")
+    winding = {edge: 0}
+    crossing.balance_level_rotation(order, winding, 1, [edge], [], angle_difference="geometric")
+    assert order[1] == list("yzx")
+    assert winding[edge] == 0
+    # Both endpoints now have angle zero, so the spiral becomes a straight spoke.
+    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0))
+    assert coordinates.polar["a"][1] == pytest.approx(coordinates.polar["y"][1])
+
+
+def test_algorithm_1_accepts_the_initial_embedding_windings(monkeypatch):
+    layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
+    edges = (("a", "z"), ("b", "x"), ("c", "y"))
+    initial = {("a", "z"): -1, ("b", "x"): 0, ("c", "y"): 0}
+    calls = []
+    monkeypatch.setattr(crossing, "_sift_boundary", lambda fixed, free, edges, winding, **kwargs:
+                        calls.append(winding.copy()))
+    embedding = crossing.reduce_crossings(layers, edges, initial_winding=initial)
+    assert calls[0] == initial
+    assert embedding.crossings == crossing.count_crossings(layers, edges, initial) == 0
+    assert initial["a", "z"] == -1
+
+
+def test_ray_selection_preserves_crossings_and_uses_the_fewest_cuts(monkeypatch):
+    layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
+    edges = (("a", "z"), ("b", "x"), ("c", "y"))
+    initial = {("a", "z"): -1, ("b", "x"): 0, ("c", "y"): 0}
+    monkeypatch.setattr(crossing, "_sift_boundary", lambda *args, **kwargs: None)
+    embedding = crossing.reduce_crossings(layers, edges, initial_winding=initial, ray="fewest-cuts")
+    assert embedding.order == {0: layers[0], 1: ("z", "x", "y")}
+    assert set(embedding.winding.values()) == {0}
+    assert embedding.crossings == crossing.count_crossings(embedding.order, edges, embedding.winding) == 0
+
+
+def test_sweeps_restart_from_the_best_half_round_and_stop_at_a_plateau(monkeypatch):
+    layers = {0: ("a", "b"), 1: ("x", "y", "z"), 2: ("p", "q"), 3: ("s", "t")}
+    edges = (("a", "y"), ("b", "x"), ("y", "p"), ("x", "q"), ("p", "t"), ("q", "s"))
+    starts = []
+
+    def sweep(fixed, free, edges, winding, **kwargs):
+        if tuple(fixed) == layers[0]:
+            starts.append(tuple(free))
+            free[:] = ["y", "x", "z"]
+        if tuple(fixed) == layers[2] and "x" in free:
+            free[:] = ["x", "y", "z"]
+
+    monkeypatch.setattr(crossing, "_sift_boundary", sweep)
+    embedding = crossing.reduce_crossings(layers, edges, rounds=10, ray="fewest-cuts")
+    assert starts == [layers[1], ("y", "x", "z")]
+    assert embedding.crossings == 1
 
 
 def test_section_iv_sifts_the_first_band_of_a_singleton_first_level(monkeypatch):
@@ -62,6 +131,20 @@ def test_section_iv_sifts_the_first_band_of_a_singleton_first_level(monkeypatch)
     edges = [("root", "a"), ("root", "b")]
     crossing.reduce_crossings({0: ("root",), 1: ("a", "b")}, edges, rounds=1)
     assert calls[0] == (("root",), set(edges))
+
+
+def test_section_v_d_can_exclude_center_spokes_before_sifting(monkeypatch):
+    calls = []
+    monkeypatch.setattr(crossing, "_sift_boundary", lambda fixed, free, edges, winding, **kwargs:
+                        calls.append((tuple(fixed), tuple(edges))))
+    layers = {0: ("root",), 1: ("a", "b"), 2: ("p", "q")}
+    spokes = (("root", "a"), ("root", "b"))
+    edges = spokes + (("a", "p"), ("b", "q"))
+    embedding = crossing.reduce_crossings(layers, edges, exclude_center_spokes=True)
+    assert calls
+    assert all("root" not in fixed and not set(spokes).intersection(band) for fixed, band in calls)
+    assert all(embedding.winding[edge] == 0 for edge in spokes)
+    assert crossing.count_crossings(embedding.order, edges, embedding.winding) == embedding.crossings
 
 
 def test_section_v_b_unwinds_every_band_before_rotating_any_ray():
@@ -97,6 +180,25 @@ def test_section_v_b_removes_wraps_propagated_by_the_previous_ray():
     assert (coordinates.winding[B3, "y"], coordinates.winding[X3, "z"]) == (1, 0)
 
 
+def test_section_v_rejects_type_2_without_enumerating_pairs(monkeypatch):
+    sources = tuple(DummyNode(i, 1) for i in range(4))
+    targets = tuple(DummyNode(i, 2) for i in range(4))
+    order = {1: sources, 2: targets}
+    edges = tuple(zip(sources, targets[2:] + targets[:2]))
+    winding = {edge: 3 + (i >= 2) for i, edge in enumerate(edges)}
+    assert crossing.count_crossings(order, edges, winding) == 0
+
+    def forbid_pair(*args):
+        pytest.fail("the coordinate phase must validate an entire band in one scan")
+
+    monkeypatch.setattr(crossing, "_pair_crossings", forbid_pair)
+    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0))
+    assert all(coordinates.winding[edge] == 0 for edge in edges)
+    winding[edges[0]] += 1
+    with pytest.raises(ValueError, match="no crossing inner segments"):
+        assign_coordinates(crossing.RadialEmbedding(order, winding, 0))
+
+
 def test_sections_v_b_to_v_d_do_not_rotate_bands_without_inner_segments():
     order = {0: ("a", "b"), 1: ("x", "y")}
     winding = {("a", "y"): 2}
@@ -104,6 +206,16 @@ def test_sections_v_b_to_v_d_do_not_rotate_bands_without_inner_segments():
     assert coordinates.winding == winding
     for node, expected in {"a": (0.5, 0), "b": (0.5, pi), "x": (1.5, pi / 3), "y": (1.5, 2 * pi / 3)}.items():
         assert coordinates.polar[node] == pytest.approx(expected)
+
+
+def test_uniform_ring_refinement_anchors_the_densest_ring():
+    order = {0: ("root",), 1: ("a", "b", "c"), 2: ("p", "q", "r", "s")}
+    winding = dict.fromkeys((("root", "a"), ("root", "b"), ("root", "c"),
+                            ("a", "p"), ("a", "q"), ("b", "r"), ("c", "s")), 0)
+    coordinates = assign_coordinates(crossing.RadialEmbedding(order, winding, 0), method="uniform-ring")
+    assert [coordinates.polar[v][1] for v in order[2]] == pytest.approx([pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4])
+    assert [coordinates.polar[v][1] for v in order[1]] == pytest.approx([pi / 2, 5 * pi / 4, 7 * pi / 4])
+    assert coordinates.winding == winding
 
 
 def test_bk_compacts_blocks_inside_each_class_before_shifting_classes():
@@ -114,6 +226,17 @@ def test_bk_compacts_blocks_inside_each_class_before_shifting_classes():
     # which must be no closer than 10 to d and shifts from 0 to -8.
     assert bk._horizontal_compaction(levels, root, {0: 1, 1: 1, 2: 10}) == {
         "a": 0, "c": 1, "c2": 1, "d": 2, "b": -8, "d2": 2,
+    }
+
+
+def test_section_v_a2_can_assign_longest_paths_before_splitting_classes():
+    bk = importlib.import_module(assign_within_layer_coordinates.__module__)
+    levels = {0: ("a", "c"), 1: ("c2", "d"), 2: ("b", "d2")}
+    root = {"a": "a", "c": "c", "c2": "c", "d": "d", "b": "b", "d2": "d"}
+    # When the whole graph is layered first, b -> d pushes block d to x=10
+    # before class shifts, even though a, c, and d belong to one class.
+    assert bk._horizontal_compaction(levels, root, {0: 1, 1: 1, 2: 10}, compact_globally=True) == {
+        "a": 0, "c": 1, "c2": 1, "d": 10, "b": 0, "d2": 10,
     }
 
 
@@ -140,6 +263,14 @@ def test_equations_4_and_5_use_edge_specific_spiral_samples():
     for i, (x, y) in enumerate(spiral):
         t = i / (len(spiral) - 1)
         assert (x, y) == pytest.approx(((0.5 + t) * cos(t * pi / 4), (0.5 + t) * sin(t * pi / 4)))
+
+
+def test_equation_5_quality_is_selectable():
+    polar = {"a": (0.5, 0.0), "x": (1.5, tau / 8)}
+    winding = {("a", "x"): 0}
+    for quality in (16, 32):
+        steps = _sampling_steps(polar, winding, quality=quality)
+        assert steps == {("a", "x"): 3 * quality // 16}
 
 
 def test_polyline_approximation_does_not_add_crossings_to_close_spirals():

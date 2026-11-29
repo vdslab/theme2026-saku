@@ -32,6 +32,9 @@ def draw_radial_graph(
     *,
     save_path: str | Path | None = None,
     show: bool = constants.DEFAULT_SHOW_DRAWING,
+    quality: float = constants.CURVE_SAMPLES_PER_TURN,
+    paper_style: bool = False,
+    ray_angle: float = 0.0,
 ) -> None:
     """Render the radial drawing, optionally save it, and close the figure."""
 
@@ -44,6 +47,9 @@ def draw_radial_graph(
         chains,
         winding,
         reversed_edges,
+        quality=quality,
+        paper_style=paper_style,
+        ray_angle=ray_angle,
     )
     if save_path is not None:
         output = Path(save_path)
@@ -65,6 +71,9 @@ def create_radial_figure(
     reversed_edges: frozenset[Edge],
     *,
     figsize: tuple[float, float] | None = None,
+    quality: float = constants.CURVE_SAMPLES_PER_TURN,
+    paper_style: bool = False,
+    ray_angle: float = 0.0,
 ):
     """Create a radial drawing without displaying or closing it."""
 
@@ -90,7 +99,7 @@ def create_radial_figure(
     points_per_unit = (axis.get_window_extent().width / (2 * limit)) * 72 / figure.dpi
     marker_scale = min(1.0, nearest * points_per_unit / marker_clearance) if nearest else 1.0
 
-    for radius in radii.values():
+    for ring_number, (_, radius) in enumerate(sorted(radii.items()), start=1):
         if radius == 0:
             continue
         axis.add_patch(
@@ -100,12 +109,27 @@ def create_radial_figure(
                 fill=False,
                 linewidth=constants.RING_WIDTH,
                 linestyle=constants.RING_LINESTYLE,
-                edgecolor=constants.RING_COLOR,
+                edgecolor="#222222" if paper_style else constants.RING_COLOR,
                 zorder=0,
             )
         )
+        if paper_style:
+            label_angle = ray_angle + math.pi * 0.86
+            axis.text(
+                (radius - 0.19) * math.cos(label_angle),
+                (radius - 0.19) * math.sin(label_angle),
+                str(ring_number), fontfamily="serif", ha="center", va="center",
+                zorder=1, gid="radial-ring-label",
+            )
+    if paper_style:
+        ray_end = outer_radius + constants.DRAWING_MARGIN * 0.6
+        axis.add_patch(FancyArrowPatch(
+            (0, 0), (ray_end * math.cos(ray_angle), ray_end * math.sin(ray_angle)),
+            arrowstyle="->", mutation_scale=12, shrinkA=0, shrinkB=0,
+            linewidth=1, linestyle="--", color="#222222", zorder=0.5, gid="radial-ray",
+        ))
 
-    steps_by_segment = _sampling_steps(polar_positions, winding)
+    steps_by_segment = _sampling_steps(polar_positions, winding, quality=quality)
     for original_edge in original_edges:
         layout_edge = (
             (original_edge[1], original_edge[0])
@@ -130,8 +154,8 @@ def create_radial_figure(
         nodelist=list(nodes),
         ax=axis,
         node_size=constants.NODE_SIZE * marker_scale**2,
-        node_color=constants.NODE_COLOR,
-        edgecolors=constants.NODE_EDGE_COLOR,
+        node_color="white" if paper_style else constants.NODE_COLOR,
+        edgecolors="#222222" if paper_style else constants.NODE_EDGE_COLOR,
         linewidths=constants.NODE_EDGE_WIDTH * marker_scale,
     )
     nx.draw_networkx_labels(
@@ -140,6 +164,7 @@ def create_radial_figure(
         labels={node: node for node in nodes},
         ax=axis,
         font_size=constants.FONT_SIZE * marker_scale,
+        font_family="serif" if paper_style else "sans-serif",
     )
 
     return figure
@@ -175,7 +200,9 @@ def _sample_chain(
     return sampled
 
 
-def _sampling_steps(polar_positions, winding):
+def _sampling_steps(polar_positions, winding, *, quality=constants.CURVE_SAMPLES_PER_TURN):
+    if not math.isfinite(quality) or quality <= 0:
+        raise ValueError("curve quality must be finite and positive")
     steps_by_segment = {}
     bands = defaultdict(list)
     for (u, v), offset in winding.items():
@@ -189,7 +216,7 @@ def _sampling_steps(polar_positions, winding):
         # Eq. (5) leaves rounding and the polyline implementation open.
         # The second bound keeps each chord strictly outward in its ring.
         steps_by_segment[u, v] = max(
-            math.ceil(radial_level * span / math.tau * constants.CURVE_SAMPLES_PER_TURN),
+            math.ceil(radial_level * span / math.tau * quality),
             math.floor(radial_level * span**2 / 2) + 1,
         )
         steps = steps_by_segment[u, v]
