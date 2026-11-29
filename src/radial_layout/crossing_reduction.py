@@ -7,6 +7,7 @@ from fractions import Fraction
 from math import atan2, cos, floor, fsum, hypot, sin, tau
 from typing import Hashable, Iterable, TypeAlias
 
+import networkx as nx
 import numpy as np
 
 from . import constants
@@ -144,6 +145,18 @@ def reduce_crossings(
             if best_score == before_round:
                 break
         order, winding, scores = _copy_order(best), best_winding.copy(), best_scores.copy()
+
+    if (
+        method == "sifting"
+        and angle_difference == "geometric"
+        and initial_winding is None
+        and len(best) > 2
+        and best_score[0] == 0
+        and best_score[1] > 0
+    ):
+        _global_radial_sifting(best, swept_edges, best_winding, rounds=rounds)
+        for spoke in spokes:
+            best_winding[spoke] = 0
 
     # Apply the two-level postprocessing along the hierarchy, inner to outer.
     if method == "sifting":
@@ -437,6 +450,247 @@ def tighten_band_windings(
             winding[edge] = best_w
             if best_w != w:
                 changed = True
+
+
+def _global_radial_sifting(
+    order: dict[int, list[Node]],
+    edges: Iterable[Edge],
+    winding: dict[Edge, int],
+    *,
+    rounds: int,
+) -> None:
+    """Apply incremental multi-level block sifting (Bachmaier et al. 2010)."""
+    edge_list = tuple(edges)
+    if not order or not edge_list:
+        return
+    work_order = _copy_order(order)
+    work_winding = winding.copy()
+    node_layers = {node: level for level, nodes in work_order.items() for node in nodes}
+    first = min(work_order)
+    at_center = len(work_order[first]) == 1
+
+    bands: dict[int, list[Edge]] = defaultdict(list)
+    inner_by_level: dict[int, list[Edge]] = defaultdict(list)
+    next_dummy: dict[Node, Node] = {}
+    prev_dummy: dict[Node, Node] = {}
+    for edge in edge_list:
+        u, v = edge
+        bands[node_layers[u]].append(edge)
+        if _is_inner(edge):
+            inner_by_level[node_layers[v]].append(edge)
+            next_dummy[u] = v
+            prev_dummy[v] = u
+
+    if at_center:
+        for edge in bands.get(first, ()):
+            work_winding[edge] = 0
+
+    # Ensure every inner segment has winding 0 before building the global block order.
+    for level in sorted(inner_by_level):
+        common = min(work_winding[edge] for edge in inner_by_level[level])
+        for edge in bands[level - 1]:
+            work_winding[edge] -= common
+    for level in sorted(inner_by_level):
+        inner = inner_by_level[level]
+        if any(work_winding[edge] > 1 or work_winding[edge] < 0 for edge in inner):
+            common = min(work_winding[edge] for edge in inner)
+            for edge in bands[level - 1]:
+                work_winding[edge] -= common
+        wraps = {edge[1] for edge in inner if work_winding[edge] == 1}
+        if wraps:
+            steps = max(i + 1 for i, node in enumerate(work_order[level]) if node in wraps)
+            rotate_level(work_order, work_winding, level, steps, bands[level - 1], bands[level])
+
+    blocks: list[tuple[Node, ...]] = []
+    seen: set[Node] = set()
+    for level, nodes in sorted(work_order.items()):
+        if at_center and level == first:
+            continue
+        for node in nodes:
+            if node in seen:
+                continue
+            if not is_dummy_node(node):
+                blocks.append((node,))
+                seen.add(node)
+            elif node not in prev_dummy:
+                chain = [node]
+                seen.add(node)
+                current = node
+                while current in next_dummy:
+                    current = next_dummy[current]
+                    chain.append(current)
+                    seen.add(current)
+                blocks.append(tuple(chain))
+    if len(blocks) <= 1:
+        return
+
+    node_to_block = {node: index for index, block in enumerate(blocks) for node in block}
+    precedence = nx.DiGraph()
+    precedence.add_nodes_from(range(len(blocks)))
+    for level, nodes in sorted(work_order.items()):
+        if at_center and level == first:
+            continue
+        for left, right in zip(nodes, nodes[1:]):
+            precedence.add_edge(node_to_block[left], node_to_block[right])
+    try:
+        block_order = list(nx.topological_sort(precedence))
+    except nx.NetworkXUnfeasible:
+        return
+
+    block_layer_node = [{node_layers[node]: node for node in block} for block in blocks]
+    block_band_edges: list[dict[int, list[Edge]]] = [defaultdict(list) for _ in blocks]
+    block_in: list[list[tuple[int, Edge]]] = [[] for _ in blocks]
+    block_out: list[list[tuple[int, Edge]]] = [[] for _ in blocks]
+    for level, band_edges in bands.items():
+        if at_center and level == first:
+            continue
+        for edge in band_edges:
+            u, v = edge
+            bu, bv = node_to_block[u], node_to_block[v]
+            block_band_edges[bu][level].append(edge)
+            if bv != bu:
+                block_band_edges[bv][level].append(edge)
+                block_out[bu].append((level, edge))
+                block_in[bv].append((level, edge))
+
+    pos = {node: index for nodes in work_order.values() for index, node in enumerate(nodes)}
+
+    def swap_blocks(b1: int, b2: int) -> int:
+        shared = block_layer_node[b1].keys() & block_layer_node[b2].keys()
+        if not shared:
+            return 0
+        affected: set[int] = set()
+        for level in shared:
+            if not (at_center and level - 1 == first) and (level - 1) in bands:
+                affected.add(level - 1)
+            if level in bands:
+                affected.add(level)
+        delta = 0
+        for band_level in affected:
+            e1s = block_band_edges[b1].get(band_level)
+            e2s = block_band_edges[b2].get(band_level)
+            if e1s and e2s:
+                for e1 in e1s:
+                    for e2 in e2s:
+                        delta -= _pair_crossings(e1, e2, pos, work_winding)
+        for level in shared:
+            n1, n2 = block_layer_node[b1][level], block_layer_node[b2][level]
+            i1, i2 = pos[n1], pos[n2]
+            work_order[level][i1], work_order[level][i2] = n2, n1
+            pos[n1], pos[n2] = i2, i1
+        for band_level in affected:
+            e1s = block_band_edges[b1].get(band_level)
+            e2s = block_band_edges[b2].get(band_level)
+            if e1s and e2s:
+                for e1 in e1s:
+                    for e2 in e2s:
+                        delta += _pair_crossings(e1, e2, pos, work_winding)
+        return delta
+
+    def move_block(bi: int, cur_idx: int, target_idx: int) -> int:
+        delta = 0
+        while cur_idx > target_idx:
+            other = block_order[cur_idx - 1]
+            delta += swap_blocks(other, bi)
+            block_order[cur_idx - 1], block_order[cur_idx] = bi, other
+            cur_idx -= 1
+        while cur_idx < target_idx:
+            other = block_order[cur_idx + 1]
+            delta += swap_blocks(bi, other)
+            block_order[cur_idx], block_order[cur_idx + 1] = other, bi
+            cur_idx += 1
+        return delta
+
+    n_blocks = len(block_order)
+    for _ in range(rounds):
+        improved = False
+        rank_in_order = {bi: index for index, bi in enumerate(block_order)}
+        sift_list = sorted(
+            range(len(blocks)),
+            key=lambda bi: (-(len(block_in[bi]) + len(block_out[bi])), rank_in_order[bi]),
+        )
+        for bi in sift_list:
+            inc_in = block_in[bi]
+            inc_out = block_out[bi]
+            if not inc_in and not inc_out:
+                continue
+            if len(blocks[bi]) == 1 and len(work_order[node_layers[blocks[bi][0]]]) == 1:
+                continue
+            inc_in_sorted = sorted(inc_in, key=lambda item: pos[item[1][0]])
+            inc_out_sorted = sorted(inc_out, key=lambda item: pos[item[1][1]])
+            in_layer = node_layers[blocks[bi][0]]
+            out_layer = node_layers[blocks[bi][-1]]
+
+            orig_idx = block_order.index(bi)
+            orig_w = {edge: work_winding[edge] for _, edge in inc_in_sorted + inc_out_sorted}
+            best_idx = orig_idx
+            best_w = orig_w.copy()
+            best_delta = 0
+
+            cur_delta = move_block(bi, orig_idx, 0)
+            for level, edge in inc_in_sorted:
+                band = bands[level]
+                cur_delta -= sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                work_winding[edge] = 1
+                cur_delta += sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+            for level, edge in inc_out_sorted:
+                band = bands[level]
+                cur_delta -= sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                work_winding[edge] = -1
+                cur_delta += sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+
+            part_in = 0
+            part_out = 0
+            moved_in = moved_out = True
+            for idx in range(n_blocks):
+                if moved_in:
+                    while part_in < 2 * len(inc_in_sorted):
+                        level, edge = inc_in_sorted[part_in % len(inc_in_sorted)]
+                        band = bands[level]
+                        before = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        work_winding[edge] -= 1
+                        after = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        if after > before:
+                            work_winding[edge] += 1
+                            break
+                        cur_delta += after - before
+                        part_in += 1
+                if moved_out:
+                    while part_out < 2 * len(inc_out_sorted):
+                        level, edge = inc_out_sorted[part_out % len(inc_out_sorted)]
+                        band = bands[level]
+                        before = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        work_winding[edge] += 1
+                        after = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        if after > before:
+                            work_winding[edge] -= 1
+                            break
+                        cur_delta += after - before
+                        part_out += 1
+
+                if cur_delta < best_delta:
+                    best_delta = cur_delta
+                    best_idx = idx
+                    best_w = {edge: work_winding[edge] for _, edge in inc_in_sorted + inc_out_sorted}
+
+                if idx + 1 < n_blocks:
+                    other = block_order[idx + 1]
+                    moved_in = in_layer in block_layer_node[other]
+                    moved_out = out_layer in block_layer_node[other]
+                    cur_delta += swap_blocks(bi, other)
+                    block_order[idx], block_order[idx + 1] = other, bi
+
+            move_block(bi, n_blocks - 1, best_idx)
+            work_winding.update(best_w)
+            if best_delta < 0:
+                improved = True
+        if not improved:
+            break
+
+    if count_crossings(work_order, edge_list, work_winding) <= count_crossings(order, edge_list, winding):
+        for level, nodes in work_order.items():
+            order[level] = nodes
+        winding.update(work_winding)
 
 
 def _copy_order(order: dict[int, list[Node]]) -> dict[int, list[Node]]:

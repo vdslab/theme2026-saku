@@ -412,3 +412,53 @@ def test_ws_20_4_1_has_no_improvable_long_windings():
                 alt = coordinates.winding.copy()
                 alt[u, v] = w + dw
                 assert count_crossings(order_after, hierarchy.edges, alt) > base_crossings
+
+
+def test_global_radial_sifting_reduces_long_edge_chain_crossings_on_dag_20_11():
+    from generator.dag import generate_dag
+    from radial_layout.dummy_insertion import is_dummy_node
+
+    nodes, edges = generate_dag(20, 0.3, 11)
+    hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
+    embedding = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
+    assert embedding.crossings < 150
+    inner = [edge for edge in hierarchy.edges if is_dummy_node(edge[0]) and is_dummy_node(edge[1])]
+    assert count_crossings(embedding.order, inner, embedding.winding) == 0
+
+    coordinates = assign_coordinates(embedding)
+    order_after = {
+        lvl: sorted(ns, key=lambda n: coordinates.polar[n][1]) for lvl, ns in embedding.order.items()
+    }
+    base_crossings = count_crossings(order_after, hierarchy.edges, coordinates.winding)
+    assert base_crossings == embedding.crossings
+    for (u, v), w in coordinates.winding.items():
+        if (is_dummy_node(u) and is_dummy_node(v)) or coordinates.polar[u][0] == 0:
+            continue
+        t0 = abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * w) / tau)
+        for dw in (-1, 1):
+            t1 = abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * (w + dw)) / tau)
+            if t1 < t0 - 1e-6:
+                alt = coordinates.winding.copy()
+                alt[u, v] = w + dw
+                assert count_crossings(order_after, hierarchy.edges, alt) > base_crossings
+
+
+def test_global_radial_sifting_is_independent_of_vertex_labels():
+    from generator.dag import generate_dag
+
+    nodes, edges = generate_dag(14, 0.35, 3)
+    hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
+    emb1 = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
+    assert emb1.crossings > 0
+    coords1 = assign_coordinates(emb1)
+
+    renamed = {node: f"v-{100 - node}" for node in nodes}
+    nodes2 = tuple(renamed.values())
+    edges2 = tuple((renamed[u], renamed[v]) for u, v in edges)
+    hierarchy2 = insert_dummy_nodes(nodes2, edges2, assign_layers(nodes2, edges2))
+    emb2 = crossing.reduce_crossings(hierarchy2.layers, hierarchy2.edges)
+    coords2 = assign_coordinates(emb2)
+
+    assert emb2.crossings == emb1.crossings
+    for node in nodes:
+        assert coords2.polar[renamed[node]] == pytest.approx(coords1.polar[node])
