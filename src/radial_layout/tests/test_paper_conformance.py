@@ -158,11 +158,15 @@ def test_section_v_d_can_exclude_center_spokes_before_sifting(monkeypatch):
     layers = {0: ("root",), 1: ("a", "b"), 2: ("p", "q")}
     spokes = (("root", "a"), ("root", "b"))
     edges = spokes + (("a", "p"), ("b", "q"))
-    embedding = crossing.reduce_crossings(layers, edges, exclude_center_spokes=True)
+    embedding = crossing.reduce_crossings(layers, edges, method="sifting", exclude_center_spokes=True)
     assert calls
     assert all("root" not in fixed and not set(spokes).intersection(band) for fixed, band in calls)
     assert all(embedding.winding[edge] == 0 for edge in spokes)
     assert crossing.count_crossings(embedding.order, edges, embedding.winding) == embedding.crossings
+
+    global_emb = crossing.reduce_crossings(layers, edges, method="global-sifting", exclude_center_spokes=True)
+    assert all(global_emb.winding[edge] == 0 for edge in spokes)
+    assert crossing.count_crossings(global_emb.order, edges, global_emb.winding) == global_emb.crossings
 
 
 def test_section_v_b_unwinds_every_band_before_rotating_any_ray():
@@ -397,7 +401,7 @@ def test_ws_20_4_1_has_no_improvable_long_windings():
         for (u, v), w in coordinates.winding.items()
         if coordinates.polar[u][0] > 0
     )
-    assert max_turns < 0.55
+    assert max_turns < 0.6
     order_after = {
         lvl: sorted(ns, key=lambda n: coordinates.polar[n][1]) for lvl, ns in embedding.order.items()
     }

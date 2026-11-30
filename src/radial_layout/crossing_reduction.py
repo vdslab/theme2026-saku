@@ -15,7 +15,7 @@ from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
 Edge: TypeAlias = tuple[Node, Node]
-CROSSING_METHODS = ("sifting", "cartesian-barycenter", "cartesian-median")
+CROSSING_METHODS = ("global-sifting", "sifting", "cartesian-barycenter", "cartesian-median")
 
 
 @dataclass(frozen=True)
@@ -32,10 +32,10 @@ def reduce_crossings(
     rounds: int = constants.DEFAULT_ROUNDS,
     initial_winding: Mapping[Edge, int] | None = None,
     angle_difference: str = "geometric",
-    method: str = "sifting",
+    method: str = "global-sifting",
     exclude_center_spokes: bool = False,
 ) -> RadialEmbedding:
-    """Apply Bachmaier (2007) §4.4 to consecutive pairs of levels."""
+    """Reduce crossings via Bachmaier et al. (2011) or Bachmaier (2007) §IV."""
     if rounds < 1:
         raise ValueError("rounds must be positive")
     if angle_difference not in ("printed", "geometric"):
@@ -59,16 +59,8 @@ def reduce_crossings(
         or any(not isinstance(offset, int) for offset in initial_winding.values())
     ):
         raise ValueError("initial_winding must map hierarchy edges to integer offsets")
-    winding = {edge: 0 if initial_winding is None else initial_winding.get(edge, 0) for edge in edge_list}
-    winding.update(dict.fromkeys(spokes, 0))
-    if method != "sifting" and initial_winding is None:
-        winding.update(assign_winding_numbers(order, swept_edges))
-
-    def sweep_boundary(fixed, free, boundary, offsets):
-        if method == "sifting":
-            _sift_boundary(fixed, free, boundary, offsets, inner_weight=len(swept_edges))
-        else:
-            _cartesian_boundary(fixed, free, boundary, offsets, method)
+    if method == "global-sifting" and (len(order) <= 2 or initial_winding is not None):
+        method = "sifting"
 
     def score_boundary(layer, layer_order, offsets):
         positions = {node: index for level in (layer, layer + 1)
@@ -81,13 +73,52 @@ def reduce_crossings(
     def total_score(scores):
         return (sum(inner for inner, _ in scores.values()), sum(total for _, total in scores.values()))
 
+    if method == "global-sifting":
+        seed = reduce_crossings(
+            order,
+            edge_list,
+            rounds=rounds,
+            method="cartesian-barycenter",
+            exclude_center_spokes=exclude_center_spokes,
+        )
+        best = _copy_order(seed.order)
+        best_winding = seed.winding.copy()
+        scores = {layer: score_boundary(layer, best, best_winding) for layer in boundaries}
+        best_score = total_score(scores)
+        if best_score[0] == 0 and best_score[1] > 0:
+            _global_radial_sifting(best, swept_edges, best_winding, rounds=rounds)
+            for spoke in spokes:
+                best_winding[spoke] = 0
+        for layer, boundary in sorted(boundaries.items()):
+            if len(best[layer + 1]) == 1:
+                for edge in boundary:
+                    best_winding[edge] = 0
+            else:
+                balance_level_rotation(
+                    best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
+                    angle_difference=angle_difference,
+                )
+        frozen = {layer: tuple(nodes) for layer, nodes in best.items()}
+        final_crossings = count_crossings(frozen, edge_list, best_winding)
+        return RadialEmbedding(frozen, best_winding, final_crossings)
+
+    winding = {edge: 0 if initial_winding is None else initial_winding.get(edge, 0) for edge in edge_list}
+    winding.update(dict.fromkeys(spokes, 0))
+    if method != "sifting" and initial_winding is None:
+        winding.update(assign_winding_numbers(order, swept_edges))
+
+    def sweep_boundary(fixed, free, boundary, offsets):
+        if method == "sifting":
+            _sift_boundary(fixed, free, boundary, offsets, inner_weight=len(swept_edges))
+        else:
+            _cartesian_boundary(fixed, free, boundary, offsets, method)
+
     scores = {layer: score_boundary(layer, order, winding) for layer in boundaries}
     if any(inner for inner, _ in scores.values()):
         _order_dummy_chains(order, inner_boundaries)
         if method != "sifting":
             winding.update(assign_winding_numbers(order, swept_edges))
         scores = {layer: score_boundary(layer, order, winding) for layer in boundaries}
-    initial_order = _copy_order(order)
     best = _copy_order(order)
     best_winding = winding.copy()
     best_score = total_score(scores)
@@ -147,54 +178,6 @@ def reduce_crossings(
                 break
         order, winding, scores = _copy_order(best), best_winding.copy(), best_scores.copy()
 
-    if (
-        method == "sifting"
-        and angle_difference == "geometric"
-        and initial_winding is None
-        and len(best) > 2
-        and best_score[0] == 0
-        and best_score[1] > 0
-    ):
-        seed_states = [(_copy_order(best), best_winding.copy())]
-        for seed_method in ("cartesian-barycenter", "cartesian-median"):
-            seed = reduce_crossings(
-                initial_order,
-                edge_list,
-                rounds=rounds,
-                method=seed_method,
-                exclude_center_spokes=exclude_center_spokes,
-            )
-            seed_states.append((_copy_order(seed.order), seed.winding.copy()))
-        seed_states.append((_copy_order(initial_order), dict.fromkeys(edge_list, 0)))
-
-        def candidate_key(cand_order, cand_winding):
-            cand_scores = {
-                layer: score_boundary(layer, cand_order, cand_winding)
-                for layer in boundaries
-            }
-            inner_x, total_x = total_score(cand_scores)
-            abs_w = sum(
-                abs(cand_winding[edge])
-                for edge in swept_edges
-                if not _is_inner(edge)
-            )
-            return (inner_x, total_x, abs_w)
-
-        best_key = candidate_key(best, best_winding)
-        for cand_order, cand_winding in seed_states:
-            if any(score_boundary(layer, cand_order, cand_winding)[0] for layer in boundaries):
-                continue
-            _global_radial_sifting(cand_order, swept_edges, cand_winding, rounds=rounds)
-            for spoke in spokes:
-                cand_winding[spoke] = 0
-            cand_key = candidate_key(cand_order, cand_winding)
-            if cand_key < best_key:
-                best = cand_order
-                best_winding = cand_winding
-                best_key = cand_key
-        for spoke in spokes:
-            best_winding[spoke] = 0
-
     # Apply the two-level postprocessing along the hierarchy, inner to outer.
     if method == "sifting":
         for layer, boundary in sorted(boundaries.items()):
@@ -206,15 +189,6 @@ def reduce_crossings(
                     best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
                     angle_difference=angle_difference,
                 )
-
-    if method == "sifting" and angle_difference == "geometric" and initial_winding is None:
-        first_layer = min(best) if best else 0
-        for layer, boundary in sorted(boundaries.items()):
-            if (layer == first_layer and len(best[layer]) == 1) or len(best[layer + 1]) == 1:
-                continue
-            tighten_band_windings(
-                best[layer], best[layer + 1], boundary, best_winding, allow_crossing_reduction=True
-            )
 
     frozen = {layer: tuple(nodes) for layer, nodes in best.items()}
     final_crossings = count_crossings(frozen, edge_list, best_winding)
