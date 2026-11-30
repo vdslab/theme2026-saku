@@ -421,7 +421,7 @@ def test_global_radial_sifting_reduces_long_edge_chain_crossings_on_dag_20_11():
     nodes, edges = generate_dag(20, 0.3, 11)
     hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
     embedding = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
-    assert embedding.crossings < 150
+    assert embedding.crossings < 120
     inner = [edge for edge in hierarchy.edges if is_dummy_node(edge[0]) and is_dummy_node(edge[1])]
     assert count_crossings(embedding.order, inner, embedding.winding) == 0
 
@@ -474,3 +474,21 @@ def test_sift_boundary_preserves_parting_offsets_at_position_zero():
     # ("u0", "v0") from +1 to 0 keeps 0 crossings (change == 0). The zero-offset
     # parting must still be retained rather than keeping the initial +1.
     assert winding["u0", "v0"] == 0
+
+
+def test_global_radial_sifting_handles_cyclic_block_precedence():
+    # Block precedence has a cycle: chain (d1->d2) precedes chain (e1->e2) on
+    # layer 1 while e2 precedes d2 on layer 2. _global_radial_sifting must fall
+    # back to normalized block positions rather than skipping optimization.
+    d1, d2 = DummyNode(0, 1), DummyNode(0, 2)
+    e1, e2 = DummyNode(1, 1), DummyNode(1, 2)
+    order = {0: ["a", "b"], 1: [d1, e1], 2: [e2, d2], 3: ["y", "x"]}
+    edges = [
+        ("a", d1), (d1, d2), (d2, "y"),
+        ("b", e1), (e1, e2), (e2, "x"),
+    ]
+    winding = dict.fromkeys(edges, 0)
+    assert count_crossings(order, edges, winding) == 2
+    crossing._global_radial_sifting(order, edges, winding, rounds=5)
+    assert count_crossings(order, edges, winding) == 0
+    assert count_crossings(order, [(d1, d2), (e1, e2)], winding) == 0

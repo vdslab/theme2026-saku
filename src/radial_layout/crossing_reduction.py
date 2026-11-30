@@ -87,6 +87,7 @@ def reduce_crossings(
         if method != "sifting":
             winding.update(assign_winding_numbers(order, swept_edges))
         scores = {layer: score_boundary(layer, order, winding) for layer in boundaries}
+    initial_order = _copy_order(order)
     best = _copy_order(order)
     best_winding = winding.copy()
     best_score = total_score(scores)
@@ -154,7 +155,43 @@ def reduce_crossings(
         and best_score[0] == 0
         and best_score[1] > 0
     ):
-        _global_radial_sifting(best, swept_edges, best_winding, rounds=rounds)
+        seed_states = [(_copy_order(best), best_winding.copy())]
+        for seed_method in ("cartesian-barycenter", "cartesian-median"):
+            seed = reduce_crossings(
+                initial_order,
+                edge_list,
+                rounds=rounds,
+                method=seed_method,
+                exclude_center_spokes=exclude_center_spokes,
+            )
+            seed_states.append((_copy_order(seed.order), seed.winding.copy()))
+        seed_states.append((_copy_order(initial_order), dict.fromkeys(edge_list, 0)))
+
+        def candidate_key(cand_order, cand_winding):
+            cand_scores = {
+                layer: score_boundary(layer, cand_order, cand_winding)
+                for layer in boundaries
+            }
+            inner_x, total_x = total_score(cand_scores)
+            abs_w = sum(
+                abs(cand_winding[edge])
+                for edge in swept_edges
+                if not _is_inner(edge)
+            )
+            return (inner_x, total_x, abs_w)
+
+        best_key = candidate_key(best, best_winding)
+        for cand_order, cand_winding in seed_states:
+            if any(score_boundary(layer, cand_order, cand_winding)[0] for layer in boundaries):
+                continue
+            _global_radial_sifting(cand_order, swept_edges, cand_winding, rounds=rounds)
+            for spoke in spokes:
+                cand_winding[spoke] = 0
+            cand_key = candidate_key(cand_order, cand_winding)
+            if cand_key < best_key:
+                best = cand_order
+                best_winding = cand_winding
+                best_key = cand_key
         for spoke in spokes:
             best_winding[spoke] = 0
 
@@ -535,7 +572,26 @@ def _global_radial_sifting(
     try:
         block_order = list(nx.topological_sort(precedence))
     except nx.NetworkXUnfeasible:
-        return
+        # Bachmaier et al. (2011) §3.1: when cyclic level orderings produce a
+        # precedence cycle across layers, build a consistent initial block order
+        # from average normalized in-layer positions and align all layers to it.
+        norm_pos = {}
+        for level, nodes in work_order.items():
+            size = max(1, len(nodes))
+            for idx, node in enumerate(nodes):
+                norm_pos[node] = (idx + 0.5) / size
+        block_order = sorted(
+            range(len(blocks)),
+            key=lambda bi: (sum(norm_pos[n] for n in blocks[bi]) / len(blocks[bi]), bi),
+        )
+        block_rank = {bi: idx for idx, bi in enumerate(block_order)}
+        for level in work_order:
+            if at_center and level == first:
+                continue
+            work_order[level].sort(key=lambda node: block_rank[node_to_block[node]])
+        for edge in edge_list:
+            if _is_inner(edge):
+                work_winding[edge] = 0
 
     block_layer_node = [{node_layers[node]: node for node in block} for block in blocks]
     block_band_edges: list[dict[int, list[Edge]]] = [defaultdict(list) for _ in blocks]
@@ -626,6 +682,7 @@ def _global_radial_sifting(
             best_idx = orig_idx
             best_w = orig_w.copy()
             best_delta = 0
+            best_abs_w = sum(abs(v) for v in orig_w.values())
 
             cur_delta = move_block(bi, orig_idx, 0)
             for level, edge in inc_in_sorted:
@@ -668,9 +725,11 @@ def _global_radial_sifting(
                         cur_delta += after - before
                         part_out += 1
 
-                if cur_delta < best_delta:
+                cur_abs_w = sum(abs(work_winding[edge]) for _, edge in inc_in_sorted + inc_out_sorted)
+                if cur_delta < best_delta or (cur_delta == best_delta and cur_abs_w < best_abs_w):
                     best_delta = cur_delta
                     best_idx = idx
+                    best_abs_w = cur_abs_w
                     best_w = {edge: work_winding[edge] for _, edge in inc_in_sorted + inc_out_sorted}
 
                 if idx + 1 < n_blocks:
@@ -687,7 +746,15 @@ def _global_radial_sifting(
         if not improved:
             break
 
-    if count_crossings(work_order, edge_list, work_winding) <= count_crossings(order, edge_list, winding):
+    work_score = (
+        count_crossings(work_order, edge_list, work_winding),
+        sum(abs(work_winding[edge]) for edge in edge_list if not _is_inner(edge)),
+    )
+    orig_score = (
+        count_crossings(order, edge_list, winding),
+        sum(abs(winding[edge]) for edge in edge_list if not _is_inner(edge)),
+    )
+    if work_score <= orig_score:
         for level, nodes in work_order.items():
             order[level] = nodes
         winding.update(work_winding)

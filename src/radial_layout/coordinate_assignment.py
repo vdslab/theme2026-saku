@@ -110,7 +110,12 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
             inner = inner_by_level[level]
             unwind(level)
             steps = _select_valid_ray_rotation(
-                order[level - 1], order[level], boundaries[level], inner, winding
+                order[level - 1],
+                order[level],
+                boundaries[level],
+                inner,
+                winding,
+                boundaries.get(level + 1, ()),
             )
             if steps:
                 rotate_level(order, winding, level, steps, boundaries[level], boundaries[level + 1])
@@ -175,8 +180,10 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
     return RadialCoordinates(cartesian, polar, radii, winding)
 
 
-def _select_valid_ray_rotation(fixed, level_order, band_edges, inner_edges, winding) -> int:
-    """Choose a ray rotation that keeps inner segments at 0 and minimizes non-inner wraps."""
+def _select_valid_ray_rotation(
+    fixed, level_order, band_edges, inner_edges, winding, outgoing_edges=()
+) -> int:
+    """Choose a ray rotation that keeps inner segments at 0 and minimizes incident wraps."""
     n_lvl = len(level_order)
     n_fixed = len(fixed)
     if not n_lvl or not n_fixed:
@@ -195,14 +202,15 @@ def _select_valid_ray_rotation(fixed, level_order, band_edges, inner_edges, wind
         if any(cand_in[edge] != 0 for edge in inner_edges):
             continue
         cand_pos = {node: index for index, node in enumerate(cand_order)}
-        total_abs_w = sum(abs(cand_in[edge]) for edge in band_edges)
+        in_abs_w = sum(abs(cand_in[edge]) for edge in band_edges)
+        out_abs_w = sum(abs(winding[edge] + (edge[0] in moved)) for edge in outgoing_edges)
         mean_abs_span = abs(
             sum(
                 Fraction(cand_pos[v], n_lvl) - Fraction(fixed_pos[u], n_fixed) + cand_in[u, v]
                 for u, v in band_edges
             )
         )
-        score = (total_abs_w, mean_abs_span, k)
+        score = (in_abs_w + out_abs_w, in_abs_w, mean_abs_span, k)
         if best_score is None or score < best_score:
             best_score = score
             best_k = k
