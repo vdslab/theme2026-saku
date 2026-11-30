@@ -496,3 +496,12 @@ def test_global_radial_sifting_handles_cyclic_block_precedence():
     crossing._global_radial_sifting(order, edges, winding, rounds=5)
     assert count_crossings(order, edges, winding) == 0
     assert count_crossings(order, [(d1, d2), (e1, e2)], winding) == 0
+
+
+def test_global_radial_sifting_normalizes_singleton_layer_windings():
+    order = {0: ["s"], 1: ["a", "b"], 2: ["sink"]}
+    edges = [("s", "a"), ("s", "b"), ("a", "sink"), ("b", "sink")]
+    winding = {("s", "a"): 1, ("s", "b"): 0, ("a", "sink"): 0, ("b", "sink"): 1}
+    crossing._global_radial_sifting(order, edges, winding, rounds=3)
+    assert winding == dict.fromkeys(edges, 0)
+    assert count_crossings(order, edges, winding) == 0

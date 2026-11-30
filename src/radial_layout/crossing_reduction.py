@@ -492,9 +492,12 @@ def _global_radial_sifting(
             next_dummy[u] = v
             prev_dummy[v] = u
 
-    if at_center:
-        for edge in bands.get(first, ()):
-            work_winding[edge] = 0
+    for level, nodes in work_order.items():
+        if len(nodes) == 1:
+            for edge in bands.get(level - 1, ()):
+                work_winding[edge] = 0
+            for edge in bands.get(level, ()):
+                work_winding[edge] = 0
 
     # Ensure every inner segment has winding 0 before building the global block order.
     for level in sorted(inner_by_level):
