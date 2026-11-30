@@ -62,7 +62,8 @@ def test_radial_aligns_sinks_while_planar_uses_source_distances():
     nodes = (0, 1, 2, 3, 4)
     edges = ((0, 1), (1, 2), (0, 3))
     assert planar_layers(nodes, edges) == {0: 0, 4: 0, 1: 1, 3: 1, 2: 2}
-    assert radial_layers(nodes, edges) == {0: 0, 1: 1, 2: 2, 3: 2, 4: 2}
+    assert radial_layers(nodes, edges, method="longest-path") == {0: 0, 1: 1, 2: 2, 3: 2, 4: 2}
+    assert radial_layers(nodes, edges) == {0: 0, 1: 1, 3: 1, 2: 2, 4: 2}
 
 
 def test_shared_subdivision_keeps_chains_and_intermediate_empty_layers():

@@ -37,7 +37,35 @@ def test_coffman_graham_compares_successor_numbers_largest_first():
     }
 
 
-@pytest.mark.parametrize("method", ["longest-path", "coffman-graham"])
+def test_network_simplex_minimizes_total_edge_span_deterministically():
+    # Longest-path pushes leaves (b, c, d) to the outermost rank (4), forcing
+    # their single predecessor (a) to rank 3 (r -> a spans 3). Network simplex
+    # pulls (a, b, c, d) inward to ranks (1, 2), saving two dummy nodes.
+    nodes = ("r", "p1", "p2", "p3", "p4", "a", "b", "c", "d")
+    edges = (
+        ("r", "p1"), ("p1", "p2"), ("p2", "p3"), ("p3", "p4"),
+        ("r", "a"), ("a", "b"), ("a", "c"), ("a", "d"),
+    )
+    lp = assign_layers(nodes, edges, method="longest-path")
+    ns = assign_layers(nodes, edges, method="network-simplex")
+    assert all(ns[u] < ns[v] for u, v in edges)
+    assert min(ns.values()) == 0
+    lp_span = sum(lp[v] - lp[u] for u, v in edges)
+    ns_span = sum(ns[v] - ns[u] for u, v in edges)
+    assert lp_span == 10
+    assert ns_span == 8
+    assert ns == assign_layers(nodes, edges, method="network-simplex")
+
+
+def test_network_simplex_handles_empty_isolated_and_disconnected_graphs():
+    assert assign_layers((), (), method="network-simplex") == {}
+    assert assign_layers((0, 1), (), method="network-simplex") == {0: 0, 1: 0}
+    ranks = assign_layers((0, 1, 2, 3), ((0, 1), (1, 2)), method="network-simplex")
+    assert ranks[0] < ranks[1] < ranks[2]
+    assert ranks[3] == max(ranks.values())
+
+
+@pytest.mark.parametrize("method", ["network-simplex", "longest-path", "coffman-graham"])
 def test_cli_generates_a_dag_and_selects_layering(method, monkeypatch):
     calls = {}
     nodes, edges = (0, 1, 2), ((0, 1), (0, 2))

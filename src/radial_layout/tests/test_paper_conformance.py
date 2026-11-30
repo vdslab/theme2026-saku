@@ -462,3 +462,15 @@ def test_global_radial_sifting_is_independent_of_vertex_labels():
     assert emb2.crossings == emb1.crossings
     for node in nodes:
         assert coords2.polar[renamed[node]] == pytest.approx(coords1.polar[node])
+
+
+def test_sift_boundary_preserves_parting_offsets_at_position_zero():
+    fixed = ["u0", "u1"]
+    free = ["v0", "v1"]
+    edges = [("u0", "v0"), ("u1", "v1")]
+    winding = dict.fromkeys(edges, 0)
+    crossing._sift_boundary(fixed, free, edges, winding)
+    # Only position 0 is tested (range(len(free) - 1) == [0]) and decreasing
+    # ("u0", "v0") from +1 to 0 keeps 0 crossings (change == 0). The zero-offset
+    # parting must still be retained rather than keeping the initial +1.
+    assert winding["u0", "v0"] == 0

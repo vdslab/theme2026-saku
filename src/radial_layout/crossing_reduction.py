@@ -291,7 +291,7 @@ def _sift_boundary(fixed, free, edges, winding, *, inner_weight=None):
                 change += after - before
                 parting += 1
 
-            if change < best_change:
+            if position == 0 or change < best_change:
                 best_position, best_change = position, change
                 best_offsets = [winding[edge] for edge in moving]
             if position + 1 < len(free):
