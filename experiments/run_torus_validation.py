@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 ORIENTATION_GROUPS = ("topology", "scc_control", "degree_control", "degree_control_random")
 GROUPS = (*ORIENTATION_GROUPS, "public", "public_holdout", "public_restart_holdout", "public_retry", "budget", "ranks", "winding", "winding_ablation", "sifting", "seams",
-          "seam_stress", "coordinates", "coordinate_audit", "scaling", "square_scaling", "square_holdout", "square_pipeline", "square_diagnosis", "fixed_rank_scaling", "fixed_rank_rounds", "fixed_rank_sparse", "fixed_rank_width", "fixed_rank_width_variation", "dag_large", "scc_large", "scc_compact", "dag_square_cut", "scc_square_cut", "scc_square_scaled", "wrap_bounds", "wrap_bounds_refine", "wrap_bounds_short_cycles", "large_geometry", "large_local_winding", "large_integer_scoring", "large_vector_scoring", "large_cached_scoring", "large_incremental_scoring", "large_delta_scoring", "large_budgeted_scoring", "budget_scoring_holdout", "budget_holdout_dot", "large_graphviz", "subdivision", "geometry")
+          "seam_stress", "coordinates", "coordinate_audit", "scaling", "square_scaling", "square_holdout", "square_pipeline", "square_diagnosis", "fixed_rank_scaling", "fixed_rank_rounds", "fixed_rank_sparse", "fixed_rank_width", "fixed_rank_width_variation", "dag_large", "scc_large", "scc_compact", "dag_square_cut", "scc_square_cut", "scc_square_scaled", "wrap_bounds", "wrap_bounds_refine", "wrap_bounds_short_cycles", "large_geometry", "large_local_winding", "large_integer_scoring", "large_vector_scoring", "large_cached_scoring", "large_incremental_scoring", "large_delta_scoring", "large_budgeted_scoring", "budget_scoring_holdout", "budget_holdout_dot", "large_graphviz", "geometry")
 
 
 class BudgetExpired(TimeoutError):

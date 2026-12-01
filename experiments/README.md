@@ -28,8 +28,10 @@
 ## 条件と検証
 
 座標比較の基準は `bk_blocks_unsplit`、通常BKは `bk_no_smooth` として記録する。
-ダミー挿入の追試では `indexed_current` と `explicit_empty_layers` について、
-処理時間、単位スパン、連続経路、ダミー数を検証する。
+座標比較は変位のL1・二乗和、ダミー頂点での曲がり二乗和、最大変位、被覆上の総辺長も記録する。
+これらは辺重みを掛けない指標で、`coordinate_l1`・`coordinate_l2`・`coordinate_bend2`・
+`coordinate_max_displacement`・`coordinate_lifted_length` に保存する。
+曲がり罰則付きQPは `qp_bend_1` として同じ入力・埋め込みで比較する。
 設定は `settings.json`、入力は `inputs.jsonl`、測定結果は `rows.jsonl` に保存する。
 
 生成器の再現性は `src/generator/tests/fixtures/seeded_graphs.json` の45入力、

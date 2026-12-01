@@ -225,17 +225,6 @@ def proper_cases(group, count):
         yield Trial(group, case, {"width": width})
 
 
-def stress_subdivision():
-    for n, height in ((50, 15), (200, 35), (800, 80)):
-        rng = Random(611 + n)
-        ranks = {u: u % height for u in range(n)}
-        candidates = [(u,v) for u in range(n) for v in range(n)
-                      if (ranks[v] - ranks[u]) % height >= height//2]
-        edges = tuple(rng.sample(candidates, 3*n))
-        case = Case(f"long-span-{n}", "long_span", 611+n, Graph(tuple(range(n)), edges))
-        yield Trial("subdivision", case, {"height":height})
-
-
 def trials(group, previous, public):
     if group == "winding_ablation":
         for row in read_jsonl(previous / "inputs.jsonl"):
@@ -266,8 +255,6 @@ def trials(group, previous, public):
         yield from budget_trials(previous)
     elif group in ("winding", "geometry"):
         yield from proper_cases(group, 20 if group=="winding" else 36)
-    elif group == "subdivision":
-        yield from stress_subdivision()
     elif group == "seam_stress":
         ranks=(0,0,1,1,2,3)
         possible=[(u,v) for u,v in product(range(len(ranks)),repeat=2)

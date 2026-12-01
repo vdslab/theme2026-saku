@@ -8,7 +8,7 @@
 | [experiments/](../experiments/) | 実験・監査・集計・描画スクリプト。`run_torus_study.py`・`run_torus_validation.py` が主な入口で、共通処理は `torus_study/`。 |
 | パッケージごとの `tests/` と [experiments/tests/](../experiments/tests/) | 本体と実験コードの検証。[実行手順](testing.md) |
 | `documents/` | 研究背景、定式化、決定事項、参照価値のある検証記録。 |
-| [output/](../output/) · `logs/` | `output/` は生成した図・生データ・設定・集計・実行ログの Git 管理先。配下の `.log` と PDF も追跡できる。CLI の既定の保存先は `output/torus_layout/`。`logs/` は過去の Gurobi 実験ログの保存先で、Git で管理する。 |
+| [output/](../output/) | `output/` は生成した図・生データ・設定・集計・実行ログの Git 管理先。配下の `.log` と PDF も追跡できる。CLI の既定の保存先は `output/torus_layout/`。 |
 | `.agents/skills/` · [scripts/](../scripts/) | このリポジトリ専用の Codex スキルとコミット前の確認コマンド。 |
 
 既定の描画を実行するには [CLIの説明](../src/torus_layout/README.md)、

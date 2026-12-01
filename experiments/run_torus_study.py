@@ -20,8 +20,8 @@ from time import perf_counter
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 6
-GROUPS = ("framework", "layering", "subdivision", "crossing", "coordinates", "drawing", "oracles", "scaling")
+VERSION = 7
+GROUPS = ("framework", "layering", "crossing", "coordinates", "drawing", "oracles", "scaling")
 FRAMEWORK_VARIANTS = {
     "torus": "dot", "radial": "dot", "dot": "dot",
     "torus_without_unwind_or_dp": "torus", "cylindrical_reference": "torus",
@@ -108,7 +108,7 @@ def dispatch(args, manifest, events):
         elif args.group == "drawing":
             stages.drawing_study(case, run, args.output / "images")
         else:
-            functions = {"layering": stages.layer_study, "subdivision": stages.subdivision_study,
+            functions = {"layering": stages.layer_study,
                          "crossing": stages.crossing_study, "coordinates": stages.coordinate_study}
             functions[args.group](case.graph, run)
 
@@ -347,7 +347,7 @@ def parse_args():
         args.elkjs_version = info["version"]
     if args.external_only and not (args.dot or args.elkjs):
         parser.error("--external-only requires --graphviz, --dot or --elkjs")
-    if args.benchmark and args.group not in ("framework", "layering", "subdivision", "crossing", "coordinates"):
+    if args.benchmark and args.group not in ("framework", "layering", "crossing", "coordinates"):
         parser.error("this group does not use public benchmark inputs")
     if args.benchmark_only and not args.benchmark:
         parser.error("--benchmark-only requires --benchmark")

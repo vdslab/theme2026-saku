@@ -250,7 +250,6 @@ Gurobiの小規模テストはネットワーク不要のローカル環境を�
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m pytest src experiments/tests -q -p no:cacheprovider
-PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout.checks.check_imports
 ```
 
 ### 型検査
@@ -258,6 +257,6 @@ PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-
 `src/torus_layout` をワークスペースとして開き、プロジェクトのPythonインタープリタを選択します。
 `.vscode/settings.json` と `pyrightconfig.json` により、strictで型検査します。
 
-公開関数は通常の定義と明示的な再エクスポートを使い、`check_imports.py` で型付きの呼び出しを確認します。
+公開関数は通常の定義と明示的な再エクスポートを使います。
 実行時の型注釈解決と公開名もテストします。
 追加の依存関係・既定値は [constants.py](constants.py)、テスト手順は [testing.md](../../documents/testing.md) を参照してください。

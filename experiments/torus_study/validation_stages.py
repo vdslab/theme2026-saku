@@ -249,22 +249,6 @@ def geometry(trial, run):
     run("global_seam_translation",lambda:evaluate(moved_embedding,moved))
 
 
-def subdivision(trial, run):
-    graph, height = trial.case.graph, trial.extra["height"]
-    ranks = {u: u % height for u in graph.nodes}
-    flags = {(u, v): ranks[u] > ranks[v] for u, v in graph.edges}
-    assignment = LayerAssignmentResult(ranks, flags, 0)
-    explicit = {layer: assignment.layers.get(layer, []) for layer in range(height)}
-    for variant, layers in (("indexed_current", None), ("explicit_empty_layers", explicit)):
-        elapsed = []
-        for _ in range(9):
-            result, seconds = attempt_time(insert_dummy_nodes, graph, assignment, layers=layers)
-            elapsed.append(seconds)
-        _, metrics = subdivision_metrics(graph, result)
-        run(variant, lambda: ({"seconds": median(elapsed), "repetitions": 9,
-                              "per_trial_seconds": elapsed, **metrics}, None))
-
-
 def trial_rank(graph, layers, wraps, method, work_limit, seed=None):
     nodes = list(graph.nodes)
     edges = list(set(graph.edges))

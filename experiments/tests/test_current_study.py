@@ -34,44 +34,9 @@ def test_coordinate_study_records_methods_and_baseline(monkeypatch):
         stages.coordinate_study(graph, record)
     assert {variant for variant, _, _ in rows} == {
         "uniform", "bk_no_smooth", "bk_blocks", "bk_blocks_unsplit",
-        "qp", "lp", "lp_bend_1",
+        "qp", "qp_bend_1", "lp", "lp_bend_1",
     }
     assert all(baseline == "bk_blocks_unsplit" for _, baseline, _ in rows)
-
-
-def test_subdivision_study_validates_paths_and_span_counts(monkeypatch):
-    graph, prepared = prepared_case()
-    monkeypatch.setattr(stages, "prepared", lambda _: prepared)
-    checks = []
-
-    def record(experiment, variant, baseline, evaluate):
-        metrics, value = evaluate()
-        if experiment == "subdivision_checks":
-            checks.append((variant, metrics))
-        return value
-
-    stages.subdivision_study(graph, record)
-    assert {variant for variant, _ in checks} == {"current_lookup", "explicit_empty_layers"}
-    for _, metrics in checks:
-        assert metrics["dummy_count_matches_rank_span"]
-        assert metrics["unit_span_violations"] == 0
-
-
-def test_subdivision_validation_records_current_variants():
-    graph, _ = prepared_case()
-    trial = SimpleNamespace(case=SimpleNamespace(graph=graph), extra={"height": 3})
-    rows = {}
-
-    def record(variant, evaluate):
-        metrics, value = evaluate()
-        rows[variant] = metrics
-        return value
-
-    validation_stages.subdivision(trial, record)
-    assert set(rows) == {"indexed_current", "explicit_empty_layers"}
-    for metrics in rows.values():
-        assert metrics["repetitions"] == len(metrics["per_trial_seconds"]) == 9
-        assert metrics["unit_span_violations"] == 0
 
 
 def test_coordinate_validation_records_period_and_bend_conditions(monkeypatch):
@@ -97,3 +62,30 @@ def test_coordinate_validation_records_period_and_bend_conditions(monkeypatch):
             assert metrics["order_violations"] == 0
             assert metrics["gap_violations"] == 0
             assert metrics["domain_violations"] == 0
+
+
+def test_coordinate_metrics_measure_lifted_displacement_and_dummy_bend():
+    from math import sqrt
+    import pytest
+    from torus_layout.models import CoordinateResult, CrossingResult, SubdividedGraph
+
+    sub = SubdividedGraph(
+        Graph((0, 1, 2), ((0, 1), (1, 2))),
+        {0: [0], 1: [1], 2: [2]}, {}, {}, (0, 2),
+    )
+    crossing = CrossingResult(sub.layers, {(1, 2): 1})
+    coords = CoordinateResult({0: (0., 0.), 1: (1., 1.), 2: (2., 0.)}, 4.)
+    metrics = stages.coordinate_metrics(sub, crossing, coords)
+    assert metrics['coordinate_l1'] == 4
+    assert metrics['coordinate_l2'] == 10
+    assert metrics['coordinate_bend2'] == 4
+    assert metrics['coordinate_max_displacement'] == 3
+    assert metrics['coordinate_lifted_length'] == pytest.approx(sqrt(2) + sqrt(10))
+
+    from dataclasses import replace
+    repeated = replace(sub, graph=Graph((0, 1, 2), ((0, 1), (0, 1), (1, 2))))
+    metrics = stages.coordinate_metrics(repeated, crossing, coords)
+    assert metrics['coordinate_l1'] == 5
+    assert metrics['coordinate_l2'] == 11
+    assert metrics['coordinate_bend2'] == 0
+    assert metrics['coordinate_lifted_length'] == pytest.approx(2 * sqrt(2) + sqrt(10))

@@ -411,7 +411,7 @@ def coordinate_section(root, rows):
     historical = any(r.get("variant") == "bk" and r.get("experiment") == "coordinates" for r in rows)
     baseline = "bk" if historical else "bk_blocks_unsplit"
     variants = (("uniform","uniform_smooth","bk_no_smooth","bk","bk_smooth_10") if historical else
-                ("uniform","bk_no_smooth","bk_blocks","bk_blocks_unsplit")) + ("qp","lp","lp_bend_1")
+                ("uniform","bk_no_smooth","bk_blocks","bk_blocks_unsplit")) + ("qp","qp_bend_1","lp","lp_bend_1")
     chart = bar_plot(root, "coordinates", rows, "coordinates", variants,
                      (("bends","Bends per layout"), ("total_edge_length","Total edge length")))
     comps = (
@@ -440,7 +440,10 @@ def coordinate_section(root, rows):
               "図 4。曲がりの少なさと辺長を別軸で示す。周期が異なる条件では、辺長に周期の変化も反映される。")
         + results_table("座標方式ごとの完走と中央値",rows,"coordinates",variants,(
             ("total_edge_length","総辺長"), ("bends","曲がり"), ("aligned_inner_segments","整列内部線分"),
-            ("period","周期"), ("gap_violations","間隔違反"), ("algorithm_seconds","時間 (s)")))
+            ("period","周期"), ("coordinate_l1","変位L1"), ("coordinate_l2","変位二乗和"),
+            ("coordinate_bend2","曲がり二乗和"), ("coordinate_max_displacement","最大変位"),
+            ("coordinate_lifted_length","被覆上の総辺長"),
+            ("gap_violations","間隔違反"), ("algorithm_seconds","時間 (s)")))
         + pair_table("座標方式の対応差", [stat_line(n,paired(rows,"coordinates",a,b,f)) for n,a,b,f in comps])
         + f'<p class="note">射影を外した対照では {failures}/{len(projection)} 件で領域または順序に違反した。比較のために意図的に外した条件の結果である。</p>'
         + f"<details><summary>単方向BK・競合マーク・整列・圧縮・射影の全条件</summary>{internals}</details>")

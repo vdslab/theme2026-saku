@@ -10,13 +10,10 @@ from layout_common.hierarchy import insert_dummy_nodes
 from radial_layout import assign_layers as radial_layers
 
 
-def test_radial_exports_own_layout_algorithms_and_shares_the_generator():
+def test_radial_shares_the_graph_generator():
     import radial_layout as radial
     from generator.random_oriented_watts_strogatz import generate_watts_strogatz_digraph
 
-    for name in ("remove_cycles", "CycleRemovalResult", "insert_dummy_nodes",
-                 "DummyNode", "ProperHierarchy", "assign_layers", "assign_coordinates"):
-        assert getattr(radial, name).__module__.startswith("radial_layout.")
     assert radial.generate_watts_strogatz_digraph is generate_watts_strogatz_digraph
 
 

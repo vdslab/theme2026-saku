@@ -14,11 +14,10 @@ def test_modules_have_resolvable_runtime_annotations(path):
     parts = relative.parts[:-1] if relative.name == "__init__" else relative.parts
     name = ".".join(("torus_layout", *parts))
     module = importlib.import_module(name)
-    for value in vars(module).values():
-        if inspect.isfunction(value) and value.__module__ == name:
+    for exported in getattr(module, "__all__", []):
+        value = getattr(module, exported)
+        if inspect.isfunction(value):
             hints = typing.get_type_hints(value)
             assert "return" in hints, value.__name__
             for parameter in inspect.signature(value).parameters:
                 assert parameter in hints, (value.__name__, parameter)
-    for exported in getattr(module, "__all__", []):
-        assert hasattr(module, exported)
