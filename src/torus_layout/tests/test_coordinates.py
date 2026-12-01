@@ -1,71 +1,7 @@
-import copy
-import random
 import pytest
 from torus_layout import Graph
-from torus_layout.models import CrossingResult, LayerAssignmentResult, SubdividedGraph
-from torus_layout.subdivision import insert_dummy_nodes
-from torus_layout.crossing import reduce_crossings
+from torus_layout.models import CrossingResult, SubdividedGraph
 from torus_layout.coordinates import assign_coordinates
-from old_torus_layout.coordinate_assignment.brandes_koepf import (
-    assign_torus_brandes_koepf_coordinates as legacy,
-)
-
-
-@pytest.mark.parametrize("seed", range(5))
-@pytest.mark.parametrize("gap", [0.5, 1.0, 2.0])
-def test_coordinates_match_legacy_without_smoothing(seed, gap):
-    rng = random.Random(seed)
-    nodes = tuple(range(12))
-    ranks = {node: node // 4 for node in nodes}
-    edges = tuple(
-        (u, v)
-        for u in nodes
-        for v in nodes
-        if ranks[u] != ranks[v] and rng.random() < 0.18
-    )
-    flags = {edge: ranks[edge[0]] > ranks[edge[1]] for edge in edges}
-    divided = insert_dummy_nodes(
-        Graph(nodes, edges), LayerAssignmentResult(ranks, flags, 0)
-    )
-    crossing = reduce_crossings(divided, 1)
-    before = copy.deepcopy((divided, crossing))
-    expected = legacy(
-        crossing.order,
-        divided.layers,
-        list(divided.graph.edges),
-        divided.torus_flags,
-        crossing.winding_numbers,
-        gap,
-        0,
-        nodes,
-    )
-    actual = assign_coordinates(
-        divided, crossing, min_gap=gap, method="brandes_koepf",
-    )
-    assert actual.positions.keys() == expected.keys()
-    for node, position in expected.items():
-        assert actual.positions[node] == pytest.approx(position, abs=1e-10)
-    assert actual.period == max(len(ns) for ns in crossing.order.values()) * gap
-    assert (divided, crossing) == before
-
-
-def test_existing_coordinate_regressions_with_new_implementation(monkeypatch):
-    import importlib.util
-    from pathlib import Path
-    from torus_layout.coordinates.api import compute_positions
-
-    path = Path(__file__).resolve().parents[2] / "old_torus_layout/tests/test_coordinate_assignment.py"
-    spec = importlib.util.spec_from_file_location("coordinate_regressions", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    def without_smoothing(*args, **kwargs):
-        kwargs.pop("smooth_iterations", None)
-        return compute_positions(*args, **kwargs)
-
-    monkeypatch.setattr(module, "assign_torus_brandes_koepf_coordinates", without_smoothing)
-    for name in dir(module):
-        if name.startswith("test_") and name != "test_smoothing_includes_horizontal_wrap_edges":
-            getattr(module, name)()
 
 
 @pytest.mark.parametrize(

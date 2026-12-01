@@ -338,20 +338,22 @@ def layer_section(root, rows):
 
 
 def subdivision_section(rows):
+    historical = any(r.get("variant") == "legacy_lookup" for r in rows)
     checks = [r for r in rows if r["experiment"] == "subdivision_checks" and r["status"] == "ok"]
     audit = []
     for variant in ("current_lookup", "explicit_empty_layers"):
         data = [r for r in checks if r["variant"] == variant]
-        audit.append((variant, len(data), sum(r["matches_legacy"] for r in data),
+        audit.append((variant, len(data), *((sum(r.get("matches_legacy", False) for r in data),) if historical else ()),
                       sum(r["dummy_count_matches_rank_span"] for r in data),
                       sum(r["unit_span_violations"] > 0 for r in data),
                       median([r["dummy_nodes"] for r in data]) if data else None))
     speeds = [stat_line(f"{a} − {b}／時間 (s)",
                         paired(rows,"subdivision",a,b,"wall_seconds"))
-              for a,b in (("current_lookup","legacy_lookup"),("explicit_empty_layers","current_lookup"))]
-    return section("subdivision", "3. ダミー頂点の挿入", '''
-<p>階層割当を固定し、各辺の端点が属する階層を全探索する旧法と、頂点→階層の索引を使う現行法を比較した。同じ入力層の比較では頂点列・辺列・層・巻きフラグ・重みの完全一致を調べた。各元辺の経路が連続し、分割後の各線分が階層方向に一つ進むことも検査した。</p>
-''' + table("分割の正しさ", ("方式", "検査数", "旧出力と完全一致", "Σ(s−1) と一致",
+              for a,b in ((("current_lookup","legacy_lookup"),) if historical else ()) +
+                         (("explicit_empty_layers","current_lookup"),)]
+    description = ("保存データの逐次検索と索引検索の比較。参照出力との一致と挿入時間を確認した。" if historical else
+                   "索引検索を用い、通常の層指定と空層の明示について、経路・単位スパン・ダミー数を検証する。")
+    return section("subdivision", "3. ダミー頂点の挿入", f"<p>{description}</p>" + table("分割の正しさ", ("方式", "検査数", *(("参照出力と完全一致",) if historical else ()), "Σ(s−1) と一致",
                               "単位スパン違反ケース", "ダミー数の中央値"), audit)
         + pair_table("分割時間の対応差", speeds))
 
@@ -407,19 +409,25 @@ def crossing_section(root, rows):
 
 
 def coordinate_section(root, rows):
-    variants = ("uniform","uniform_smooth","bk_no_smooth","bk","bk_smooth_10","qp","lp","lp_bend_1","bk_3x3")
+    historical = any(r.get("variant") == "bk" and r.get("experiment") == "coordinates" for r in rows)
+    baseline = "bk" if historical else "bk_blocks_unsplit"
+    variants = (("uniform","uniform_smooth","bk_no_smooth","bk","bk_smooth_10") if historical else
+                ("uniform","bk_no_smooth","bk_blocks","bk_blocks_unsplit")) + ("qp","lp","lp_bend_1","bk_3x3")
     chart = bar_plot(root, "coordinates", rows, "coordinates", variants,
                      (("bends","Bends per layout"), ("total_edge_length","Total edge length")))
     comps = (
-        ("周期平滑化／総辺長", "bk","bk_no_smooth","total_edge_length"),
-        ("周期平滑化／曲がり", "bk","bk_no_smooth","bends"),
-        ("周期平滑化／整列内部線分", "bk","bk_no_smooth","aligned_inner_segments"),
-        ("LP − 既定 BK／総辺長", "lp","bk","total_edge_length"),
-        ("LP − 既定 BK／曲がり", "lp","bk","bends"),
-        ("曲がりペナルティ付き LP − LP／曲がり", "lp_bend_1","lp","bends"),
-        ("3×3 BK − 既定 BK／曲がり", "bk_3x3","bk","bends"),
-        ("3×3 BK − 既定 BK／周期", "bk_3x3","bk","period"),
+        ("LP − 基準BK／総辺長", "lp", baseline, "total_edge_length"),
+        ("LP − 基準BK／曲がり", "lp", baseline, "bends"),
+        ("曲がりペナルティ付き LP − LP／曲がり", "lp_bend_1", "lp", "bends"),
+        ("3×3 BK − 基準BK／曲がり", "bk_3x3", baseline, "bends"),
+        ("3×3 BK − 基準BK／周期", "bk_3x3", baseline, "period"),
     )
+    if historical:
+        comps += (
+            ("平滑化／総辺長", "bk", "bk_no_smooth", "total_edge_length"),
+            ("平滑化／曲がり", "bk", "bk_no_smooth", "bends"),
+            ("平滑化／整列内部線分", "bk", "bk_no_smooth", "aligned_inner_segments"),
+        )
     internals = "".join(results_table(exp, rows, exp, methods, (
         ("order_violations","順序違反"), ("gap_violations","最小間隔違反"),
         ("domain_violations","周期領域外"), ("bends","曲がり"),

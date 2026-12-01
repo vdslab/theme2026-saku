@@ -17,7 +17,6 @@ from torus_layout.coordinates import assign_coordinates
 from torus_layout.coordinates import api as coordinate_api
 from torus_layout.coordinates import brandes_koepf as bk
 from torus_layout.coordinates.periodic import drawing_period
-from old_torus_layout.coordinate_assignment.brandes_koepf import _smooth_torus_edges
 from torus_layout.crossing import (
     count_crossings, count_seam_segments, optimize_joint_seam, optimize_seam, reduce_crossings,
 )
@@ -40,7 +39,6 @@ from torus_layout.layering.lib.solver import use_local_license
 from torus_layout.models import CoordinateResult, CrossingResult, LayerAssignmentResult
 from torus_layout.pipeline import run_pipeline
 from torus_layout.subdivision import insert_dummy_nodes
-from old_torus_layout.lib.insert_dummy_node import insert_dummy_node as legacy_subdivision
 
 from .geometry import Route, crossing_metrics as geometric_crossing_metrics, planar_route, route_metrics, torus_routes
 
@@ -262,28 +260,14 @@ def subdivision_study(graph, run):
         return
     search, assignment, _, _ = state
     explicit = {i: assignment.layers.get(i, []) for i in range(search.layer_count)}
-    legacy = run(
-        "subdivision", "legacy_lookup", "legacy_lookup",
-        lambda: ({}, legacy_subdivision(list(graph.nodes), list(graph.edges), assignment.layers,
-                                       assignment.torus_flags)),
-    )
-
-    def compare(layer_map):
-        result = insert_dummy_nodes(graph, assignment, layers=layer_map)
-        value = (list(result.graph.nodes), list(result.graph.edges), result.layers,
-                 result.torus_flags, result.weights)
-        return {}, (result, value)
-
     for name, layer_map in (("current_lookup", None), ("explicit_empty_layers", explicit)):
-        baseline = "current_lookup" if layer_map is not None else "legacy_lookup"
-        data = run("subdivision", name, baseline, lambda: compare(layer_map))
-        if data is None:
+        result = run("subdivision", name, "current_lookup",
+                     lambda: ({}, insert_dummy_nodes(graph, assignment, layers=layer_map)))
+        if result is None:
             continue
-        result, value = data
         _, metrics = subdivision_metrics(graph, result)
         expected = assignment_metrics(graph, assignment, search.layer_count, search.torus_count)
         metrics["dummy_count_matches_rank_span"] = metrics["dummy_nodes"] == expected["predicted_dummies"]
-        metrics["matches_legacy"] = legacy is not None and value == legacy
         run("subdivision_checks", name, "current_lookup", lambda: (metrics, None))
 
 
@@ -480,27 +464,12 @@ def crossing_study(graph, run):
         run("rotation_joint_order", name, "joint_only", measure)
 
 
-def uniform_coordinates(sub, crossing, iterations):
+def uniform_coordinates(sub, crossing):
     period = drawing_period(crossing.order, 1.0)
     y = {u: (period - len(order)) / 2 + i for order in crossing.order.values()
          for i, u in enumerate(order)}
-    if iterations:
-        y = _smooth_torus_edges(y, crossing.order, list(sub.graph.edges),
-                               crossing.winding_numbers, period, 1.0, iterations)
     return CoordinateResult({u: (float(i), y[u]) for i, layer in enumerate(sorted(crossing.order))
                              for u in crossing.order[layer]}, period)
-
-
-def historical_bk(sub, crossing, iterations):
-    """Replay the retired smoothing step for historical ablations."""
-    result = assign_coordinates(sub, crossing, method="brandes_koepf")
-    y = _smooth_torus_edges(
-        {node: y for node, (_, y) in result.positions.items()},
-        crossing.order, list(sub.graph.edges), crossing.winding_numbers,
-        result.period, 1.0, iterations,
-    )
-    return CoordinateResult({node: (x, y[node]) for node, (x, _) in result.positions.items()},
-                            result.period)
 
 
 def coordinate_metrics(sub, crossing, coordinates):
@@ -557,22 +526,19 @@ def coordinate_study(graph, run):
         return metrics, value
 
     for name, fn in (
-        ("uniform", lambda: uniform_coordinates(sub, crossing, 0)),
-        ("uniform_smooth", lambda: uniform_coordinates(sub, crossing, 4)),
+        ("uniform", lambda: uniform_coordinates(sub, crossing)),
         ("bk_no_smooth", lambda: assign_coordinates(
             sub, crossing, method="brandes_koepf")),
         ("bk_blocks", lambda: assign_coordinates(
             sub, crossing, method="brandes_koepf_blocks")),
         ("bk_blocks_unsplit", lambda: assign_coordinates(
             sub, crossing, method="brandes_koepf_blocks_unsplit")),
-        ("bk", lambda: historical_bk(sub, crossing, 4)),
-        ("bk_smooth_10", lambda: historical_bk(sub, crossing, 10)),
         ("qp", lambda: assign_coordinates(sub, crossing, method="torus_qp")),
         ("lp", lambda: assign_coordinates(sub, crossing, method="torus_lp")),
         ("lp_bend_1", lambda: assign_coordinates(sub, crossing, method="torus_lp", bend_weight=1)),
     ):
-        run("coordinates", name, "bk", lambda: evaluate(fn))
-    run("coordinates", "bk_3x3", "bk", replicated)
+        run("coordinates", name, "bk_blocks_unsplit", lambda: evaluate(fn))
+    run("coordinates", "bk_3x3", "bk_blocks_unsplit", replicated)
 
     def bk_control(assignment):
         return assignment(sub, crossing, method="brandes_koepf")

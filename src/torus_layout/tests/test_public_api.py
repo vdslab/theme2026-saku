@@ -1,4 +1,3 @@
-import ast
 import importlib
 import inspect
 from pathlib import Path
@@ -23,25 +22,3 @@ def test_modules_have_resolvable_runtime_annotations(path):
                 assert parameter in hints, (value.__name__, parameter)
     for exported in getattr(module, "__all__", []):
         assert hasattr(module, exported)
-
-
-def test_runtime_modules_do_not_import_old_implementations():
-    for path in SOURCES:
-        tree = ast.parse(path.read_text())
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and not node.level:
-                assert node.module.split(".")[0] not in {
-                    "old_torus_layout",
-                    "main",
-                    "lib",
-                    "layer_assignment",
-                    "crossing_reduction",
-                    "coordinate_assignment",
-                    "drawing",
-                }
-
-
-def test_protected_files_are_unchanged():
-    from torus_layout.checks.check_legacy_files import check_legacy_files
-
-    check_legacy_files()

@@ -1,4 +1,4 @@
-# 独立したトーラス階層レイアウト
+# トーラス階層レイアウト
 
 ## 既定値の変更
 
@@ -9,8 +9,6 @@
 定数を編集した場合はプロセスを起動し直してください。CLI引数やAPI引数の明示指定が優先されます。
 CLIと描画APIで従来から異なる周辺タイル表示の既定値は、別の定数で維持しています。
 
-比較実験用の旧実装は [`src/old_torus_layout/`](../old_torus_layout/README.md) にまとめています。
-旧モジュールのimportは `old_torus_layout.layer_assignment` などを使用します。
 
 ## フレームワーク全体を実行する
 
@@ -118,10 +116,8 @@ CLIの引数定義・検証は `cli_arguments.py`、境界最適化の比較は 
 > `--coordinate-method torus_qp` または `torus_lp` でQP・LPを明示的に選べます。
 > `PipelineConfig(coordinate_method="torus_qp")` と `coordinate_bend_weight` も利用可能です。
 > [定式化・比較実験・手法選定](../../documents/torus_coordinate_assignment.md)を参照してください。
-> 旧実装と比較する場合は、現行側に `brandes_koepf` を指定し、
-> 境界最適化とUNWINDを無効にします。座標は旧実装の平滑化0回に対応します。
 
-## 従来方式のUNWIND-LEVEL
+## UNWIND-LEVEL
 
 Algo2を有効にした場合は層回転の後に、いずれの場合も切れ目DPの前に、層間の共通の整数巻きを取り除きます。
 各層間でダミー間線分の最小巻き数 `m` を求め、その層間の全線分から `m` を引きます。
@@ -140,7 +136,6 @@ Algo2を有効にした場合は層回転の後に、いずれの場合も切れ
 [Algo2との違い・検証記録](../../documents/algo2_common_turn_check.md)も参照してください。
 
 `PipelineConfig(unwind_levels=False)` または `reduce_crossings(..., unwind=False)` で無効化できます。
-旧版を再現する場合は、さらに `optimize_seams=False` を指定します。
 `--compare-seams` の比較前後には同じUNWIND設定を適用します。
 
 ## 境界通過線分数の最適化
@@ -151,7 +146,7 @@ Algo2を有効にした場合は層回転の後に、いずれの場合も切れ
 分割なしBKの層内順序制約が循環した場合は、従来方式でもダミー同士の通過を0本に保って座標を割り当てられるときに限り、警告を出して従来方式を適用します。
 CLIの `result.json` では `settings.seam_method_used` に実際の方式を記録します。
 
-従来方式の `legacy` はUNWIND-LEVELと `crossing/seam.py` の差分更新DPを順に適用します。
+`legacy` はUNWIND-LEVELと `crossing/seam.py` の差分更新DPを順に適用します。
 このDPは各呼び出しに与えられた整数周を固定し、全隣接ペアの密な表を持たずに切れ目を選びます。
 既定の分割なし座標方式では内部線分数、全線分数の順に最小化し、ほかの座標方式では全線分数を最小化します。
 
@@ -165,23 +160,14 @@ crossing = reduce_crossings(subdivided, seam_method="legacy")
 `crossing.count_seam_segments(subdivided, crossing)` で通過線分数を数えられます。
 入力は循環隣接レイヤー間の辺に分割済みであることが必要です。
 空レイヤーは動かさない1候補とし、0・1レイヤーの場合は入力を維持します。
-この追加によって、デフォルトの切れ目と座標は旧経路と異なる場合があります。
-旧 `src/old_torus_layout/main.py` の処理は変更していません。
 
 理論と実行結果は [境界最適化の検討](../../documents/torus_seam_optimization.md)、
 再実行には `experiments/evaluate_seam_optimization.py` を参照してください。
 
-## 移植時の構成
-
-既存の `main.py` の計算を、責務ごとの小さなモジュールへ移植したパッケージです。
-既存ファイル・実行経路はそのまま残し、通常実行コードから旧実装をimportしません。
-変更したのは構造と入出力の表現です。目的関数、制約、初期化、探索・反復順、同点の選択、
-QPの丸め、巻き数、座標計算、表示・保存の仕様を維持しています。
-
 ## 使用例
 
 リポジトリルートから `PYTHONPATH=src` とプロジェクトのPython環境を使います。
-通常実行では従来と同じ `.env` のGurobiライセンス設定が必要です。
+通常実行では `.env` のGurobiライセンス設定が必要です。
 
 ```python
 from generator import generate_graph
@@ -205,7 +191,7 @@ if result is not None:
 ```
 
 計算だけの場合は `run_pipeline` まで実行します。階層割当に失敗した場合は、
-旧経路と同じく `None` が返ります。生成器や描画はパイプラインの依存先に含みません。
+`None` が返ります。生成器や描画はパイプラインの依存先に含みません。
 rootの `__init__.py` は `Graph` だけを公開し、ソルバーやMatplotlibを一括で読み込みません。
 
 ## 工程とファイルの役割
@@ -251,7 +237,7 @@ rootの `__init__.py` は `Graph` だけを公開し、ソルバーやMatplotlib
   `min_gap` の既定値は1.0です。
 - 公開関数は入力を作業用に変更しません。`frozen=True` は辞書の中身まで不変にするものではありません。
 - `create_figure` の呼び出し側はFigureをcloseします。
-  `draw_layout` は従来同様に出力後のcloseまで行います。座標を省略した場合の描画内の補完も維持します。
+  `draw_layout` は出力後のcloseまで行います。座標を省略した場合は描画内で補完します。
 
 ## 計測と既知の問題
 
@@ -263,62 +249,29 @@ CLIは層数探索・層調整・ダミー挿入・交差削減・座標割当�
 層割当は時間切れでも、実行可能解が得られた場合に変数値を読み取ります。
 層数探索は従来の判定を使い、途中の候補で解が得られなければ、より多い層数を調べます。
 時間切れの暫定解を含む探索結果には最適性の保証がありません。
-`qp` の丸め後に制約違反が生じる既知の例も、旧実装との一致を確認して維持しています。
+`qp` は丸め後に制約違反が生じる場合があります。
 
-ダミー挿入の所属検索だけは、毎辺でのレイヤー走査を対応表に置き換えました。
-300辺・30層の比較でリストへの所属確認が18,000回から0回になり、全出力が一致します。
-前処理で所属一覧を一度走査し、各端点を辞書で検索します。複数層への重複所属では、
-元と同じくソートされた層順で最後の所属を採用します。
+ダミー挿入は前処理で所属一覧を一度走査し、各端点を辞書で検索します。
+複数層への重複所属では、ソートされた層順で最後の所属を採用します。
 
 ## 検証
 
 描画器は境界最適化後の巻き数をそのまま使い、`|ψ| > 1` の辺も全ての境界で分割します。
-旧描画器は巻き数を符号だけで扱っていたため、複数巻きの辺については旧版と画像が異なります。
-回帰テストは実際の描画線分の変位・終点・矢印を検証し、単一巻きの既存描画との一致も維持しています。
-
-```sh
-PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m pytest src/torus_layout/tests -q -p no:cacheprovider
-PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout.checks.check_imports
-./theme2026-saku/bin/python src/torus_layout/checks/check_legacy_files.py
-```
-
-比較テストは、新旧双方の環境生成をテスト中だけ同一のローカルGurobi環境へ差し替えて実求解します。
-通常実装のライセンス設定は変更しません。
-通常描画・タイル描画・ダミー表示・座標省略の8組、および旧mainから保存した画像を、RGBAピクセル単位で比較します。
-
-既存mainをそのまま実行する検証は、実装前後とも `token.gurobi.com` の名前解決で停止します。
-ネットワーク接続を伴う通常のライセンス環境での完走は未確認です。
-ローカルGurobi環境をテスト内で渡した旧mainは、画像保存まで実行・比較しています。
-
-`tests/fixtures/protected_files.json` は移植時の既存ソースと設定のハッシュです。
-`check_legacy_files` で変更がないことを確認できます。
-このハッシュは旧コードを意図的に更新する将来の移行時に、比較基準とともに更新する対象です。
-不要テストの整理に伴い、旧IQPの実行例、画面表示のみの描画テスト、
-現行テストと重複する旧階層割当・生成器のテスト計4ファイルを削除し、保護対象からも外しました。
-交差・座標・描画の固有の回帰ケースと、現行パッケージ・実験コードのテストは維持しています。
-現在の保護対象は50ファイルです。残したテストは次のコマンドでまとめて実行できます。
-
-旧実装の `old_torus_layout` への移動に合わせ、保護対象のパスとimport変更後のハッシュを更新しています。
-テストは対象ごとの `tests/` に配置し、移動した保護対象のパスも更新しています。
+回帰テストは実際の描画線分の変位・終点・矢印と、通常描画・タイル描画・ダミー表示・座標省略の8組を検証します。
+BKの周期間隔・巻き数・整列は `tests/test_bk_regressions.py` で検証します。
+Gurobiの小規模テストはネットワーク不要のローカル環境を利用し、通常実装のライセンス設定は変更しません。
 配置の詳細は [テスト案内](../../documents/testing.md) を参照してください。
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m pytest src experiments/tests -q -p no:cacheprovider
+PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout.checks.check_imports
 ```
 
 ### 型検査
 
-Pyright CLIの取得はDNSエラーで実行できませんでしたが、インストール済みの
-VS Code / Pylance 2026.4.1で、新パッケージを別ワークスペースとして検査し、型診断0件を確認しています。
-`src/torus_layout` を別ウィンドウで開き、プロジェクトのPythonインタープリタを選択します。
-新パッケージ内の `.vscode/settings.json` と `pyrightconfig.json` により、ワークスペース全体をstrictで検査します。
-元のVS Code設定を変更する必要はありません。
+`src/torus_layout` をワークスペースとして開き、プロジェクトのPythonインタープリタを選択します。
+`.vscode/settings.json` と `pyrightconfig.json` により、strictで型検査します。
 
-公開関数は通常の定義と明示的な再エクスポートを使い、`check_imports.py` で型付きの呼び出しも確認します。
-実行時の型注釈解決と、旧実装へのimportが通常コードにないこともテストします。
-
-`typings/` はMatplotlibの使用APIだけの型宣言です。
-ライブラリ同梱型の `**kwargs: Unknown` が伝播する箇所を限定的な宣言で補っています。
-実装・実行時importや警告レベルは変更していません。詳細は `typings/README.md` を参照してください。
-
-実装完了時の検証: 新パッケージの163テストが成功し、既存ソース・設定74ファイルのハッシュが一致しました。
+公開関数は通常の定義と明示的な再エクスポートを使い、`check_imports.py` で型付きの呼び出しを確認します。
+実行時の型注釈解決と公開名もテストします。
+追加の依存関係・既定値は [constants.py](constants.py)、テスト手順は [testing.md](../../documents/testing.md) を参照してください。

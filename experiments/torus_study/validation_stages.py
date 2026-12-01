@@ -13,7 +13,6 @@ from unittest.mock import patch
 
 import gurobipy as gp
 
-from old_torus_layout.lib.insert_dummy_node import insert_dummy_node as old_subdivision
 from torus_layout import constants
 from torus_layout.coordinates import api
 from torus_layout.coordinates.periodic import drawing_period
@@ -27,7 +26,7 @@ from torus_layout.subdivision import insert_dummy_nodes
 
 from .framework import graphviz, repository_baseline, torus
 from .geometry import route_metrics, torus_routes
-from .stages import (assignment_metrics, attempt_time, coordinate_metrics, copied, fixed_count, historical_bk, initialize,
+from .stages import (assignment_metrics, attempt_time, coordinate_metrics, copied, fixed_count, initialize,
                      prepared, rotate, sift, subdivision_metrics, uniform_coordinates)
 
 ROUNDS = constants.DEFAULT_ROUNDS
@@ -228,7 +227,7 @@ def geometry(trial, run):
         rng.shuffle(group)
     embedding = CrossingResult(order,{e:rng.randrange(-2,3) for e in sub.graph.edges})
     paths, _ = subdivision_metrics(graph,sub)
-    coords = uniform_coordinates(sub,embedding,0)
+    coords = uniform_coordinates(sub,embedding)
 
     def evaluate(result, coordinates):
         return {"crossings":count_crossings(sub,result),
@@ -239,7 +238,7 @@ def geometry(trial, run):
     for layer in shifted.order:
         rotate_layer_preserving_embedding(layer,rng.randrange(-4,5),
                                           shifted.order,shifted.winding_numbers,list(sub.graph.edges))
-    run("layer_cut_rotation", lambda:evaluate(shifted,uniform_coordinates(sub,shifted,0)))
+    run("layer_cut_rotation", lambda:evaluate(shifted,uniform_coordinates(sub,shifted)))
     # Translate all y values by 43% of the period and transfer tile indices to windings.
     low = -coords.period/max(map(len,order.values()))/2
     tiles = {u:int((y+0.43*coords.period-low)//coords.period) for u,(x,y) in coords.positions.items()}
@@ -253,30 +252,18 @@ def geometry(trial, run):
 
 def subdivision(trial, run):
     graph, height = trial.case.graph, trial.extra["height"]
-    ranks = {u:u%height for u in graph.nodes}
-    flags = {(u,v):ranks[u]>ranks[v] for u,v in graph.edges}
-    assignment = LayerAssignmentResult(ranks,flags,0)
-    old, new = [], []
-    reference = None
-    same = True
-    for i in range(9):
-        def legacy():
-            return old_subdivision(list(graph.nodes),list(graph.edges),assignment.layers,flags)
-        def current():
-            result=insert_dummy_nodes(graph,assignment)
-            return (list(result.graph.nodes),list(result.graph.edges),result.layers,result.torus_flags,result.weights)
-        if i%2:
-            reference,b=attempt_time(current)
-            original,a=attempt_time(legacy)
-        else:
-            original,a=attempt_time(legacy)
-            reference,b=attempt_time(current)
-        old.append(a); new.append(b)
-        same = same and original==reference
-    for variant, elapsed in (("legacy",old),("indexed",new)):
-        run(variant,lambda:({"seconds":median(elapsed), "repetitions":9, "same_output":same,
-                             "dummy_nodes":len(reference[0])-len(graph.nodes),
-                             "segments":len(reference[1]), "per_trial_seconds":elapsed},None))
+    ranks = {u: u % height for u in graph.nodes}
+    flags = {(u, v): ranks[u] > ranks[v] for u, v in graph.edges}
+    assignment = LayerAssignmentResult(ranks, flags, 0)
+    explicit = {layer: assignment.layers.get(layer, []) for layer in range(height)}
+    for variant, layers in (("indexed_current", None), ("explicit_empty_layers", explicit)):
+        elapsed = []
+        for _ in range(9):
+            result, seconds = attempt_time(insert_dummy_nodes, graph, assignment, layers=layers)
+            elapsed.append(seconds)
+        _, metrics = subdivision_metrics(graph, result)
+        run(variant, lambda: ({"seconds": median(elapsed), "repetitions": 9,
+                              "per_trial_seconds": elapsed, **metrics}, None))
 
 
 def trial_rank(graph, layers, wraps, method, work_limit, seed=None):
@@ -433,19 +420,17 @@ def coordinates(trial, run):
         return
     period=drawing_period(crossing.order,1.)
     for factor in (1.,1.25,1.6):
-        methods=(("bk_k0","brandes_koepf",0,0.),("bk_k4","brandes_koepf",4,0.),
-                 ("bk_k10","brandes_koepf",10,0.),("lp_w0","torus_lp",0,0.),
-                 ("lp_w025","torus_lp",0,.25),("lp_w1","torus_lp",0,1.),
-                 ("lp_w4","torus_lp",0,4.))
-        for name,method,smoothing,bend in methods:
+        methods=(("bk_k0","brandes_koepf",0.),
+                 ("bk_blocks_unsplit","brandes_koepf_blocks_unsplit",0.),
+                 ("lp_w0","torus_lp",0.),
+                 ("lp_w025","torus_lp",.25),("lp_w1","torus_lp",1.),
+                 ("lp_w4","torus_lp",4.))
+        for name,method,bend in methods:
             def compute():
                 with patch.object(api,"drawing_period",return_value=period*factor):
-                    if smoothing:
-                        coords, seconds = attempt_time(historical_bk, sub, crossing, smoothing)
-                    else:
-                        coords, seconds = attempt_time(
-                            api.assign_coordinates, sub, crossing, method=method, bend_weight=bend,
-                        )
+                    coords, seconds = attempt_time(
+                        api.assign_coordinates, sub, crossing, method=method, bend_weight=bend,
+                    )
                 return {"seconds":seconds,"period_factor":factor,
                         **coordinate_metrics(sub,crossing,coords),
                         **display_metrics(sub,paths,crossing,coords)},None
@@ -1089,12 +1074,11 @@ def coordinate_audit(trial,run):
     expected=count_crossings(sub,embedding)
     minimum=drawing_period(embedding.order,1.)
     for factor in (1.,1.25,1.6):
-        for variant,method,smooth,bend in (("bk","brandes_koepf",4,0),("lp","torus_lp",0,0),
-                                            ("lp_bend","torus_lp",0,1)):
+        for variant,method,bend in (("bk_no_smooth","brandes_koepf",0),("lp","torus_lp",0),
+                                    ("lp_bend","torus_lp",1)):
             def check():
                 with patch.object(api,"drawing_period",return_value=minimum*factor):
-                    coords = (historical_bk(sub, embedding, smooth) if smooth else
-                              api.assign_coordinates(sub, embedding, method=method, bend_weight=bend))
+                    coords = api.assign_coordinates(sub, embedding, method=method, bend_weight=bend)
                 return {"embedding_crossings":expected, "strip_crossings":strip_crossings(sub,embedding,coords),
                         **coordinate_metrics(sub,embedding,coords),
                         **display_metrics(sub,paths,embedding,coords)},None

@@ -23,4 +23,4 @@ IEEE PacificVis 2027 の Visualization Notes（VisNotes、短報）に投稿予�
 
 評価の基準は、同じ入力での杉山型・放射型・Graphviz dot 等との対応比較と、工程を固定したアブレーション。既存実験では折れの減少と交差数の増加が同じ比較で観測されている。既定構成の大規模完走については、各報告で実際に確認した範囲に限って記述する。 [実験監査](torus_goal_20261126.md#完了条件と証拠の対応) · [レイヤー数探索の照合](torus_layer_search_20261126.md)
 
-関連研究の論文は Zotero から探し、実験条件や引用箇所を照合する。比較設計の出発点と旧手法の位置づけは [文献レビュー](sugiyama_experiment_literature_review.md) と [研究履歴](research_history.md) を参照する。
+関連研究の論文は Zotero から探し、実験条件や引用箇所を照合する。比較設計と手法選択の根拠は [文献レビュー](sugiyama_experiment_literature_review.md) と [研究履歴](research_history.md) を参照する。
