@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from fractions import Fraction
 import math
 from typing import Hashable, Iterable, TypeAlias
 
@@ -93,8 +94,9 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
 
     def unwind(level):
         common = min(winding[edge] for edge in inner_by_level[level])
-        for edge in boundaries[level]:
-            winding[edge] -= common
+        if common:
+            for edge in boundaries[level]:
+                winding[edge] -= common
 
     # Algorithm 3 first unwinds every level. Only then move the rays.
     inner_levels = sorted(inner_by_level)
@@ -106,15 +108,19 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
             continue
         if level in inner_by_level:
             inner = inner_by_level[level]
-            if any(winding[edge] > 1 or winding[edge] < 0 for edge in inner):
-                # The previous ray move can invalidate Lemma 5 for this band.
-                # Restore it by turning the whole outer subgraph (Algorithm 3).
-                unwind(level)
-            wraps = {edge[1] for edge in inner if winding[edge] == 1}
-            if wraps:
-                steps = max(i + 1 for i, node in enumerate(order[level]) if node in wraps)
+            unwind(level)
+            steps = _select_valid_ray_rotation(
+                order[level - 1],
+                order[level],
+                boundaries[level],
+                inner,
+                winding,
+                boundaries.get(level + 1, ()),
+            )
+            if steps:
                 rotate_level(order, winding, level, steps, boundaries[level], boundaries[level + 1])
                 dirty_levels.add(level + 1)
+            unwind(level)
         elif level in dirty_levels and boundaries[level]:
             if len(order[level]) == 1:
                 for edge in boundaries[level]:
@@ -172,6 +178,43 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
             max_abs_winding=1,
         )
     return RadialCoordinates(cartesian, polar, radii, winding)
+
+
+def _select_valid_ray_rotation(
+    fixed, level_order, band_edges, inner_edges, winding, outgoing_edges=()
+) -> int:
+    """Choose a ray rotation that keeps inner segments at 0 and minimizes incident wraps."""
+    n_lvl = len(level_order)
+    n_fixed = len(fixed)
+    if not n_lvl or not n_fixed:
+        return 0
+    fixed_pos = {node: index for index, node in enumerate(fixed)}
+    best_score = None
+    best_k = 0
+    for k in range(n_lvl):
+        cand_order = level_order[k:] + level_order[:k]
+        moved = set(level_order[:k])
+        cand_in = {edge: winding[edge] - (edge[1] in moved) for edge in band_edges}
+        common = min(cand_in[edge] for edge in inner_edges)
+        if common:
+            for edge in band_edges:
+                cand_in[edge] -= common
+        if any(cand_in[edge] != 0 for edge in inner_edges):
+            continue
+        cand_pos = {node: index for index, node in enumerate(cand_order)}
+        in_abs_w = sum(abs(cand_in[edge]) for edge in band_edges)
+        out_abs_w = sum(abs(winding[edge] + (edge[0] in moved)) for edge in outgoing_edges)
+        mean_abs_span = abs(
+            sum(
+                Fraction(cand_pos[v], n_lvl) - Fraction(fixed_pos[u], n_fixed) + cand_in[u, v]
+                for u, v in band_edges
+            )
+        )
+        score = (in_abs_w + out_abs_w, in_abs_w, mean_abs_span, k)
+        if best_score is None or score < best_score:
+            best_score = score
+            best_k = k
+    return best_k
 
 
 def _has_crossing_inner_segments(order, inner_by_level, winding):

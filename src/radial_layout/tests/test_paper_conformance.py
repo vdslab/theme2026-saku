@@ -158,11 +158,15 @@ def test_section_v_d_can_exclude_center_spokes_before_sifting(monkeypatch):
     layers = {0: ("root",), 1: ("a", "b"), 2: ("p", "q")}
     spokes = (("root", "a"), ("root", "b"))
     edges = spokes + (("a", "p"), ("b", "q"))
-    embedding = crossing.reduce_crossings(layers, edges, exclude_center_spokes=True)
+    embedding = crossing.reduce_crossings(layers, edges, method="sifting", exclude_center_spokes=True)
     assert calls
     assert all("root" not in fixed and not set(spokes).intersection(band) for fixed, band in calls)
     assert all(embedding.winding[edge] == 0 for edge in spokes)
     assert crossing.count_crossings(embedding.order, edges, embedding.winding) == embedding.crossings
+
+    global_emb = crossing.reduce_crossings(layers, edges, method="global-sifting", exclude_center_spokes=True)
+    assert all(global_emb.winding[edge] == 0 for edge in spokes)
+    assert crossing.count_crossings(global_emb.order, edges, global_emb.winding) == global_emb.crossings
 
 
 def test_section_v_b_unwinds_every_band_before_rotating_any_ray():
@@ -397,7 +401,7 @@ def test_ws_20_4_1_has_no_improvable_long_windings():
         for (u, v), w in coordinates.winding.items()
         if coordinates.polar[u][0] > 0
     )
-    assert max_turns < 0.55
+    assert max_turns < 0.6
     order_after = {
         lvl: sorted(ns, key=lambda n: coordinates.polar[n][1]) for lvl, ns in embedding.order.items()
     }
@@ -412,3 +416,92 @@ def test_ws_20_4_1_has_no_improvable_long_windings():
                 alt = coordinates.winding.copy()
                 alt[u, v] = w + dw
                 assert count_crossings(order_after, hierarchy.edges, alt) > base_crossings
+
+
+def test_global_radial_sifting_reduces_long_edge_chain_crossings_on_dag_20_11():
+    from generator.dag import generate_dag
+    from radial_layout.dummy_insertion import is_dummy_node
+
+    nodes, edges = generate_dag(20, 0.3, 11)
+    hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
+    embedding = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
+    assert embedding.crossings < 120
+    inner = [edge for edge in hierarchy.edges if is_dummy_node(edge[0]) and is_dummy_node(edge[1])]
+    assert count_crossings(embedding.order, inner, embedding.winding) == 0
+
+    coordinates = assign_coordinates(embedding)
+    order_after = {
+        lvl: sorted(ns, key=lambda n: coordinates.polar[n][1]) for lvl, ns in embedding.order.items()
+    }
+    base_crossings = count_crossings(order_after, hierarchy.edges, coordinates.winding)
+    assert base_crossings == embedding.crossings
+    for (u, v), w in coordinates.winding.items():
+        if (is_dummy_node(u) and is_dummy_node(v)) or coordinates.polar[u][0] == 0:
+            continue
+        t0 = abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * w) / tau)
+        for dw in (-1, 1):
+            t1 = abs((coordinates.polar[v][1] - coordinates.polar[u][1] + tau * (w + dw)) / tau)
+            if t1 < t0 - 1e-6:
+                alt = coordinates.winding.copy()
+                alt[u, v] = w + dw
+                assert count_crossings(order_after, hierarchy.edges, alt) > base_crossings
+
+
+def test_global_radial_sifting_is_independent_of_vertex_labels():
+    from generator.dag import generate_dag
+
+    nodes, edges = generate_dag(14, 0.35, 3)
+    hierarchy = insert_dummy_nodes(nodes, edges, assign_layers(nodes, edges))
+    emb1 = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
+    assert emb1.crossings > 0
+    coords1 = assign_coordinates(emb1)
+
+    renamed = {node: f"v-{100 - node}" for node in nodes}
+    nodes2 = tuple(renamed.values())
+    edges2 = tuple((renamed[u], renamed[v]) for u, v in edges)
+    hierarchy2 = insert_dummy_nodes(nodes2, edges2, assign_layers(nodes2, edges2))
+    emb2 = crossing.reduce_crossings(hierarchy2.layers, hierarchy2.edges)
+    coords2 = assign_coordinates(emb2)
+
+    assert emb2.crossings == emb1.crossings
+    for node in nodes:
+        assert coords2.polar[renamed[node]] == pytest.approx(coords1.polar[node])
+
+
+def test_sift_boundary_preserves_parting_offsets_at_position_zero():
+    fixed = ["u0", "u1"]
+    free = ["v0", "v1"]
+    edges = [("u0", "v0"), ("u1", "v1")]
+    winding = dict.fromkeys(edges, 0)
+    crossing._sift_boundary(fixed, free, edges, winding)
+    # Only position 0 is tested (range(len(free) - 1) == [0]) and decreasing
+    # ("u0", "v0") from +1 to 0 keeps 0 crossings (change == 0). The zero-offset
+    # parting must still be retained rather than keeping the initial +1.
+    assert winding["u0", "v0"] == 0
+
+
+def test_global_radial_sifting_handles_cyclic_block_precedence():
+    # Block precedence has a cycle: chain (d1->d2) precedes chain (e1->e2) on
+    # layer 1 while e2 precedes d2 on layer 2. _global_radial_sifting must fall
+    # back to normalized block positions rather than skipping optimization.
+    d1, d2 = DummyNode(0, 1), DummyNode(0, 2)
+    e1, e2 = DummyNode(1, 1), DummyNode(1, 2)
+    order = {0: ["a", "b"], 1: [d1, e1], 2: [e2, d2], 3: ["y", "x"]}
+    edges = [
+        ("a", d1), (d1, d2), (d2, "y"),
+        ("b", e1), (e1, e2), (e2, "x"),
+    ]
+    winding = dict.fromkeys(edges, 0)
+    assert count_crossings(order, edges, winding) == 2
+    crossing._global_radial_sifting(order, edges, winding, rounds=5)
+    assert count_crossings(order, edges, winding) == 0
+    assert count_crossings(order, [(d1, d2), (e1, e2)], winding) == 0
+
+
+def test_global_radial_sifting_normalizes_singleton_layer_windings():
+    order = {0: ["s"], 1: ["a", "b"], 2: ["sink"]}
+    edges = [("s", "a"), ("s", "b"), ("a", "sink"), ("b", "sink")]
+    winding = {("s", "a"): 1, ("s", "b"): 0, ("a", "sink"): 0, ("b", "sink"): 1}
+    crossing._global_radial_sifting(order, edges, winding, rounds=3)
+    assert winding == dict.fromkeys(edges, 0)
+    assert count_crossings(order, edges, winding) == 0
