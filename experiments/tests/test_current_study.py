@@ -34,7 +34,7 @@ def test_coordinate_study_records_methods_and_baseline(monkeypatch):
         stages.coordinate_study(graph, record)
     assert {variant for variant, _, _ in rows} == {
         "uniform", "bk_no_smooth", "bk_blocks", "bk_blocks_unsplit",
-        "qp", "lp", "lp_bend_1", "bk_3x3",
+        "qp", "lp", "lp_bend_1",
     }
     assert all(baseline == "bk_blocks_unsplit" for _, baseline, _ in rows)
 
@@ -72,3 +72,28 @@ def test_subdivision_validation_records_current_variants():
     for metrics in rows.values():
         assert metrics["repetitions"] == len(metrics["per_trial_seconds"]) == 9
         assert metrics["unit_span_violations"] == 0
+
+
+def test_coordinate_validation_records_period_and_bend_conditions(monkeypatch):
+    graph, prepared = prepared_case()
+    monkeypatch.setattr(validation_stages, "setup", lambda *_: prepared)
+    rows = {}
+
+    def record(variant, evaluate):
+        metrics, value = evaluate()
+        rows[variant] = metrics
+        return value
+
+    trial = SimpleNamespace(case=SimpleNamespace(graph=graph))
+    with use_local_license(True):
+        validation_stages.coordinates(trial, record)
+    assert set(rows) == {"setup_embedding"} | {
+        f"{method}_p{factor:g}"
+        for method in ("bk_k0", "bk_blocks_unsplit", "lp_w0", "lp_w025", "lp_w1", "lp_w4")
+        for factor in (1., 1.25, 1.6)
+    }
+    for variant, metrics in rows.items():
+        if variant != "setup_embedding":
+            assert metrics["order_violations"] == 0
+            assert metrics["gap_violations"] == 0
+            assert metrics["domain_violations"] == 0

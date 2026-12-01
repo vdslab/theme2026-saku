@@ -13,11 +13,11 @@ from experiments.torus_study.stages import chains_for, coordinate_metrics
 from experiments.torus_study.geometry import torus_routes, route_metrics
 
 variants = [
- ('BK', 'brandes_koepf', 4, 0), ('BK 0', 'brandes_koepf', 0, 0),
- ('Blocks', 'brandes_koepf_blocks', 4, 0), ('Blocks 0', 'brandes_koepf_blocks', 0, 0),
- ('Unsplit', 'brandes_koepf_blocks_unsplit', 4, 0), ('Unsplit 0', 'brandes_koepf_blocks_unsplit', 0, 0),
- ('3x3', 'brandes_koepf_3x3', 0, 0), ('QP', 'torus_qp', 0, 0), ('LP', 'torus_lp', 0, 0),
- ('QP bend 1', 'torus_qp', 0, 1), ('LP bend 1', 'torus_lp', 0, 1),
+ ('BK', 'brandes_koepf', 0),
+ ('Blocks', 'brandes_koepf_blocks', 0),
+ ('Unsplit', 'brandes_koepf_blocks_unsplit', 0),
+ ('QP', 'torus_qp', 0), ('LP', 'torus_lp', 0),
+ ('QP bend 1', 'torus_qp', 1), ('LP bend 1', 'torus_lp', 1),
 ]
 cases = [(f,n,s) for f in ('watts_strogatz','dag','mixed','random') for n in (16,32) for s in range(6)]
 cases += [('watts_strogatz',25,s) for s in (2401294602,3272298823,2753771603)]
@@ -39,13 +39,13 @@ with use_local_license():
             continue
         schedule=variants.copy()
         random.Random(seed).shuffle(schedule)
-        for name,method,iterations,bend in schedule:
+        for name,method,bend in schedule:
             row=dict(case=case,family=family,n=n,edges=len(edges),method=name,embedding_crossings=expected)
             try:
                 times=[]
                 for _ in range(3):
                     t=perf_counter()
-                    coords=assign_coordinates(sub,crossing,method=method,smooth_iterations=iterations,bend_weight=bend)
+                    coords=assign_coordinates(sub,crossing,method=method,bend_weight=bend)
                     times.append((perf_counter()-t)*1000)
                 row.update(ms=median(times), **coordinate_metrics(sub,crossing,coords))
                 routes,bounds=torus_routes(chains,sub,crossing,coords)

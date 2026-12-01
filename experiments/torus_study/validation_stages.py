@@ -435,22 +435,6 @@ def coordinates(trial, run):
                         **display_metrics(sub,paths,crossing,coords)},None
             run(f"{name}_p{factor:g}",compute)
 
-    def replicate():
-        coords, seconds=attempt_time(api.assign_coordinates,sub,crossing,method="brandes_koepf_3x3")
-        return {"seconds":seconds,"period_factor":coords.period/period,
-                **coordinate_metrics(sub,crossing,coords),
-                **display_metrics(sub,paths,crossing,coords)},coords
-
-    replica = run("replica_3x3",replicate)
-    if replica:
-        def matched():
-            with patch.object(api,"drawing_period",return_value=replica.period):
-                coords,seconds=attempt_time(api.assign_coordinates,sub,crossing)
-            return {"seconds":seconds,"period_factor":coords.period/period,
-                    **coordinate_metrics(sub,crossing,coords),
-                    **display_metrics(sub,paths,crossing,coords)},None
-        run("matched_period_bk",matched)
-
 
 def scaling(trial, run):
     graph=trial.case.graph

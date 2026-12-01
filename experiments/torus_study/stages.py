@@ -515,16 +515,6 @@ def coordinate_study(graph, run):
             metrics.update(route_metrics(routes, bounds))
         return metrics, None
 
-    def replicated():
-        from torus_layout.coordinates.replicated import expand_3x3
-        metrics, value = evaluate(lambda: assign_coordinates(sub, crossing, method="brandes_koepf_3x3"))
-        expanded = expand_3x3(sub, crossing)
-        metrics["replica_segments_omitted"] = expanded.omitted_segments
-        metrics["central_source_segments_omitted"] = sum(
-            abs(crossing.winding_numbers.get(edge, 0)) > 1 for edge in sub.graph.edges
-        )
-        return metrics, value
-
     for name, fn in (
         ("uniform", lambda: uniform_coordinates(sub, crossing)),
         ("bk_no_smooth", lambda: assign_coordinates(
@@ -538,7 +528,6 @@ def coordinate_study(graph, run):
         ("lp_bend_1", lambda: assign_coordinates(sub, crossing, method="torus_lp", bend_weight=1)),
     ):
         run("coordinates", name, "bk_blocks_unsplit", lambda: evaluate(fn))
-    run("coordinates", "bk_3x3", "bk_blocks_unsplit", replicated)
 
     def bk_control(assignment):
         return assignment(sub, crossing, method="brandes_koepf")

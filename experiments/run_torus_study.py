@@ -20,7 +20,7 @@ from time import perf_counter
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 5
+VERSION = 6
 GROUPS = ("framework", "layering", "subdivision", "crossing", "coordinates", "drawing", "oracles", "scaling")
 FRAMEWORK_VARIANTS = {
     "torus": "dot", "radial": "dot", "dot": "dot",

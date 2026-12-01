@@ -1,0 +1,2 @@
+{"case": "dag-10-2-0", "family": "dag", "status": "ok", "worker_seconds": 0.9871723329997621, "recorded_variants": 19, "workers": "{\"coordinates\": {\"status\": \"ok\", \"worker_seconds\": 0.9871723329997621}}"}
+{"case": "random-10-2-0", "family": "random", "status": "ok", "worker_seconds": 0.7855146249639802, "recorded_variants": 19, "workers": "{\"coordinates\": {\"status\": \"ok\", \"worker_seconds\": 0.7855146249639802}}"}

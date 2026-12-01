@@ -411,15 +411,13 @@ def coordinate_section(root, rows):
     historical = any(r.get("variant") == "bk" and r.get("experiment") == "coordinates" for r in rows)
     baseline = "bk" if historical else "bk_blocks_unsplit"
     variants = (("uniform","uniform_smooth","bk_no_smooth","bk","bk_smooth_10") if historical else
-                ("uniform","bk_no_smooth","bk_blocks","bk_blocks_unsplit")) + ("qp","lp","lp_bend_1","bk_3x3")
+                ("uniform","bk_no_smooth","bk_blocks","bk_blocks_unsplit")) + ("qp","lp","lp_bend_1")
     chart = bar_plot(root, "coordinates", rows, "coordinates", variants,
                      (("bends","Bends per layout"), ("total_edge_length","Total edge length")))
     comps = (
         ("LP − 基準BK／総辺長", "lp", baseline, "total_edge_length"),
         ("LP − 基準BK／曲がり", "lp", baseline, "bends"),
         ("曲がりペナルティ付き LP − LP／曲がり", "lp_bend_1", "lp", "bends"),
-        ("3×3 BK − 基準BK／曲がり", "bk_3x3", baseline, "bends"),
-        ("3×3 BK − 基準BK／周期", "bk_3x3", baseline, "period"),
     )
     if historical:
         comps += (
@@ -436,12 +434,10 @@ def coordinate_section(root, rows):
                              ("bk_components", ("all","no_conflict_marking","no_alignment","equal_spacing_instead_of_compaction"))))
     projection = [r for r in rows if r["experiment"] == "bk_projection" and r["variant"] == "off"]
     failures = sum(r["status"] == "invalid_coordinates" for r in projection)
-    replica = [r for r in rows if r["experiment"] == "coordinates" and r["variant"] == "bk_3x3" and r["status"] == "ok"]
-    omitted = sum(r.get("central_source_segments_omitted", 0) > 0 for r in replica)
     return section("coordinates", "5. 座標の割当と内部処理", f'''
-<p>層、層内順序、巻き数を固定した。辺長と曲がりは周期境界で図を切る前の折れ線から求めた。3×3 BK は隣接タイルを含めて配置し、中央タイルの座標と必要な周期を取り出す。中央から出発して 3×3 範囲外に抜けるためにコピー計算から落ちた線分があったのは {omitted}/{len(replica)} 件。既定 BK と 3×3 BK の周期差を調べるため、後述の同一周期の追加比較も実施した。</p>
+<p>層、層内順序、巻き数を固定した。通常BK・ブロックBK・QP・LPを比較し、辺長と曲がりは周期境界で図を切る前の折れ線から求める。周期が異なる方式は、周期と辺長を併記して解釈する。</p>
 ''' + figure(chart,"座標方式別の曲がりと総辺長の箱ひげ図。",
-              "図 4。曲がりの少なさと辺長を別軸で示す。特に 3×3 BK の辺長には、変更後の周期が反映される。")
+              "図 4。曲がりの少なさと辺長を別軸で示す。周期が異なる条件では、辺長に周期の変化も反映される。")
         + results_table("座標方式ごとの完走と中央値",rows,"coordinates",variants,(
             ("total_edge_length","総辺長"), ("bends","曲がり"), ("aligned_inner_segments","整列内部線分"),
             ("period","周期"), ("gap_violations","間隔違反"), ("algorithm_seconds","時間 (s)")))
@@ -535,22 +531,7 @@ def drawing_section(root, rows):
 
 
 def followup_section(root):
-    records = read_csv(root/"followup"/"fixed_period.csv")
-    data = []
-    for row in records:
-        if row["status"] != "ok":
-            continue
-        data.append({**row, "experiment": "fixed_period", **{
-            k:float(row[k]) for k in ("period","bends","total_edge_length","geometric_crossings","gap_violations")
-        }})
-    comparisons = [(a, metric, paired(data,"fixed_period","bk_3x3",variant,metric))
-                   for a,variant in (("既定 BK","default_bk"),("同一周期 BK","same_period_bk"))
-                   for metric in ("period","bends","total_edge_length","geometric_crossings")]
     licenses = read_csv(root/"followup"/"license.csv")
-    chart = difference_chart(root, "same_period", [
-        (x, paired(data,"fixed_period","bk_3x3",v,"bends")) for x,v in
-        (("3x3 minus default BK","default_bk"),("3x3 minus matched-period BK","same_period_bk"))
-    ],"Change in bends per layout")
     guard_rows = [{**r, "experiment": "seam_guard", **{k:float(r[k]) for k in
                    ("seam_segments","y_seam_edges","geometric_crossings","total_edge_length")}}
                   for r in read_csv(root/"followup_guard"/"guarded_seams.csv") if r["status"]=="ok"]
@@ -563,24 +544,17 @@ def followup_section(root):
         for measure,key in (("上下通過線分","seam_segments"), ("上下通過元辺","y_seam_edges"),
                             ("幾何交差","geometric_crossings"), ("総辺長","total_edge_length"))
     ])
-    return section("followup","9. 結果を受けた追加実験",'''
-<h3>10.1 3×3 BK の改善は周期の違いでも説明できるか</h3>
-<p>通常の比較では 3×3 BK が曲がりを減らす一方で周期も変わる。そこで各族・頂点数・密度の seed 0 について、同じ層・順序・巻き数を使い、既定 BK の周期だけを 3×3 BK と同じ値に広げた。3×3 BK とこの対照の差は、共通の周期下で残る座標方式の差を示す。</p>
-''' + figure(chart, "3×3 BKの曲がりの差を、既定周期のBKと同じ周期のBKに対して比較したグラフ。",
-             "図 6。3×3 BK から比較先を引いた差。全て同一入力の対応差。")
-        + pair_table("3×3 BK の周期を考慮した対応差",
-                     [stat_line(f"3×3 − {label_text}／{key}",p) for label_text,key,p in comparisons])
-        + '''
-<h3>10.2 規模比較の失敗はローカル求解制限で説明できるか</h3>
+    return section("followup","9. 求解制限と境界処理の追加確認",'''
+<h3>9.1 規模比較の失敗はローカル求解制限で説明できるか</h3>
 <p>線形モデルと二次目的モデルで、制限とされる変数数・制約数の直下と直上を求解した。階層・座標の数値実験が記録したモデルエラーの解釈に使う。<a href="https://support.gurobi.com/hc/en-us/articles/360051597492-How-do-I-resolve-a-Model-too-large-for-size-limited-Gurobi-license-error">Gurobi の公式上限</a></p>
 ''' + table("ライセンス境界の実測", ("モデル","変数","線形制約","状態","エラー番号"), [
            (r["variant"], int(r["variables"]), int(r["constraints"]), label(r["status"]),
             r["solver_errno"] or "—") for r in licenses])
         + '''
-<h3>10.3 UNWINDなしのDPを候補に残すと、悪化を避けられるか</h3>
+<h3>9.2 UNWINDなしのDPを候補に残すと、悪化を避けられるか</h3>
 <p>現行処理で上下通過線分が増える入力があったため、既定の候補に加え、UNWINDなしで切れ目だけを選んだ候補も残した。回転直後の同じ配置から出発し、通過線分数の少ない方を選んだ。候補選択の変更はこの追加実験に限った。10頂点の8例で実験内の現行条件が実際のパイプライン出力と一致することも確認した。</p>
 ''' + guard
-        + '<p>追加実験の生データは <a href="followup/fixed_period.csv">周期統制</a>・<a href="followup/license.csv">制限確認</a>・<a href="followup_guard/guarded_seams.csv">境界候補の追加</a> に収録した。</p>')
+        + '<p>追加実験の生データは <a href="followup/license.csv">制限確認</a>・<a href="followup_guard/guarded_seams.csv">境界候補の追加</a> に収録した。</p>')
 
 
 def provenance_section(root, groups):

@@ -17,7 +17,7 @@
 
 ## 調べたい内容から探す
 
-- [研究概要・投稿先](research_overview.md)、[論文と比較設計の調査](sugiyama_experiment_literature_review.md)、[用語の監査](temp_terminology_audit.md)
+- [研究概要・投稿先](research_overview.md)、[論文と比較設計の調査](sugiyama_experiment_literature_review.md)
 - [階層割当の定式化](torus_formulation.md)、[層数探索の証明](layer_count_search_correctness.md)、[境界処理の仕様](torus_seam_optimization.md)、[座標割当](torus_coordinate_assignment.md)
 - [実験計画](experiment_plan.md)、[計算実験の追試](experiment_validation.md)、[実験監査](torus_goal_20261126.md)、[レイヤー数探索の結果](torus_layer_search_20261126.md)
 - [Gurobi](gurobi.md)、[研究開発の進め方](research_workflow.md)、[テスト](testing.md)

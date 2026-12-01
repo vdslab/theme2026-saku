@@ -1,0 +1,3 @@
+case,family,status,worker_seconds,recorded_variants,workers
+dag-10-2-0,dag,ok,0.9871723329997621,19,"{""coordinates"": {""status"": ""ok"", ""worker_seconds"": 0.9871723329997621}}"
+random-10-2-0,random,ok,0.7855146249639802,19,"{""coordinates"": {""status"": ""ok"", ""worker_seconds"": 0.7855146249639802}}"

@@ -632,3 +632,19 @@ PYTHONPATH=src ./theme2026-saku/bin/python experiments/benchmark_joint_seam.py g
 PYTHONPATH=src ./theme2026-saku/bin/python experiments/benchmark_joint_seam.py generated --families cyclic watts_strogatz --sizes 100 150 --seeds 0 1 --edge-prob 0.005 --preset-layers 12 --repeats 5
 PYTHONPATH=src ./theme2026-saku/bin/python experiments/benchmark_joint_seam.py generated --families watts_strogatz --sizes 75 150 --seeds 0 1 --preset-layers 12 --rounds 1 --repeats 5
 ```
+
+## 層回転と共通巻きの除去
+
+層内の切れ目を動かす回転では、頂点ごとの整数オフセット $q$ を用いて
+$\psi'(u,v)=\psi(u,v)+q(u)-q(v)$ と巻き数が変わる。
+閉路上のオフセットは相殺されるため、巻き数の合計は保存される。
+したがって、巻き数合計が0でない閉路の全線分を、層回転だけで巻き数0にはできない。
+トーラスでは最終層から先頭層にもつながるので、放射型の外周へ巻きを逃がす操作とは条件が異なる。
+
+UNWINDは、隣接する層間帯の全線分から共通の整数巻きを引く別の操作である。
+内部線分があれば向きをそろえた内部線分の最小巻きを基準とし、内部線分がなければ向きをそろえた帯全体の巻きの最頻値を使う。
+この操作は閉路の巻き数合計も変え得るため、層回転の不変量による議論とは分ける。
+交差数を確認しながら候補を比較し、境界通過線分数、通過元辺数、通過回数も区別して評価する。
+
+[UNWINDの回帰テスト](../src/torus_layout/tests/test_unwind.py) は、
+層回転で残った不要な境界通過3本を共通巻きの除去で0本にし、交差数を保存する具体例を含む。

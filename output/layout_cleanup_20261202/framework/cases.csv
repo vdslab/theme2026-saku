@@ -1,0 +1,2 @@
+case,family,status,worker_seconds,recorded_variants,workers
+dag-10-2-0,dag,ok,3.729658582014963,5,"{""torus"": {""status"": ""ok"", ""worker_seconds"": 0.8698258329532109}, ""radial"": {""status"": ""ok"", ""worker_seconds"": 0.7230971250100993}, ""dot"": {""status"": ""ok"", ""worker_seconds"": 0.7885267080273479}, ""torus_without_unwind_or_dp"": {""status"": ""ok"", ""worker_seconds"": 0.6765149160055444}, ""cylindrical_reference"": {""status"": ""ok"", ""worker_seconds"": 0.6716940000187606}}"
