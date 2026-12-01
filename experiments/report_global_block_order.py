@@ -379,16 +379,14 @@ def report(output):
         for case, a, b in pairs:
             if a["drawing"]["status"] != "ok" or b["drawing"]["status"] != "ok":
                 continue
-            different = any(a["drawing"][k] != b["drawing"][k] for k in QUALITY)
-            if different or a["final"] != b["final"]:
+            if case["id"] in example_keys:
                 try:
                     path = drawing(output, case, a, b, mode)
                 except (ValueError, RuntimeError, OSError) as error:
                     drawing_errors.append(dict(mode=mode, case=case["id"], error=str(error)))
                     continue
                 all_drawings.append(dict(mode=mode, case=case["id"], image=str(path.relative_to(output))))
-                if case["id"] in example_keys:
-                    lines.extend([f"![{case['id']} の完成図]({path.relative_to(output)})", ""])
+                lines.extend([f"![{case['id']} の完成図]({path.relative_to(output)})", ""])
         all_trajectories.extend(trajectory_rows(pairs, mode))
 
     csv_file(output / "measurements.csv", list(measurements(cases)))

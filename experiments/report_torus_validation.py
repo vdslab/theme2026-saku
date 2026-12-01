@@ -197,7 +197,7 @@ def page(root):
     historical_coordinates = any(r["variant"] == "bk_k4_p1" for r in c)
     bk_reference = "bk_k4_p1" if historical_coordinates else "bk_blocks_unsplit_p1"
     config=("bk_k0_p1", *(("bk_k4_p1", "bk_k10_p1") if historical_coordinates else ("bk_blocks_unsplit_p1",)), "lp_w0_p1","lp_w025_p1","lp_w1_p1","lp_w4_p1",
-            "lp_w1_p1.25","lp_w1_p1.6","replica_3x3","matched_period_bk")
+            "lp_w1_p1.25","lp_w1_p1.6")
     coord_table=[]
     for method in config:
         good=[r for r in c if r["variant"]==method and r["status"]=="ok"]
@@ -210,18 +210,16 @@ def page(root):
     mismatch=[r for r in audit if r["strip_crossings"]!=r["geometric_crossings"]]
     coordinate_note = ("平滑化ありBKを含む比較。" if historical_coordinates else
                        "通常BK・分割なしBKとLPの周期・曲がり重みを比較する。")
-    coordinate_result = ("最小周期で重み1のLPは平滑化ありBKの曲がりを16件すべてで減らした。総辺長は16件中8件で短縮、8件で増加。重み4で曲がりがさらに減る一方、重み1より総辺長が平均1.21増えた。3×3は同周期で曲がりを平均8.69減らしたが、総辺長は全件増えた。" if historical_coordinates else
+    coordinate_result = ("最小周期で重み1のLPは平滑化ありBKの曲がりを16件すべてで減らした。総辺長は16件中8件で短縮、8件で増加。重み4で曲がりがさらに減る一方、重み1より総辺長が平均1.21増えた。" if historical_coordinates else
                          "条件ごとの完走件数・平均値と対応差を上の表に示す。")
     coord_block=section("coordinates","7. 座標割当と交差カウントの再監査", f'''
-<p>{coordinate_note} 同じ階層・層順・巻き数から座標だけを変えた。周期を最小設定の1・1.25・1.6倍とし、LPの曲がり罰則の重みを振った。3×3 BKは、その周期に合わせたBKとも比較した。</p>
+<p>{coordinate_note} 同じ階層・層順・巻き数から座標だけを変えた。周期を最小設定の1・1.25・1.6倍とし、LPの曲がり罰則の重みを振った。</p>
 '''+figure(coord_chart,"曲がり罰則の重みを増やすと、重みゼロに比べ平均の曲がり数が減る図。",
            "周期を揃えた重みの比較。統計単位は入力グラフ。")
     +table("各方式の代表条件の平均",("方式","対応入力","周期倍率","曲がり","総辺長","割当秒"),coord_table)
     +contrast(c,[("重み1 − BK／曲がり","lp_w1_p1",bk_reference,"bends"),
                  ("重み4 − 重み1／総辺長","lp_w4_p1","lp_w1_p1","total_edge_length"),
-                 ("周期1.6倍 − 最小周期／総辺長","lp_w1_p1.6","lp_w1_p1","total_edge_length"),
-                 ("3×3 − 同周期BK／曲がり","replica_3x3","matched_period_bk","bends"),
-                 ("3×3 − 同周期BK／総辺長","replica_3x3","matched_period_bk","total_edge_length")])
+                 ("周期1.6倍 − 最小周期／総辺長","lp_w1_p1.6","lp_w1_p1","total_edge_length")])
     +f'''
 <p>{coordinate_result}</p>
 <h3>交差数の監査</h3>

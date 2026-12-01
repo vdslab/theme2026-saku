@@ -2,18 +2,8 @@
 
 from time import perf_counter
 
-from ..models import Graph, Node, Edge, Weights, LayerSearchResult
+from ..models import Graph, Edge, Weights, LayerSearchResult
 from .minimize_wraps import solve_fixed_layers
-
-
-def find_minimum_torus_configuration(
-    V: list[Node],
-    A: list[Edge],
-    w: Weights | None = None,
-    lam: dict[Edge, int] | None = None,
-) -> tuple[int | None, int | None, float]:
-    result = find_minimum_configuration(Graph(tuple(V), tuple(A)), w, lam)
-    return result.layer_count, result.torus_count, result.runtime
 
 
 def find_minimum_configuration(

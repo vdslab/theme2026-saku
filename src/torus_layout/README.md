@@ -74,21 +74,7 @@ UNWINDとは独立した設定で、併用時は層回転を先に実行しま�
 
 生成器は `cyclic` / `watts_strogatz` / `random` / `dag` / `mixed`、
 座標方式は `torus_qp` / `torus_lp` / `brandes_koepf` /
-`brandes_koepf_blocks_unsplit` / `brandes_koepf_blocks` /
-`brandes_koepf_3x3` から選べます。
-`brandes_koepf_3x3` は周囲8方向にコピーを置き、巻き数に応じてコピー間を接続し、
-4方向BKの中央値統合後に中央のタイルだけを取り出す実験方式です。
-周期射影を使わず、描画周期を座標の広がりに合わせます。
-コピーの座標は独立で、周期的に同じ配置となる制約は課していません。
-3×3の外側へ出るセグメントは除外します（巻き数の絶対値が2以上だと、
-中央タイルから出る辺も一部対象外になります）。
-実行例：
-
-```sh
-./theme2026-saku/bin/python src/torus_layout/main.py \
-  --coordinate-method brandes_koepf_3x3 --seed 1569070748 \
-  --no-show --output-dir output/torus_layout_3x3
-```
+`brandes_koepf_blocks_unsplit` / `brandes_koepf_blocks` から選べます。
 
 境界処理の既定は `--seam-method joint` です。従来の巻き戻しとDPを使うには `--seam-method legacy` を指定します。
 `--no-unwind` では整数周を固定して切れ目だけを最適化し、`--no-optimize-seams` では従来のUNWIND-LEVELだけを適用します。
@@ -133,7 +119,7 @@ Algo2を有効にした場合は層回転の後に、いずれの場合も切れ
 原論文のAlgorithm 3の操作を循環階層へ適用したもので、原論文のタイプ3競合除去全体の実装ではありません。
 任意の入力で境界通過線分数が必ず減るという保証はありません。
 指摘画像の再現例では、上下の境界通過線分数3→0、交差数0→0を確認しました。
-[Algo2との違い・検証記録](../../documents/algo2_common_turn_check.md)も参照してください。
+[層回転と巻き数の関係](../../documents/torus_seam_optimization.md#層回転と共通巻きの除去)も参照してください。
 
 `PipelineConfig(unwind_levels=False)` または `reduce_crossings(..., unwind=False)` で無効化できます。
 `--compare-seams` の比較前後には同じUNWIND設定を適用します。
@@ -264,7 +250,6 @@ Gurobiの小規模テストはネットワーク不要のローカル環境を�
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m pytest src experiments/tests -q -p no:cacheprovider
-PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout.checks.check_imports
 ```
 
 ### 型検査
@@ -272,6 +257,6 @@ PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-
 `src/torus_layout` をワークスペースとして開き、プロジェクトのPythonインタープリタを選択します。
 `.vscode/settings.json` と `pyrightconfig.json` により、strictで型検査します。
 
-公開関数は通常の定義と明示的な再エクスポートを使い、`check_imports.py` で型付きの呼び出しを確認します。
+公開関数は通常の定義と明示的な再エクスポートを使います。
 実行時の型注釈解決と公開名もテストします。
 追加の依存関係・既定値は [constants.py](constants.py)、テスト手順は [testing.md](../../documents/testing.md) を参照してください。

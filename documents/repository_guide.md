@@ -8,7 +8,7 @@
 | [experiments/](../experiments/) | 実験・監査・集計・描画スクリプト。`run_torus_study.py`・`run_torus_validation.py` が主な入口で、共通処理は `torus_study/`。 |
 | パッケージごとの `tests/` と [experiments/tests/](../experiments/tests/) | 本体と実験コードの検証。[実行手順](testing.md) |
 | `documents/` | 研究背景、定式化、決定事項、参照価値のある検証記録。 |
-| [output/](../output/) · `logs/` | `output/` は生成した図・生データ・設定・集計・実行ログの Git 管理先。配下の `.log` と PDF も追跡できる。CLI の既定の保存先は `output/torus_layout/`。`logs/` は過去の Gurobi 実験ログの保存先で、Git で管理する。 |
+| [output/](../output/) | `output/` は生成した図・生データ・設定・集計・実行ログの Git 管理先。配下の `.log` と PDF も追跡できる。CLI の既定の保存先は `output/torus_layout/`。 |
 | `.agents/skills/` · [scripts/](../scripts/) | このリポジトリ専用の Codex スキルとコミット前の確認コマンド。 |
 
 既定の描画を実行するには [CLIの説明](../src/torus_layout/README.md)、
@@ -17,7 +17,7 @@
 
 ## 調べたい内容から探す
 
-- [研究概要・投稿先](research_overview.md)、[論文と比較設計の調査](sugiyama_experiment_literature_review.md)、[用語の監査](temp_terminology_audit.md)
+- [研究概要・投稿先](research_overview.md)、[論文と比較設計の調査](sugiyama_experiment_literature_review.md)
 - [階層割当の定式化](torus_formulation.md)、[層数探索の証明](layer_count_search_correctness.md)、[境界処理の仕様](torus_seam_optimization.md)、[座標割当](torus_coordinate_assignment.md)
 - [実験計画](experiment_plan.md)、[計算実験の追試](experiment_validation.md)、[実験監査](torus_goal_20261126.md)、[レイヤー数探索の結果](torus_layer_search_20261126.md)
 - [Gurobi](gurobi.md)、[研究開発の進め方](research_workflow.md)、[テスト](testing.md)

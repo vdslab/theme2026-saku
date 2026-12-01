@@ -99,7 +99,6 @@ def build_parser() -> argparse.ArgumentParser:
             "brandes_koepf",
             "brandes_koepf_blocks",
             "brandes_koepf_blocks_unsplit",
-            "brandes_koepf_3x3",
         ],
         default=constants.DEFAULT_COORDINATE_METHOD,
         help="座標割当方式（既定: %(default)s）",

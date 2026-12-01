@@ -254,23 +254,6 @@ def layer_study(graph, run):
         assess_downstream("layering_downstream", name, "default", assignment)
 
 
-def subdivision_study(graph, run):
-    state = run("input", "default", "default", lambda: ({}, prepared(graph)))
-    if state is None:
-        return
-    search, assignment, _, _ = state
-    explicit = {i: assignment.layers.get(i, []) for i in range(search.layer_count)}
-    for name, layer_map in (("current_lookup", None), ("explicit_empty_layers", explicit)):
-        result = run("subdivision", name, "current_lookup",
-                     lambda: ({}, insert_dummy_nodes(graph, assignment, layers=layer_map)))
-        if result is None:
-            continue
-        _, metrics = subdivision_metrics(graph, result)
-        expected = assignment_metrics(graph, assignment, search.layer_count, search.torus_count)
-        metrics["dummy_count_matches_rank_span"] = metrics["dummy_nodes"] == expected["predicted_dummies"]
-        run("subdivision_checks", name, "current_lookup", lambda: (metrics, None))
-
-
 def copied(crossing):
     return CrossingResult(copy_order(crossing.order), dict(crossing.winding_numbers))
 
@@ -484,7 +467,28 @@ def coordinate_metrics(sub, crossing, coordinates):
             gaps.append(values[0] + period - values[-1])
     dummy = sub.dummy_nodes
     inner = [(u, v) for u, v in sub.graph.edges if u in dummy and v in dummy]
+    delta = {
+        (u, v): positions[v][1] - positions[u][1]
+        + crossing.winding_numbers.get((u, v), 0) * period
+        for u, v in sub.graph.edges
+    }
+    incoming, outgoing = {}, {}
+    for u, v in sub.graph.edges:
+        incoming.setdefault(v, []).append((u, v))
+        outgoing.setdefault(u, []).append((u, v))
+    bends = [delta[outgoing[node][0]] - delta[incoming[node][0]]
+             for node in dummy if len(incoming.get(node, ())) == len(outgoing.get(node, ())) == 1]
+    displacements = [delta[edge] for edge in sub.graph.edges]
     return {
+        "coordinate_l1": sum(abs(value) for value in displacements),
+        "coordinate_l2": sum(value * value for value in displacements),
+        "coordinate_bend2": sum(value * value for value in bends),
+        "coordinate_max_displacement": max(map(abs, displacements), default=0),
+        "coordinate_lifted_length": sum(
+            sqrt((positions[v][0] - positions[u][0]
+                  + int(sub.torus_flags.get((u, v), False)) * len(sub.layers)) ** 2 + delta[u, v] ** 2)
+            for u, v in sub.graph.edges
+        ),
         "period": period, "min_cyclic_gap": min(gaps, default=period),
         "order_violations": sum(gap <= 0 for gap in gaps),
         "gap_violations": sum(gap < 1 - 1e-7 for gap in gaps),
@@ -515,16 +519,6 @@ def coordinate_study(graph, run):
             metrics.update(route_metrics(routes, bounds))
         return metrics, None
 
-    def replicated():
-        from torus_layout.coordinates.replicated import expand_3x3
-        metrics, value = evaluate(lambda: assign_coordinates(sub, crossing, method="brandes_koepf_3x3"))
-        expanded = expand_3x3(sub, crossing)
-        metrics["replica_segments_omitted"] = expanded.omitted_segments
-        metrics["central_source_segments_omitted"] = sum(
-            abs(crossing.winding_numbers.get(edge, 0)) > 1 for edge in sub.graph.edges
-        )
-        return metrics, value
-
     for name, fn in (
         ("uniform", lambda: uniform_coordinates(sub, crossing)),
         ("bk_no_smooth", lambda: assign_coordinates(
@@ -534,11 +528,11 @@ def coordinate_study(graph, run):
         ("bk_blocks_unsplit", lambda: assign_coordinates(
             sub, crossing, method="brandes_koepf_blocks_unsplit")),
         ("qp", lambda: assign_coordinates(sub, crossing, method="torus_qp")),
+        ("qp_bend_1", lambda: assign_coordinates(sub, crossing, method="torus_qp", bend_weight=1)),
         ("lp", lambda: assign_coordinates(sub, crossing, method="torus_lp")),
         ("lp_bend_1", lambda: assign_coordinates(sub, crossing, method="torus_lp", bend_weight=1)),
     ):
         run("coordinates", name, "bk_blocks_unsplit", lambda: evaluate(fn))
-    run("coordinates", "bk_3x3", "bk_blocks_unsplit", replicated)
 
     def bk_control(assignment):
         return assignment(sub, crossing, method="brandes_koepf")

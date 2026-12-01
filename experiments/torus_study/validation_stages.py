@@ -249,22 +249,6 @@ def geometry(trial, run):
     run("global_seam_translation",lambda:evaluate(moved_embedding,moved))
 
 
-def subdivision(trial, run):
-    graph, height = trial.case.graph, trial.extra["height"]
-    ranks = {u: u % height for u in graph.nodes}
-    flags = {(u, v): ranks[u] > ranks[v] for u, v in graph.edges}
-    assignment = LayerAssignmentResult(ranks, flags, 0)
-    explicit = {layer: assignment.layers.get(layer, []) for layer in range(height)}
-    for variant, layers in (("indexed_current", None), ("explicit_empty_layers", explicit)):
-        elapsed = []
-        for _ in range(9):
-            result, seconds = attempt_time(insert_dummy_nodes, graph, assignment, layers=layers)
-            elapsed.append(seconds)
-        _, metrics = subdivision_metrics(graph, result)
-        run(variant, lambda: ({"seconds": median(elapsed), "repetitions": 9,
-                              "per_trial_seconds": elapsed, **metrics}, None))
-
-
 def trial_rank(graph, layers, wraps, method, work_limit, seed=None):
     nodes = list(graph.nodes)
     edges = list(set(graph.edges))
@@ -434,22 +418,6 @@ def coordinates(trial, run):
                         **coordinate_metrics(sub,crossing,coords),
                         **display_metrics(sub,paths,crossing,coords)},None
             run(f"{name}_p{factor:g}",compute)
-
-    def replicate():
-        coords, seconds=attempt_time(api.assign_coordinates,sub,crossing,method="brandes_koepf_3x3")
-        return {"seconds":seconds,"period_factor":coords.period/period,
-                **coordinate_metrics(sub,crossing,coords),
-                **display_metrics(sub,paths,crossing,coords)},coords
-
-    replica = run("replica_3x3",replicate)
-    if replica:
-        def matched():
-            with patch.object(api,"drawing_period",return_value=replica.period):
-                coords,seconds=attempt_time(api.assign_coordinates,sub,crossing)
-            return {"seconds":seconds,"period_factor":coords.period/period,
-                    **coordinate_metrics(sub,crossing,coords),
-                    **display_metrics(sub,paths,crossing,coords)},None
-        run("matched_period_bk",matched)
 
 
 def scaling(trial, run):

@@ -3,11 +3,14 @@ from collections import defaultdict, Counter
 from pathlib import Path
 from statistics import median
 d=json.loads(Path(__file__).with_name('results.json').read_text())
+methods = {'BK', 'Blocks', 'Unsplit', 'QP', 'QP bend 1', 'LP', 'LP bend 1'}
 g=defaultdict(list)
-for r in d['rows']: g[r['method']].append(r)
+for r in d['rows']:
+    if r['method'] in methods:
+        g[r['method']].append(r)
 def valid(r):
     return 'error' not in r and not any(r[k] for k in ('order_violations','gap_violations','domain_violations'))
-common=set.intersection(*({r['case'] for r in rows if valid(r)} for m,rows in g.items() if m!='3x3'))
+common=set.intersection(*({r['case'] for r in rows if valid(r)} for m,rows in g.items()))
 bas={r['case']:r for r in g['BK']}
 print('setup failures',d['failures'],'case count',len(bas),'core common cases',len(common))
 for m, rows in sorted(g.items()):
@@ -26,4 +29,4 @@ for case in sorted(bas):
     if not case.startswith('watts_strogatz-25-'): continue
     print(case,[(m,[(round(r['total_edge_length'],1),r['bends'],r['period']) for r in rows if r['case']==case and 'error' not in r]) for m,rows in sorted(g.items())])
 for family in sorted({r['family'] for r in bas.values()}):
-    print('family',family,[(m,round(sum(r['bends'] for r in rows if r['family']==family and r['case'] in common)/sum(1 for r in rows if r['family']==family and r['case'] in common),1)) for m,rows in sorted(g.items()) if m!='3x3' and any(r['family']==family and r['case'] in common for r in rows)])
+    print('family',family,[(m,round(sum(r['bends'] for r in rows if r['family']==family and r['case'] in common)/sum(1 for r in rows if r['family']==family and r['case'] in common),1)) for m,rows in sorted(g.items()) if any(r['family']==family and r['case'] in common for r in rows)])
