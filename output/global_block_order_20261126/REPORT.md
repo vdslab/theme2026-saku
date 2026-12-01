@@ -109,7 +109,7 @@
 
 ## 設定と再現
 
-- 完成図の比較画像を108枚保存。画像保存の失敗は0件。保存に失敗した場合は `drawing_errors.csv` に記録。
+- 完成図の比較画像を4枚保存。画像保存の失敗は0件。保存に失敗した場合は `drawing_errors.csv` に記録。
 - 20・40・60・80・100頂点、各サイズでランダム有向5件、SCC連結5件、WS 10件。辺は2n本。ランダム有向・SCC連結は既存トーラス研究の生成器。WSは近傍4、再配線0.8、seed 0〜9、連結条件付きの前回WS実験の設定。
 - 入力の来歴は `torus_study.inputs.generate` 46件、`evaluate_torus_sweep_ws100.py parameters` 50件、`output/torus_experiment_20261120/scaling/inputs.jsonl` 4件。
 - 階層割当は既存の探索とdiff_square。ローカルライセンス、モデルごと1秒、1スレッド、solver seed 0。 siftingは1条件あたり30秒を上限とした。

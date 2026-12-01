@@ -5,7 +5,6 @@ from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from zipfile import ZIP_DEFLATED, ZipFile
 
 from matplotlib import pyplot as plt
 
@@ -66,13 +65,11 @@ def main():
                 archived.setdefault(row["case"], {})[row["variant"]] = row
     settings = SimpleNamespace(**json.loads((args.study / "settings.json").read_text()))
     tasks = ((row, archived[row["id"]], settings, args.output) for row in inputs)
-    with (args.output / "drawings.jsonl").open("w", encoding="utf-8") as manifest, ZipFile(
-        args.output / "public_network_drawings.zip", "w", compression=ZIP_DEFLATED,
-    ) as bundle, ProcessPoolExecutor(max_workers=args.jobs) as pool:
+    with (args.output / "drawings.jsonl").open("w", encoding="utf-8") as manifest, ProcessPoolExecutor(
+        max_workers=args.jobs,
+    ) as pool:
         for result in pool.map(render, tasks):
             print(json.dumps(result), file=manifest, flush=True)
-            bundle.write(args.output / result["figure"], result["figure"])
-        bundle.write(args.output / "drawings.jsonl", "drawings.jsonl")
 
 
 if __name__ == "__main__":

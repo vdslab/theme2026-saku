@@ -205,12 +205,6 @@
           <dl><dt>見直し</dt><dd>辺長、曲がり、実行時間、完走率を揃えて比較し、重みや方式を選ぶ。</dd><dt>確認</dt><dd>描画範囲の妥当な条件だけで品質を比較し、QPの失敗も試行の分母に含める。</dd></dl>
           <p class="evidence"><a href="../../src/torus_layout/coordinates/optimization.py">LP・QPの目的関数</a> · <a href="../torus_experiment_20261120/coordinates/results.csv">QPを含む初回結果</a> · <a href="../torus_validation_20261120/coordinates/results.csv">重みの追試</a></p>
         </article>
-        <article id="replicated-bk" class="item">
-          <h3>3×3 BKで中央の辺が抜け、コピー座標が独立する</h3>
-          <p class="claim">同周期の既定BKより曲がりは平均8.69減ったが、総辺長は16/16件で増えた。前回72件中12件では中央から出る辺も配置計算から抜けた。コピー間の周期平行移動は制約していない。</p>
-          <dl><dt>見直し</dt><dd>採用する場合は、複数巻きを含む中央の辺を配置計算に含め、コピー間の周期整合性を担保する。</dd><dt>確認</dt><dd>中央の辺の欠落と周期からの位置ずれを別々に測り、同周期で曲がりと辺長を再比較する。</dd></dl>
-          <p class="evidence"><a href="../../src/torus_layout/coordinates/replicated.py">3×3展開</a> · <a href="../../documents/bk_3x3_experiment.md">コピー間の周期誤差</a> · <a href="../torus_validation_20261120/index.html#coordinates">同周期の比較</a></p>
-        </article>
         <article id="surrounding-tiles" class="item">
           <h3>周辺タイルは画像容量を増やす</h3>
           <p class="claim">4組の画像でファイルサイズ中央値は約34 KBから92 KBへ増えた。CLIでは周辺タイルが既定で表示される。描画時間と読解成績への効果は未確定。</p>
