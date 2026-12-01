@@ -1,4 +1,4 @@
-"""追加パッケージの互換性、生成グラフの性質、統一入口を検証する。"""
+"""生成グラフの性質、再現性、統一入口を検証する。"""
 
 import random
 
@@ -28,7 +28,7 @@ SEEDED_GRAPHS = json.loads((Path(__file__).parent / "fixtures/seeded_graphs.json
 
 
 @pytest.mark.parametrize("case", SEEDED_GRAPHS, ids=lambda c: f"{c['kind']}-{c['n']}-{c['seed']}")
-def test_seeded_graphs_keep_archived_inputs(case):
+def test_seeded_graphs_match_reference_inputs(case):
     expected = (case["nodes"], [tuple(edge) for edge in case["edges"]], case["seed"])
     assert generate_graph(case["kind"], case["n"], seed=case["seed"]) == expected
 

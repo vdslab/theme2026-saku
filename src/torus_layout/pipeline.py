@@ -14,7 +14,7 @@ from .coordinates.blocks import UnsplitBlockOrderError
 def run_pipeline(
     graph: Graph, config: PipelineConfig | None = None
 ) -> PipelineResult | None:
-    """既存の工程を実行し、階層割当の失敗時は元と同じくNoneを返す。"""
+    """階層割当から座標まで計算し、階層割当の失敗時はNoneを返す。"""
     config = PipelineConfig() if config is None else config
     started = perf_counter()
     assigned = assign_layers(graph, config.balance_method)

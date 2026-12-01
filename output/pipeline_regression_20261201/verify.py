@@ -1,4 +1,4 @@
-"""Reproduce current layouts before/after removing the retired implementation."""
+"""Reproduce fixed-input pipeline regression cases."""
 
 import argparse
 import json

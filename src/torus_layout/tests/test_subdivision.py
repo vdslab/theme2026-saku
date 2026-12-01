@@ -20,7 +20,7 @@ CASES = [
 
 
 @pytest.mark.parametrize("case", range(len(CASES)))
-def test_subdivision_preserves_archived_output(case):
+def test_subdivision_matches_reference_cases(case):
     nodes, edges, layers, flags = CASES[case]
     original = copy.deepcopy((nodes, edges, layers, flags))
     weights = {edge: 2.5 for edge in edges}

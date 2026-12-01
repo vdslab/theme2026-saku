@@ -343,7 +343,7 @@ def subdivision_section(rows):
     audit = []
     for variant in ("current_lookup", "explicit_empty_layers"):
         data = [r for r in checks if r["variant"] == variant]
-        audit.append((variant, len(data), sum(r.get("matches_legacy", False) for r in data) if historical else None,
+        audit.append((variant, len(data), *((sum(r.get("matches_legacy", False) for r in data),) if historical else ()),
                       sum(r["dummy_count_matches_rank_span"] for r in data),
                       sum(r["unit_span_violations"] > 0 for r in data),
                       median([r["dummy_nodes"] for r in data]) if data else None))
@@ -351,9 +351,9 @@ def subdivision_section(rows):
                         paired(rows,"subdivision",a,b,"wall_seconds"))
               for a,b in ((("current_lookup","legacy_lookup"),) if historical else ()) +
                          (("explicit_empty_layers","current_lookup"),)]
-    description = ("保存済みの旧版対索引化版の比較。旧出力との一致と挿入時間を確認した。" if historical else
-                   "現行の索引化版で、通常の層指定と空層の明示を検証する。旧版との速度・一致比較は廃止した。")
-    return section("subdivision", "3. ダミー頂点の挿入", f"<p>{description}</p>" + table("分割の正しさ", ("方式", "検査数", "旧出力と完全一致" if historical else "旧版比較（廃止）", "Σ(s−1) と一致",
+    description = ("保存データの逐次検索と索引検索の比較。参照出力との一致と挿入時間を確認した。" if historical else
+                   "索引検索を用い、通常の層指定と空層の明示について、経路・単位スパン・ダミー数を検証する。")
+    return section("subdivision", "3. ダミー頂点の挿入", f"<p>{description}</p>" + table("分割の正しさ", ("方式", "検査数", *(("参照出力と完全一致",) if historical else ()), "Σ(s−1) と一致",
                               "単位スパン違反ケース", "ダミー数の中央値"), audit)
         + pair_table("分割時間の対応差", speeds))
 
@@ -424,9 +424,9 @@ def coordinate_section(root, rows):
     )
     if historical:
         comps += (
-            ("旧平滑化／総辺長", "bk", "bk_no_smooth", "total_edge_length"),
-            ("旧平滑化／曲がり", "bk", "bk_no_smooth", "bends"),
-            ("旧平滑化／整列内部線分", "bk", "bk_no_smooth", "aligned_inner_segments"),
+            ("平滑化／総辺長", "bk", "bk_no_smooth", "total_edge_length"),
+            ("平滑化／曲がり", "bk", "bk_no_smooth", "bends"),
+            ("平滑化／整列内部線分", "bk", "bk_no_smooth", "aligned_inner_segments"),
         )
     internals = "".join(results_table(exp, rows, exp, methods, (
         ("order_violations","順序違反"), ("gap_violations","最小間隔違反"),

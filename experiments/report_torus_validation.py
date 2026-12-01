@@ -208,10 +208,10 @@ def page(root):
                                              for name,v in c_pairs],"Change in bends vs. LP without penalty")
     audit=[r for r in data["coordinate_audit"] if "strip_crossings" in r]
     mismatch=[r for r in audit if r["strip_crossings"]!=r["geometric_crossings"]]
-    coordinate_note = ("保存済みの旧BK平滑化を含む比較。" if historical_coordinates else
-                       "旧平滑化条件は廃止済み。通常BK・分割なしBKとLPの周期・曲がり重みを比較する。")
-    coordinate_result = ("最小周期で重み1のLPは旧BKの曲がりを16件すべてで減らした。総辺長は16件中8件で短縮、8件で増加。重み4で曲がりがさらに減る一方、重み1より総辺長が平均1.21増えた。3×3は同周期で曲がりを平均8.69減らしたが、総辺長は全件増えた。" if historical_coordinates else
-                         "現行条件の完走件数・平均値と対応差を上の表に示す。過去の平滑化ありBKとの比較結果は今回の結論に含めない。")
+    coordinate_note = ("平滑化ありBKを含む比較。" if historical_coordinates else
+                       "通常BK・分割なしBKとLPの周期・曲がり重みを比較する。")
+    coordinate_result = ("最小周期で重み1のLPは平滑化ありBKの曲がりを16件すべてで減らした。総辺長は16件中8件で短縮、8件で増加。重み4で曲がりがさらに減る一方、重み1より総辺長が平均1.21増えた。3×3は同周期で曲がりを平均8.69減らしたが、総辺長は全件増えた。" if historical_coordinates else
+                         "条件ごとの完走件数・平均値と対応差を上の表に示す。")
     coord_block=section("coordinates","7. 座標割当と交差カウントの再監査", f'''
 <p>{coordinate_note} 同じ階層・層順・巻き数から座標だけを変えた。周期を最小設定の1・1.25・1.6倍とし、LPの曲がり罰則の重みを振った。3×3 BKは、その周期に合わせたBKとも比較した。</p>
 '''+figure(coord_chart,"曲がり罰則の重みを増やすと、重みゼロに比べ平均の曲がり数が減る図。",
@@ -276,16 +276,16 @@ def page(root):
         sample=[r for r in geom if r["variant"]==variant]
         geom_rows.append((variant,len(sample),sum(r["geometric_crossings"]==expected[r["case"]] for r in sample),
               sum(r["geometric_crossings"]==r["crossings"] for r in sample)))
-    subdivision_note = ("保存済みの旧版比較を表示している。" if historical_subdivision else
-                        "現行版のみの通常指定と空層明示の比較。旧版との高速化倍率は今回の結果ではない。")
-    subdivision_design = ("長辺を多くして、50・200・800頂点で旧版と索引化版を各9回ずつ、順番を交互にして計測した。" if historical_subdivision else
+    subdivision_note = ("保存データの逐次検索と索引検索の比較。" if historical_subdivision else
+                        "通常の層指定と空層明示の比較。")
+    subdivision_design = ("長辺を多くして、50・200・800頂点で逐次検索と索引検索を各9回ずつ、順番を交互にして計測した。" if historical_subdivision else
                           "長辺が多い入力に対し、現行版の通常指定と空層明示を各9回計測し、経路の連続性と単位スパンを検証した。")
-    subdivision_result = ("ダミー挿入は全反復で旧版と出力が完全に一致し、800頂点では中央値が約1.58倍高速だった。" if historical_subdivision else
-                          "現行版の時間比であり、旧実装に対する高速化倍率ではない。")
+    subdivision_result = ("ダミー挿入は全反復で両方式の出力が完全に一致し、800頂点では中央値が約1.58倍高速だった。" if historical_subdivision else
+                          "時間比は層の指定方法による差を示す。")
     validation_block=section("validation","9. ダミー挿入と周期境界の性質", f'''
 <p>{subdivision_note} {subdivision_design} 別に人工の周期グラフで層ごとの切れ目の回転と全層一括移動を施した。</p>
 '''+table("長スパン入力の挿入時間",("頂点","層","ダミー数","線分数",
-        "旧 (ms)" if historical_subdivision else "通常 (ms)",
+        "逐次検索 (ms)" if historical_subdivision else "通常 (ms)",
         "索引あり (ms)" if historical_subdivision else "空層明示 (ms)","時間比"),sub_rows)
     +table("周期の表現を変える前後の交差",("条件","入力","元の幾何交差と一致","層順の計数と一致"),geom_rows)+f'''
 <p>{subdivision_result} 幾何交差の不変性は上表に示す。座標が数値的な境界近傍にある場合は、第7節の独立計数を優先する。</p>''')

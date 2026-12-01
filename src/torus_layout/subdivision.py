@@ -1,4 +1,4 @@
-"""元実装と同じ順序・IDで長距離辺を分割する。"""
+"""入力順序を保ち、整数IDのダミー頂点で長距離辺を分割する。"""
 
 from .models import (
     Graph,
@@ -53,7 +53,7 @@ def _insert_dummy_node(
     next_dummy = max(int_nodes) + 1 if int_nodes else 0
     new_V = list(V)
     layer_index = {k: i for i, k in enumerate(layers)}
-    # Sorted-layer iteration preserves the old last-match behavior.
+    # Sorted-layer iteration selects the last matching layer deterministically.
     node_to_layer = {node: layer for layer in layers for node in L.get(layer, [])}
     for u, v in A:
         w_uv = w.get((u, v), 1)

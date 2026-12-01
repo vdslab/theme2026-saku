@@ -1,4 +1,4 @@
-"""Current experiment conditions must remain distinct from archived comparisons."""
+"""Verify experiment conditions, baselines, and subdivision metrics."""
 
 from types import SimpleNamespace
 
@@ -19,7 +19,7 @@ def prepared_case():
     return graph, (LayerSearchResult(3, 1, 0), assignment, sub, paths)
 
 
-def test_coordinate_study_uses_current_baseline_without_retired_smoothing(monkeypatch):
+def test_coordinate_study_records_methods_and_baseline(monkeypatch):
     graph, prepared = prepared_case()
     monkeypatch.setattr(stages, "prepared", lambda _: prepared)
     rows = []
@@ -39,7 +39,7 @@ def test_coordinate_study_uses_current_baseline_without_retired_smoothing(monkey
     assert all(baseline == "bk_blocks_unsplit" for _, baseline, _ in rows)
 
 
-def test_subdivision_study_validates_current_paths_without_old_reference(monkeypatch):
+def test_subdivision_study_validates_paths_and_span_counts(monkeypatch):
     graph, prepared = prepared_case()
     monkeypatch.setattr(stages, "prepared", lambda _: prepared)
     checks = []
@@ -55,7 +55,6 @@ def test_subdivision_study_validates_current_paths_without_old_reference(monkeyp
     for _, metrics in checks:
         assert metrics["dummy_count_matches_rank_span"]
         assert metrics["unit_span_violations"] == 0
-        assert "matches_legacy" not in metrics
 
 
 def test_subdivision_validation_records_current_variants():

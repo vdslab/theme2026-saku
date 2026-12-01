@@ -1,4 +1,4 @@
-"""4手法と辺数最小化で同一のBig-M制約。順序も元実装に合わせる。"""
+"""4手法と折返し辺数最小化で共有するBig-M制約。"""
 
 import gurobipy as gp
 from gurobipy import GRB

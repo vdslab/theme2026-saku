@@ -1,7 +1,7 @@
 # グラフ生成
 
 5種類の生成処理を手法ごとに分けたパッケージです。CLIと実験の入力生成に利用します。
-シード・頂点列・辺列の再現性は、削除前に保存した45入力の固定期待値で検証します。
+シード・頂点列・辺列の再現性は、45入力の固定期待値で検証します。
 
 ## 共通の入口
 
@@ -37,7 +37,6 @@ vertices, edges, used_seed = generate_graph(**config)
 
 戻り値は、すべての手法で常に `(vertices, edges, used_seed)` です。
 頂点は `0` から `n - 1` までの整数リスト、有向辺は `(始点, 終点)` のリストです。
-共通入口の `return_seed` 引数は廃止しました。
 
 ```python
 vertices, edges, used_seed = generate_graph("random", n=20)

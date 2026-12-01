@@ -11,7 +11,9 @@
 | [output/](../output/) · `logs/` | `output/` は生成した図・生データ・設定・集計・実行ログの Git 管理先。配下の `.log` と PDF も追跡できる。CLI の既定の保存先は `output/torus_layout/`。`logs/` は過去の Gurobi 実験ログの保存先で、Git で管理する。 |
 | `.agents/skills/` · [scripts/](../scripts/) | このリポジトリ専用の Codex スキルとコミット前の確認コマンド。 |
 
-通常の実装では現行パッケージから読む。旧トーラス実装と旧版専用の比較実験は廃止済み。再現には [削除前コミット](https://github.com/vdslab/theme2026-saku/tree/52f410429a0c097128def3fb13bd643f724157e8) を使う。残る実験と廃止範囲は [実験ガイド](../experiments/README.md) を参照する。既定の描画を再現するには [現行 CLI の説明](../src/torus_layout/README.md) を参照する。旧 Cline メモにあった歴史的な試行は [研究履歴](research_history.md) と [削除前の Git 履歴](https://github.com/vdslab/theme2026-saku/tree/5cc2eded25063e2137ce1b307640c70a36abfda6/memory-bank) から確認できる。
+既定の描画を実行するには [CLIの説明](../src/torus_layout/README.md)、
+実験の入口は [実験ガイド](../experiments/README.md) を参照する。
+手法の選択理由と評価上の注意は [研究上の判断](research_history.md) にまとめている。
 
 ## 調べたい内容から探す
 

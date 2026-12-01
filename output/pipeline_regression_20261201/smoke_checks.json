@@ -19,7 +19,7 @@
       "1",
       "--local-license",
       "--output",
-      "output/old_torus_removal_20261201/study_coordinates"
+      "output/pipeline_regression_20261201/study_coordinates"
     ]
   },
   {
@@ -42,7 +42,7 @@
       "1",
       "--local-license",
       "--output",
-      "output/old_torus_removal_20261201/study_subdivision"
+      "output/pipeline_regression_20261201/study_subdivision"
     ]
   },
   {
@@ -65,7 +65,7 @@
       "1",
       "--local-license",
       "--output",
-      "output/old_torus_removal_20261201/study_framework"
+      "output/pipeline_regression_20261201/study_framework"
     ]
   },
   {
@@ -79,7 +79,7 @@
       "--limit",
       "1",
       "--output",
-      "output/old_torus_removal_20261201/validation_coordinates"
+      "output/pipeline_regression_20261201/validation_coordinates"
     ]
   },
   {
@@ -93,7 +93,7 @@
       "--limit",
       "1",
       "--output",
-      "output/old_torus_removal_20261201/validation_coordinate_audit"
+      "output/pipeline_regression_20261201/validation_coordinate_audit"
     ]
   },
   {
@@ -107,7 +107,7 @@
       "--limit",
       "1",
       "--output",
-      "output/old_torus_removal_20261201/validation_subdivision"
+      "output/pipeline_regression_20261201/validation_subdivision"
     ]
   }
 ]
