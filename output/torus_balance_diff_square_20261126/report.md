@@ -90,3 +90,12 @@ PYTHONHASHSEED=0 MPLCONFIGDIR=/tmp/layer-balance-mpl XDG_CACHE_HOME=/tmp/layer-b
 ## 制約
 
 実行時間は各入力・各方式1回の交互順測定で、反復中央値ではない。したがって細かな秒差は実行順やマシン負荷の影響を受けうる。幾何交差と折れはレイアウト品質の幾何指標であり、読みやすさそのものの評価ではない。
+
+### 描画修正版
+
+4入力について、掲載時の階層数、水平境界を通る辺数、ダミー数、幾何交差数、折れ数、辺長、境界を通る元辺数を再実行で照合した。比較図では両手法の1層あたりの幅をそろえ、中央領域の周囲に main と同じ薄い反復タイルを表示する。
+
+- [random-40-2-930000](drawings/redrawn/random-40-2-930000.png)
+- [random-40-2-930001](drawings/redrawn/random-40-2-930001.png)
+- [random-20-2-928000](drawings/redrawn/random-20-2-928000.png)
+- [watts_strogatz-40-2-930029](drawings/redrawn/watts_strogatz-40-2-930029.png)

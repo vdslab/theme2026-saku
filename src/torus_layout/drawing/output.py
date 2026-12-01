@@ -2,6 +2,7 @@
 
 from .. import constants
 
+from dataclasses import replace
 from os import PathLike
 from io import BytesIO
 import matplotlib.pyplot as plt
@@ -10,7 +11,7 @@ from PIL import Image
 from ..models import SubdividedGraph, CrossingResult, CoordinateResult
 from .models import DrawingOptions
 from .figure import create_figure
-from .tiles import create_torus_context_image
+from .tiles import create_torus_context_image, save_image
 
 
 def output_figure(
@@ -20,42 +21,14 @@ def output_figure(
     save_path: str | PathLike[str] | None = None,
     show: bool = constants.DEFAULT_SHOW_DRAWING
 ) -> None:
-    ax = fig.axes[0]
     tile_surroundings = options.tile_surroundings
-    dpi, surrounding_opacity, tile_gap = (
-        options.dpi,
-        options.surrounding_opacity,
-        options.tile_gap,
-    )
     if tile_surroundings:
-        fig.canvas.draw()
-        axes_bbox = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
-        fig.set_layout_engine(None)
-        buffer = BytesIO()
-        with plt.rc_context(
-            {"pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none"}
-        ):
-            fig.savefig(
-                buffer,
-                format="png",
-                dpi=dpi,
-                bbox_inches=axes_bbox,
-                pad_inches=0,
-                facecolor="white",
-            )
-        buffer.seek(0)
-        with Image.open(buffer) as rendered:
-            tiled_image = create_torus_context_image(
-                rendered,
-                opacity=surrounding_opacity,
-                gray_out=options.gray_out_surroundings,
-                gap=tile_gap,
-                output_path=save_path,
-                border_width=1,
-                border_color=(0, 0, 0, 72),
-            )
-        buffer.close()
-        plt.close(fig)
+        try:
+            tiled_image = render_torus_context(fig, options)
+            if save_path is not None:
+                save_image(tiled_image, save_path)
+        finally:
+            plt.close(fig)
         if show:
             show_image(tiled_image)
     elif save_path:
@@ -64,7 +37,7 @@ def output_figure(
         ):
             fig.savefig(
                 save_path,
-                dpi=dpi,
+                dpi=options.dpi,
                 bbox_inches="tight",
                 pad_inches=0.04,
                 facecolor="white",
@@ -72,6 +45,39 @@ def output_figure(
     if show and (not tile_surroundings):
         plt.show()
     plt.close(fig)
+
+
+def render_torus_context(fig: Figure, options: DrawingOptions) -> Image.Image:
+    """Render the fundamental domain and its neighboring tiles."""
+    fig.canvas.draw()
+    axes_bbox = fig.axes[0].get_window_extent().transformed(fig.dpi_scale_trans.inverted())
+    fig.set_layout_engine(None)
+    with BytesIO() as buffer:
+        fig.savefig(buffer, format="png", dpi=options.dpi, bbox_inches=axes_bbox,
+                    pad_inches=0, facecolor="white")
+        buffer.seek(0)
+        with Image.open(buffer) as rendered:
+            return create_torus_context_image(
+                rendered, opacity=options.surrounding_opacity,
+                gray_out=options.gray_out_surroundings, gap=options.tile_gap,
+                border_width=1, border_color=(0, 0, 0, 72),
+            )
+
+
+def create_context_image(
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    coordinates: CoordinateResult | None = None,
+    *,
+    options: DrawingOptions | None = None,
+) -> Image.Image:
+    """Render a tiled layout for embedding in a comparison figure."""
+    options = replace(options or DrawingOptions(), tile_surroundings=True)
+    fig = create_figure(graph, crossing, coordinates, options=options)
+    try:
+        return render_torus_context(fig, options)
+    finally:
+        plt.close(fig)
 
 
 def show_image(image: Image.Image) -> None:

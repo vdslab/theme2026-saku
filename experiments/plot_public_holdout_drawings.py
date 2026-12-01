@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from matplotlib import pyplot as plt
 
 from plot_framework_examples import draw, node_positions
+from torus_study.drawing import show_panel, torus_panel
 from torus_study.framework import graphviz, torus
 from torus_study.stages import record_solver
 from torus_study.validation_inputs import previous_case
@@ -31,14 +32,23 @@ def render(task):
             continue
         if method == "torus":
             with record_solver(settings, []):
-                metrics, (routes, bounds) = torus(case.graph)
+                metrics, layout = torus(case.graph, drawing=True)
+            if layout is None:
+                ax.set_axis_off()
+                ax.set_title(f"{label} · Replay: {metrics['status']}")
+                results[method] = {"status": metrics["status"]}
+                continue
             layers = metrics["layers"]
         else:
             metrics, (routes, bounds) = graphviz(case.graph, settings.dot, 8)
             layers = len({x for x, _ in node_positions(routes, bounds).values()})
         crossings = metrics["geometric_crossings"]
         equal = all(metrics[key] == saved[key] for key in ("geometric_crossings", "bends"))
-        draw(ax, label, routes, bounds, crossings, layers)
+        if method == "torus":
+            image = torus_panel(layout.subdivided, layout.crossing, layout.coordinates)
+            show_panel(ax, image, f"{label}\n{crossings} crossings  |  {layers} layers")
+        else:
+            draw(ax, label, routes, bounds, crossings, layers)
         if not equal:
             ax.set_title(ax.get_title() + f"\nReplay; original: {saved['geometric_crossings']} crossings")
         results[method] = {"status": "ok", "geometric_crossings": crossings, "bends": metrics["bends"],

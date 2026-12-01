@@ -3,15 +3,15 @@ import argparse
 from collections import Counter
 import csv
 import json
-import math
 from pathlib import Path
 from statistics import median
 
-from matplotlib import pyplot as plt
-from matplotlib.collections import LineCollection
-from matplotlib.patches import Rectangle
-
-from compare_pipeline_postprocessing import CONFIGS, PREVIOUS, write_csv
+from compare_pipeline_postprocessing import CONFIGS, PREVIOUS, prepare, write_csv
+from torus_layout.drawing import DrawingOptions
+from torus_layout.models import CoordinateResult, CrossingResult, Graph
+from torus_layout.subdivision import insert_dummy_nodes
+from torus_study.drawing import save_comparison, torus_panel
+from torus_study.geometry import route_metrics, torus_routes
 
 METHODS = tuple(CONFIGS)
 TIME_METRICS = ("total_seconds", "sifting_seconds", "algo2_seconds",
@@ -60,51 +60,52 @@ def data_row(case, method, result):
             "first": bool(case["execution_order"] and case["execution_order"][0] == method)}
 
 
+def recorded_layout(case, sub, outcome):
+    """Recover local coordinates from archived lifted routes and winding."""
+    saved = outcome["drawing"]
+    order = next(attempt["post"] for attempt in reversed(outcome["attempts"])
+                 if "post" in attempt)
+    winding = {(u, v): value for u, v, value in order["winding"]}
+    crossing = CrossingResult({int(layer): nodes for layer, nodes in order["order"].items()},
+                              winding)
+    _, _, width, period = saved["bounds"]
+    chains = {tuple(edge): chain for edge, chain in case["shared"]["chains"]}
+    if "positions" in saved:
+        positions = {node: tuple(point) for node, point in saved["positions"]}
+    else:
+        positions = {node: tuple(point) for node, point in saved["nodes"]}
+        for route in saved["routes"]:
+            chain = chains[tuple(route["edge"])]
+            x_wrap = y_wrap = 0
+            for u, v, (x, y) in zip(chain[:-1], chain[1:], route["points"][1:], strict=True):
+                x_wrap += sub.torus_flags.get((u, v), False)
+                y_wrap += winding.get((u, v), 0)
+                positions.setdefault(v, (x - x_wrap * width, y - y_wrap * period))
+    coords = CoordinateResult(positions, period)
+    routes, bounds = torus_routes(chains, sub, crossing, coords)
+    metrics = route_metrics(routes, bounds)
+    for key in ("geometric_crossings", "bends", "either_seam_edges"):
+        if metrics[key] != outcome["geometry"][key]:
+            raise ValueError(f"{case['case']}: archived {key} differs from reconstructed layout")
+    return crossing, coords
+
+
 def draw_pair(path, case):
-    outcomes = case["outcomes"]
-    dpi, scale, margin, gap, top = 120, 72, 22, 30, 78
-    width = outcomes["radial"]["drawing"]["bounds"][2] * scale
-    heights = {m: outcomes[m]["drawing"]["bounds"][3] * scale for m in METHODS}
-    w = int(2 * width + 2 * margin + gap)
-    h = math.ceil(max(heights.values()) + top + 2 * margin)
-    fig = plt.figure(figsize=(w / dpi, h / dpi), dpi=dpi, facecolor="white")
-    fig.text(margin / w, 1 - 10 / h, case["case"], fontsize=11, weight="bold", va="top")
-    for i, (method, title) in enumerate(zip(METHODS, ("Radial + Algo2 + UNWIND", "Current global"))):
-        result = outcomes[method]
-        metrics = result["geometry"]
-        xmin, ymin, extent, period = result["drawing"]["bounds"]
-        x = margin + i * (width + gap)
-        y = margin + (max(heights.values()) - heights[method]) / 2
-        ax = fig.add_axes((x / w, y / h, width / w, heights[method] / h))
-        ax.set(xlim=(xmin, xmin + extent), ylim=(ymin + period, ymin))
-        ax.set_axis_off()
-        ax.add_patch(Rectangle((xmin, ymin), extent, period, fill=False,
-                               edgecolor="#82909a", linewidth=.7, clip_on=False))
-        fig.text(x / w, 1 - 32 / h, title, fontsize=10, weight="bold", va="top")
-        fig.text(x / w, 1 - 52 / h,
-                 f"Crossings {metrics['geometric_crossings']}  |  Bends {metrics['bends']}"
-                 f"  |  Boundary edges {metrics['either_seam_edges']}",
-                 fontsize=8, va="top")
-        routes = result["drawing"]["routes"]
-        for route in routes:
-            pieces = route["pieces"]
-            color = "#526979"
-            ax.add_collection(LineCollection(pieces, linewidths=.70, colors=color, alpha=.77))
-            if pieces:
-                start, end = pieces[-1]
-                length = math.dist(start, end)
-                if length > .16:
-                    tip = [b + (a - b) * .11 / length for a, b in zip(start, end)]
-                    tail = [b + (a - b) * .15 / length for a, b in zip(start, end)]
-                    ax.annotate("", tip, tail, arrowprops={"arrowstyle": "-|>", "lw": .55,
-                                "color": color, "mutation_scale": 7, "shrinkA": 0, "shrinkB": 0})
-        for node, (xnode, ynode) in result["drawing"]["nodes"]:
-            ax.scatter(xnode, ynode, s=77, color="white", edgecolor="#344753", linewidth=.65, zorder=3)
-            ax.text(xnode, ynode, str(node), ha="center", va="center", fontsize=5.3, zorder=4)
-        fig.canvas.draw()
-        assert abs(ax.get_window_extent().width / extent - scale) < 1e-7
-    fig.savefig(path, dpi=dpi)
-    plt.close(fig)
+    original = Graph(tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"])))
+    (_, assignment), _ = prepare(original, case["shared"])
+    sub = insert_dummy_nodes(original, assignment)
+    panels = []
+    for method, title in zip(METHODS, ("Radial + Algo2 + UNWIND", "Current global"), strict=True):
+        outcome = case["outcomes"][method]
+        metrics = outcome["geometry"]
+        crossing, coords = recorded_layout(case, sub, outcome)
+        image = torus_panel(sub, crossing, coords, inches_per_unit=.37,
+                            options=DrawingOptions(dpi=160, node_size=120, font_size=6))
+        label = (f"{title}\nCrossings {metrics['geometric_crossings']}  |  Bends {metrics['bends']}"
+                 f"  |  Boundary edges {metrics['either_seam_edges']}")
+        panels.append((image, label))
+    save_comparison(path, panels, title=case["case"],
+                    vertical=panels[0][0].width > 1.4 * max(p[0].height for p in panels))
 
 
 def main(output):

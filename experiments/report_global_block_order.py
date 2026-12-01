@@ -3,29 +3,25 @@
 import argparse
 from collections import Counter
 import csv
-from math import hypot
 from pathlib import Path
 from statistics import mean, median
 
 import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
-from matplotlib.collections import LineCollection
 
 from evaluate_global_block_order import (
     FAMILIES, METHODS, MODES, OUTPUT, SIZES, original, read, subdivided, unpack,
 )
 from torus_layout.models import CoordinateResult
-from torus_study.geometry import torus_routes
-from torus_study.stages import chains_for
+from torus_layout.drawing import DrawingOptions
+from torus_study.drawing import save_comparison, torus_panel
 
 LABELS = {"forward": "Forward every round", "alternating": "Alternating forward / reverse"}
 COLORS = {"forward": "#164e85", "alternating": "#bc521e"}
 FAMILY_NAMES = dict(random="ランダム有向", scc_chain="SCC連結", watts_strogatz="WS")
 MODE_NAMES = dict(fixed="固定5周", early="早期終了あり・上限5周")
 QUALITY = ("geometric_crossings", "bends", "either_seam_edges")
-PX_PER_LAYER = 64
-DPI = 128
 
 
 def csv_file(path, rows):
@@ -125,82 +121,23 @@ def plot_trajectories(output, pairs, mode, examples):
     plt.close(fig)
 
 
-def drawing(output, case, first, second, mode):
+def drawing(output, case, first, second, mode, *, destination=None):
     graph = original(case)
     sub = subdivided(graph, read(output / "prepared" / f"{case['id']}.json"))
-    chains = chains_for(graph, sub)
     panels = []
-    for trial in (first, second):
+    for method, trial in zip(METHODS, (first, second), strict=True):
         saved = trial["drawing"]
         crossing = unpack(saved["crossing"])
         coords = CoordinateResult(dict(saved["positions"]), saved["period"])
-        routes, bounds = torus_routes(chains, sub, crossing, coords)
-        panels.append((saved, coords, routes, bounds))
-    layers = len(sub.layers)
-    panel_width = layers * PX_PER_LAYER
-    left, gap, bottom, top = 26, 38, 36, 109
-    height = round(max(item[3][3] for item in panels) * PX_PER_LAYER)
-    width = max(640, 2 * left + gap + 2 * panel_width)
-    left = (width - 2 * panel_width - gap) // 2
-    total_height = bottom + top + height
-    fig = plt.figure(figsize=(width / DPI, total_height / DPI), dpi=DPI)
-    caption = "Fixed 5 rounds" if mode == "fixed" else "Early stop, max 5 rounds"
-    fig.text(.5, 1 - 17 / total_height, f"{case['id']}  ·  {caption}", ha="center", va="top",
-             fontsize=11, fontweight="bold")
-    fig.text(.5, 14 / total_height, "Gray: ordinary   ·   Orange: horizontal cut   ·   Blue: vertical cut",
-             ha="center", va="center", fontsize=7, color="#57616b")
-    for i, (method, (saved, coords, routes, bounds)) in enumerate(zip(METHODS, panels)):
-        x, y, w, h = bounds
-        x_start = left + i * (panel_width + gap)
-        panel_height = h * PX_PER_LAYER
-        y_start = bottom + (height - panel_height) / 2
-        ax = fig.add_axes((x_start / width, y_start / total_height,
-                           panel_width / width, panel_height / total_height))
-        ax.set(xlim=(x, x + w), ylim=(y, y + h), xticks=[], yticks=[])
-        ax.set_facecolor("#fbfcfd")
-        ax.vlines(range(layers), y, y + h, color="#dfe4e9", linewidth=.35)
-        colors = {"ordinary": "#44515e", "horizontal": "#c56a28", "vertical": "#1765a5"}
-        def edge_color(route):
-            return "vertical" if route.y_wraps else "horizontal" if route.x_wraps else "ordinary"
-
-        for name, color in colors.items():
-            pieces = [segment for route in routes for segment in route.pieces
-                      if name == edge_color(route)]
-            ax.add_collection(LineCollection(pieces, colors=color, linewidths=.62, alpha=.74))
-            arrows = []
-            for route in routes:
-                if not route.pieces or edge_color(route) != name:
-                    continue
-                start, end = route.pieces[-1]
-                dx, dy = end[0] - start[0], end[1] - start[1]
-                length = hypot(dx, dy)
-                if length < .15:
-                    continue
-                ux, uy = dx / length, dy / length
-                tip = end[0] - .055 * ux, end[1] - .055 * uy
-                base = tip[0] - .07 * ux, tip[1] - .07 * uy
-                arrows.append([(base[0] - .031 * uy, base[1] + .031 * ux), tip,
-                               (base[0] + .031 * uy, base[1] - .031 * ux)])
-            ax.add_collection(LineCollection(arrows, colors=color, linewidths=.62, alpha=.84))
-        xs, ys = zip(*(coords.positions[node] for node in graph.nodes))
-        ax.scatter(xs, ys, s=11, c="#22394d", edgecolors="white", linewidth=.38, zorder=4)
-        if len(graph.nodes) <= 40:
-            for node, nx, ny in zip(graph.nodes, xs, ys):
-                ax.annotate(str(node), (nx, ny), xytext=(3, 2), textcoords="offset points",
-                            fontsize=5, color="#152635", zorder=5)
-        for spine in ax.spines.values():
-            spine.set(color="#aeb8c1", linewidth=.6)
-        center = (x_start + panel_width / 2) / width
-        fig.text(center, 1 - 48 / total_height, LABELS[method], ha="center",
-                 fontsize=9, color=COLORS[method], fontweight="bold")
-        text = (f"Geom. crossings {saved['geometric_crossings']}  ·  Bends {saved['bends']}\n"
+        image = torus_panel(sub, crossing, coords, inches_per_unit=.32,
+                            options=DrawingOptions(dpi=160, node_size=120, font_size=6))
+        text = (f"{LABELS[method]}\nGeom. crossings {saved['geometric_crossings']}"
+                f"  ·  Bends {saved['bends']}\n"
                 f"Original edges through either seam {saved['either_seam_edges']}")
-        fig.text(center, 1 - 60 / total_height, text, ha="center", va="top", fontsize=8)
-        pixel_step = ax.transData.transform((1, 0))[0] - ax.transData.transform((0, 0))[0]
-        assert abs(pixel_step - PX_PER_LAYER) < 1e-8
-    path = output / "drawings" / f"{mode}_{case['id']}.png"
-    fig.savefig(path, dpi=DPI, facecolor="white")
-    plt.close(fig)
+        panels.append((image, text))
+    caption = "Fixed 5 rounds" if mode == "fixed" else "Early stop, max 5 rounds"
+    path = (destination or output / "drawings") / f"{mode}_{case['id']}.png"
+    save_comparison(path, panels, title=f"{case['id']}  ·  {caption}")
     return path
 
 

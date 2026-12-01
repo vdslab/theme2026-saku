@@ -23,8 +23,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from torus_layout import pipeline
 from torus_layout.crossing import count_crossings
-from torus_layout.drawing.figure import create_figure
-from torus_layout.drawing.models import DrawingOptions
+from torus_layout.drawing import DrawingOptions
+from torus_study.drawing import save_comparison, torus_panel
 from torus_layout.layering import balance_layers, find_minimum_configuration
 from torus_layout.models import LayerSearchResult, PipelineConfig
 
@@ -57,56 +57,27 @@ def add_solver_gaps(trace):
 
 def save_pair(case_id, family, results, directory):
     """Render equal-width panels; a layer occupies the same pixel width in both."""
-    import matplotlib.pyplot as plt
-    from torus_layout.drawing.preparation import prepare_drawing
-    from torus_layout.drawing.artists import draw_edges, draw_nodes
-
     valid = [results.get(name) for name, _ in METHODS]
     if not all(valid):
         return
     layers = valid[0]["search"].layer_count
-    if any(x["search"].layer_count != layers for x in valid):
+    if any(stats["search"].layer_count != layers for stats in valid):
         return
-    options = DrawingOptions(figsize=(max(7.0, layers * 1.0), 5.0),
-                             show_legend=False, show_layer_labels=False,
-                             draw_dummy_nodes=True, tile_surroundings=False)
-    prepared_items = []
+    options = DrawingOptions(dpi=160, node_size=145, font_size=6)
+    panels = []
     for name, _ in METHODS:
-        result = results[name]["pipeline"]
-        data = prepare_drawing(
-            list(result.subdivided.original_nodes), list(result.subdivided.graph.edges),
-            result.subdivided.layers, order=result.crossing.order,
-            psi=result.crossing.winding_numbers, t_val=result.subdivided.torus_flags,
-            pos=result.coordinates.positions, draw_dummy_nodes=True,
-            figsize=options.figsize, dpi=options.dpi, show_legend=False,
-            show_layer_labels=False, node_size=options.node_size,
-            dummy_node_size=options.dummy_node_size, font_size=options.font_size,
-            edge_width=options.edge_width, vertical_period=result.coordinates.period,
-            tile_surroundings=False)
-        prepared_items.append((data, result, results[name], name))
-    y_low = min(item[0].y_min for item in prepared_items)
-    y_high = max(item[0].y_max for item in prepared_items)
-    vertical_span = y_high - y_low + 1.0
-    unit_inches = 0.28
-    panel_width = layers * unit_inches
-    panel_height = vertical_span * unit_inches
-    fig, axes = plt.subplots(1, 2, figsize=(2 * panel_width + 1.4, panel_height + 1.4),
-                             constrained_layout=True)
-    for ax, (data, result, stats, name) in zip(axes, prepared_items):
-        ax.set_xlim(-0.5, layers - 0.5)
-        ax.set_ylim(y_low - 0.5, y_high + 0.5)
-        ax.set_aspect("equal", adjustable="box")
-        ax.set_xticks([]); ax.set_yticks([])
-        ax.set_title(f"{name} · L={layers}, T={stats['search'].torus_count}\n"
-                     f"dummy={stats['dummy_nodes']} · max span={stats['max_span']}\n"
-                     f"geometric crossings={stats['geometric_crossings']} · bends={stats['bends']}",
-                     fontsize=7)
-        draw_edges(ax, data, options)
-        draw_nodes(ax, data, options)
-    fig.suptitle(f"{case_id} · {family} (equal layer width)")
-    fig.savefig(directory / f"{case_id}.png", dpi=160)
-    fig.savefig(directory / f"{case_id}.svg")
-    plt.close(fig)
+        stats = results[name]
+        result = stats["pipeline"]
+        image = torus_panel(result.subdivided, result.crossing, result.coordinates,
+                            options=options, inches_per_unit=0.23)
+        label = (f"{name} · L={layers}, T={stats['search'].torus_count}\n"
+                 f"dummy={stats['dummy_nodes']} · max span={stats['max_span']}\n"
+                 f"geometric crossings={stats['geometric_crossings']} · bends={stats['bends']}")
+        panels.append((image, label))
+    save_comparison(directory / f"{case_id}.png", panels,
+                    title=f"{case_id} · {family} (equal layer width)",
+                    vertical=panels[0][0].width > 1.4 * max(p[0].height for p in panels),
+                    also=(directory / f"{case_id}.svg",))
 
 
 def run_one(case, args, order):

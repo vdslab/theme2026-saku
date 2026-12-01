@@ -20,6 +20,7 @@ from torus_layout.crossing import count_crossings, reduce_crossings
 from torus_layout.crossing.lib.crossings import crossings_between_edges, pair_positions
 from torus_layout.crossing.lib.embedding import edges_by_directed_strip
 from torus_layout.drawing import DrawingOptions, draw_layout
+from torus_study.drawing import load_panel, save_comparison
 from torus_layout.layering.router import assign_layers
 from torus_layout.models import Graph
 from torus_layout.reporting import boundary_metrics
@@ -136,7 +137,7 @@ def evaluate(name, family, graph, *, repetitions=3, matched_postprocessing=False
 
 
 def save_pair(output, rows, drawings, index):
-    options = DrawingOptions(tile_surroundings=False, figsize=(13.5, 4.5), dpi=170)
+    options = DrawingOptions(tile_surroundings=True, figsize=(8, 4.5), dpi=160)
     for method in ("radial", "global"):
         filename = output / f"example_{index}_{method}.png"
         draw_layout(*drawings[method], options=options, save_path=filename, show=False)
@@ -144,31 +145,15 @@ def save_pair(output, rows, drawings, index):
 
 
 def save_pair_comparison(output, rows, index):
-    from matplotlib import pyplot as plt
-    from PIL import Image, ImageChops
-
-    methods = ("radial", "global")
-    images = {}
-    for method in methods:
-        filename = output / f"example_{index}_{method}.png"
-        with Image.open(filename) as img:
-            images[method] = img.convert("RGB")
-    frames = [ImageChops.difference(img, Image.new("RGB", img.size, "white")).getbbox()
-              for img in images.values()]
-    left, top, right, bottom = zip(*frames)
-    crop = (min(left), min(top), max(right), max(bottom))
-    tall = crop[2] - crop[0] < 1.4 * (crop[3] - crop[1])
-    shape = (1, 2) if tall else (2, 1)
-    fig, axes = plt.subplots(*shape, figsize=(10, 7.2), layout="constrained")
-    for method, ax in zip(methods, axes, strict=True):
-        ax.imshow(images[method].crop(crop))
-        ax.set_axis_off()
+    panels = []
+    for method in ("radial", "global"):
+        image = load_panel(output / f"example_{index}_{method}.png")
         m = next(r for r in rows if r["method"] == method)
-        ax.set_title(f"{method.capitalize()} sifting\n"
-                     f"Crossings: {m['crossings']}  |  Type 2: {m['type2']}  |  Bends: {m['bends']}",
-                     pad=4, fontsize=11, color="#182d30")
-    fig.savefig(output / f"example_{index}.png", dpi=160, facecolor="white")
-    plt.close(fig)
+        label = (f"{method.capitalize()} sifting\n"
+                 f"Crossings: {m['crossings']}  |  Type 2: {m['type2']}  |  Bends: {m['bends']}")
+        panels.append((image, label))
+    vertical = max(p[0].width for p in panels) >= 1.4 * max(p[0].height for p in panels)
+    save_comparison(output / f"example_{index}.png", panels, vertical=vertical)
 
 
 def save_witness(output, original, drawings):

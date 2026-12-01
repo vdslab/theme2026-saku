@@ -32,7 +32,6 @@ def _inset_nodes(
     groups = [(nodes, radius) for nodes, radius in groups if nodes]
     if not groups or not any(radius for _, radius in groups):
         return data, 1.0, 0.0
-    original_position = ax.get_position(original=True).frozen()
     fig.canvas.draw()
     axes_inches = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
     # Reserve enough physical room even for oversized markers or tiny figures.
@@ -57,8 +56,6 @@ def _inset_nodes(
 
     (x_scale, x_shift), (y_scale, y_shift) = transforms
     if transforms == [(1.0, 0.0), (1.0, 0.0)]:
-        ax.set_position(original_position)
-        ax.set_in_layout(True)
         return data, x_scale, x_shift
     # Keep the measured scale through saving and recompute the edge geometry
     # from the same inset positions, including all periodic boundary segments.
@@ -117,7 +114,9 @@ def create_figure(
         figsize = paper_figure_size(
             num_layers, max_layer_size, show_legend and (not tile_surroundings)
         )
-    fig, ax = plt.subplots(figsize=figsize, constrained_layout=True)
+    fig, ax = plt.subplots(figsize=figsize, layout="none" if tile_surroundings else "constrained")
+    if tile_surroundings:
+        ax.set_position((0, 0, 1, 1))
     ax.set_facecolor("white")
     ax.set_xlim(x_min, x_max)
     ax.set_ylim(y_min, y_max)

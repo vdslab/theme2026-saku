@@ -48,7 +48,7 @@ def measured_torus(graph, config=None):
     return result, {**timings, "layout_seconds": elapsed}
 
 
-def torus(graph, config=None, *, scaling=False):
+def torus(graph, config=None, *, scaling=False, drawing=False):
     result, metrics = measured_torus(graph, config)
     if result is None:
         return {**metrics, "status": "no_solution"}, None
@@ -70,7 +70,7 @@ def torus(graph, config=None, *, scaling=False):
     metrics["reverse_direction_edges"] = sum(
         any(b[0] < a[0] for a, b in zip(route.points, route.points[1:])) for route in routes
     )
-    return {**metrics, **completed_metrics(routes, bounds)}, (routes, bounds)
+    return {**metrics, **completed_metrics(routes, bounds)}, (result if drawing else (routes, bounds))
 
 
 def completed_metrics(routes, bounds=None, *, bends=True, geometry=True):
