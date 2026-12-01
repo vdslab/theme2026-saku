@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from matplotlib import pyplot as plt
 from matplotlib.collections import LineCollection
 
+from torus_study.drawing import show_panel, torus_panel
 from torus_study.framework import graphviz, radial_baseline, torus
 from torus_study.stages import record_solver
 from torus_study.validation_inputs import previous_case
@@ -87,7 +88,7 @@ def main():
             if case.id not in args.cases:
                 continue
             with record_solver(settings, []):
-                torus_result = torus(case.graph)
+                torus_result = torus(case.graph, drawing=True)
             measurements = {
                 "torus": torus_result,
                 "radial": radial_baseline(case.graph),
@@ -97,7 +98,7 @@ def main():
             fig.suptitle(f"{case.id}   |   {len(case.graph.nodes)} vertices, {len(case.graph.edges)} edges",
                          fontsize=15, color="#17334a")
             for ax, (method, title) in zip(axes.flat, METHODS, strict=True):
-                metrics, (routes, bounds) = measurements[method]
+                metrics, layout = measurements[method]
                 crossings = metrics["geometric_crossings"]
                 historical = saved[case.id, method]
                 if crossings != int(historical["geometric_crossings"]):
@@ -105,7 +106,11 @@ def main():
                 layers = dot_columns if method == "dot" else metrics["layers"]
                 if method != "dot" and layers != int(historical["layers"]):
                     raise ValueError(f"{case.id}/{method}: layer count changed")
-                draw(ax, title, routes, bounds, crossings, layers)
+                if method == "torus":
+                    image = torus_panel(layout.subdivided, layout.crossing, layout.coordinates)
+                    show_panel(ax, image, f"{title}\n{crossings} crossings  |  {layers} layers")
+                else:
+                    draw(ax, title, *layout, crossings, layers)
             fig.savefig(args.output / f"{case.id}.png", dpi=175, facecolor="white")
             plt.close(fig)
             print(f"{case.id}: all three drawings match recorded crossing counts")

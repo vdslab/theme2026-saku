@@ -89,7 +89,7 @@ def evaluate(args: argparse.Namespace) -> None:
                     raise AssertionError("integrated pipeline differs from postprocessing")
                 saved = True
             if after_count < before_count:
-                options = DrawingOptions(dpi=120)
+                options = DrawingOptions(dpi=120, tile_surroundings=True)
                 for name, crossing, positions in (
                     ("before", baseline.crossing, baseline.coordinates),
                     ("after", after, coordinates),

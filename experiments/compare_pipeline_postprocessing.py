@@ -231,7 +231,8 @@ def measure_geometry(original, graph, paths, crossing, coordinates):
     geometry = {**route_metrics(routes, bounds), "dummy_inner_geometric_crossings":
                 crossing_metrics(inner_routes, bounds)["geometric_crossings"]}
     drawing = {"bounds": bounds, "routes": [asdict(route) for route in routes],
-               "nodes": [[node, coordinates.positions[node]] for node in original.nodes]}
+               "nodes": [[node, coordinates.positions[node]] for node in original.nodes],
+               "positions": list(coordinates.positions.items())}
     return {"geometry": geometry, "drawing": drawing}
 
 

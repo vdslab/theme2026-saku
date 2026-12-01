@@ -9,7 +9,7 @@ from PIL import Image, ImageChops
 
 from torus_layout import Graph
 from torus_layout.models import SubdividedGraph, CrossingResult, CoordinateResult
-from torus_layout.drawing import DrawingOptions, create_figure, draw_layout
+from torus_layout.drawing import DrawingOptions, create_context_image, create_figure, draw_layout
 from torus_layout.drawing.geometry import periodic_edge_segments
 
 
@@ -220,3 +220,33 @@ def test_image_window_matches_aspect_ratio_without_margins(monkeypatch, size):
     show_image(Image.new("RGB", size, "white"))
     assert len(calls) == 1
     assert plt.get_fignums() == before
+
+def test_comparison_context_matches_standalone_image(tmp_path):
+    graph, crossing, coordinates = drawing_case()
+    options = DrawingOptions(tile_surroundings=True, dpi=96)
+    path = tmp_path / "layout.png"
+    draw_layout(graph, crossing, coordinates, options=options, save_path=path, show=False)
+    embedded = create_context_image(graph, crossing, coordinates, options=options)
+    with Image.open(path) as saved:
+        assert embedded.tobytes() == saved.tobytes()
+
+
+def test_short_boundary_piece_keeps_shaft_and_seam_endpoint():
+    from torus_layout.drawing.artists import add_edge_patch
+    from torus_layout.drawing.styles import EDGE_STYLES
+
+    fig, ax = plt.subplots()
+    try:
+        ax.set(xlim=(0, 1), ylim=(0, 1))
+        start, end = (0.0, 0.5), (0.005, 0.5)
+        add_edge_patch(ax, start, end, EDGE_STYLES["horizontal_wrap"], 0.5,
+                       arrow=True, shrink_b=10)
+        patch, = ax.patches
+        length = ax.transData.transform(end)[0] - ax.transData.transform(start)[0]
+        length *= 72 / fig.dpi
+        assert patch.shrinkA == 0
+        assert patch.shrinkB == pytest.approx(length / 2)
+        assert 0 < patch.get_mutation_scale() < 9
+        assert patch.get_path().vertices[0, 0] == pytest.approx(start[0])
+    finally:
+        plt.close(fig)

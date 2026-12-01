@@ -24,11 +24,23 @@ def add_edge_patch(
     shrink_a: float = 0.0,
     shrink_b: float = 0.0
 ) -> None:
+    # Shrinking in points can consume a short segment completely. Preserve
+    # enough shaft for the arrow, especially next to a periodic boundary.
+    pixel_length = math.dist(*ax.transData.transform((start, end)))
+    length = pixel_length * 72 / ax.figure.dpi
+    if length == 0:
+        return
+    shrink_total = shrink_a + shrink_b
+    if shrink_total > length / 2:
+        ratio = length / (2 * shrink_total)
+        shrink_a *= ratio
+        shrink_b *= ratio
+    mutation_scale = min(9, (length - shrink_a - shrink_b) / 0.8) if arrow else 1
     patch = FancyArrowPatch(
         start,
         end,
         arrowstyle="-|>" if arrow else "-",
-        mutation_scale=9 if arrow else 1,
+        mutation_scale=mutation_scale,
         shrinkA=shrink_a,
         shrinkB=shrink_b,
         color=style["color"],
@@ -38,7 +50,7 @@ def add_edge_patch(
         capstyle="round",
         joinstyle="round",
         zorder=1,
-        clip_on=False,
+        clip_on=True,
     )
     ax.add_patch(patch)
 
@@ -80,7 +92,7 @@ def draw_edges(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:
         return math.sqrt(size / math.pi) + 0.8
 
     def edge_has_arrow(target: Node) -> bool:
-        return draw_dummy_nodes or target in V_set
+        return target in V_set
 
     def draw_periodic_edge(u: Node, v: Node, style: EdgeStyle, horizontal: int) -> None:
         # Keep the full winding: a seam change can produce |psi| > 1.
@@ -98,108 +110,16 @@ def draw_edges(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:
                 shrink_b=node_shrink(v) if index == len(segments) - 1 else 0.0,
             )
 
-    for u, v in normal_edges:
-        add_edge_patch(
-            ax,
-            pos[u],
-            pos[v],
-            EDGE_STYLES["normal"],
-            edge_width,
-            arrow=edge_has_arrow(v),
-            shrink_a=node_shrink(u),
-            shrink_b=node_shrink(v),
-        )
-    for u, v in left_right_torus:
-        u_pos = pos[u]
-        v_pos = pos[v]
-        dist_to_right = x_max - u_pos[0]
-        dist_from_left = v_pos[0] - x_min
-        total_x_dist = dist_to_right + dist_from_left
-        slope = (v_pos[1] - u_pos[1]) / total_x_dist
-        boundary_y = u_pos[1] + slope * dist_to_right
-        add_edge_patch(
-            ax,
-            u_pos,
-            (x_max, boundary_y),
-            EDGE_STYLES["horizontal_wrap"],
-            edge_width,
-            arrow=False,
-            shrink_a=node_shrink(u),
-        )
-        add_edge_patch(
-            ax,
-            (x_min, boundary_y),
-            v_pos,
-            EDGE_STYLES["horizontal_wrap"],
-            edge_width,
-            arrow=edge_has_arrow(v),
-            shrink_b=node_shrink(v),
-        )
-    combined_wrap_groups = (
-        (horizontal_positive_wrap_edges, 1, EDGE_STYLES["horizontal_positive_wrap"]),
-        (horizontal_negative_wrap_edges, -1, EDGE_STYLES["horizontal_negative_wrap"]),
-    )
-    for edges, _vertical_sign, style in combined_wrap_groups:
+    for edges, style, horizontal in (
+        (normal_edges, "normal", 0),
+        (left_right_torus, "horizontal_wrap", 1),
+        (positive_wrap_edges, "positive_wrap", 0),
+        (negative_wrap_edges, "negative_wrap", 0),
+        (horizontal_positive_wrap_edges, "horizontal_positive_wrap", 1),
+        (horizontal_negative_wrap_edges, "horizontal_negative_wrap", 1),
+    ):
         for u, v in edges:
-            draw_periodic_edge(u, v, style, horizontal=1)
-    for u, v in positive_wrap_edges:
-        if data.winding_numbers[u, v] > 1:
-            draw_periodic_edge(u, v, EDGE_STYLES["positive_wrap"], horizontal=0)
-            continue
-        u_pos = pos[u]
-        v_pos = pos[v]
-        dist_to_top = y_max - u_pos[1]
-        dist_from_bottom = v_pos[1] - y_min
-        total_y_dist = dist_to_top + dist_from_bottom
-        slope = (v_pos[0] - u_pos[0]) / total_y_dist
-        boundary_x = u_pos[0] + slope * dist_to_top
-        add_edge_patch(
-            ax,
-            u_pos,
-            (boundary_x, y_max),
-            EDGE_STYLES["positive_wrap"],
-            edge_width,
-            arrow=False,
-            shrink_a=node_shrink(u),
-        )
-        add_edge_patch(
-            ax,
-            (boundary_x, y_min),
-            v_pos,
-            EDGE_STYLES["positive_wrap"],
-            edge_width,
-            arrow=edge_has_arrow(v),
-            shrink_b=node_shrink(v),
-        )
-    for u, v in negative_wrap_edges:
-        if data.winding_numbers[u, v] < -1:
-            draw_periodic_edge(u, v, EDGE_STYLES["negative_wrap"], horizontal=0)
-            continue
-        u_pos = pos[u]
-        v_pos = pos[v]
-        dist_to_bottom = u_pos[1] - y_min
-        dist_from_top = y_max - v_pos[1]
-        total_y_dist = dist_to_bottom + dist_from_top
-        slope = (v_pos[0] - u_pos[0]) / total_y_dist
-        boundary_x = u_pos[0] + slope * dist_to_bottom
-        add_edge_patch(
-            ax,
-            u_pos,
-            (boundary_x, y_min),
-            EDGE_STYLES["negative_wrap"],
-            edge_width,
-            arrow=False,
-            shrink_a=node_shrink(u),
-        )
-        add_edge_patch(
-            ax,
-            (boundary_x, y_max),
-            v_pos,
-            EDGE_STYLES["negative_wrap"],
-            edge_width,
-            arrow=edge_has_arrow(v),
-            shrink_b=node_shrink(v),
-        )
+            draw_periodic_edge(u, v, EDGE_STYLES[style], horizontal)
 
 
 def draw_nodes(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:

@@ -89,3 +89,19 @@ def test_coordinate_metrics_measure_lifted_displacement_and_dummy_bend():
     assert metrics['coordinate_l2'] == 11
     assert metrics['coordinate_bend2'] == 0
     assert metrics['coordinate_lifted_length'] == pytest.approx(2 * sqrt(2) + sqrt(10))
+
+def test_comparison_of_unequal_panels_keeps_white_padding(tmp_path):
+    from PIL import Image
+
+    from experiments.torus_study.drawing import load_panel, save_comparison
+
+    source = tmp_path / "transparent.png"
+    Image.new("RGBA", (90, 60), (0, 0, 0, 0)).save(source)
+    panels = [(Image.new("RGB", (450, 110), "red"), ""),
+              (load_panel(source), "")]
+    path = tmp_path / "comparison.png"
+    save_comparison(path, panels)
+    with Image.open(path) as result:
+        colors = result.convert("RGB").getcolors()
+    assert set(color for _, color in colors) == {(255, 255, 255), (255, 0, 0)}
+    assert dict((color, count) for count, color in colors)[(255, 0, 0)] == 450 * 110
