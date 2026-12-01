@@ -1,0 +1,2782 @@
+{
+  "conditions": {
+    "full": {
+      "attempted": 30,
+      "completed": 30,
+      "reference": "full",
+      "paired": 30,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_square_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.predicted_dummies": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "assignment.span_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l1": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l2": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_bend2": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_max_displacement": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_lifted_length": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.period": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.aligned_inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.total_edge_length": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.max_edge_length": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_area": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.either_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.fundamental_area": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.bends": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.geometric_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.crossing_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "pipeline_seconds": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "linear": {
+      "attempted": 6,
+      "completed": 6,
+      "reference": "full",
+      "paired": 6,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_square_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.predicted_dummies": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "assignment.span_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l1": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l2": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_bend2": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_max_displacement": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_lifted_length": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.period": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.aligned_inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.total_edge_length": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.max_edge_length": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_area": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.either_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.fundamental_area": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.bends": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.geometric_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.crossing_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "pipeline_seconds": {
+          "median": 0.04174733196850866,
+          "lower": 0,
+          "higher": 6,
+          "min": 0.00449095678050071,
+          "max": 0.10216387512627989
+        }
+      }
+    },
+    "no_balance": {
+      "attempted": 30,
+      "completed": 30,
+      "reference": "full",
+      "paired": 30,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 6.5,
+          "lower": 0,
+          "higher": 22,
+          "min": 0,
+          "max": 26
+        },
+        "assignment.span_square_sum": {
+          "median": 54.5,
+          "lower": 0,
+          "higher": 23,
+          "min": 0,
+          "max": 225
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 8,
+          "min": 0,
+          "max": 2
+        },
+        "assignment.predicted_dummies": {
+          "median": 6.5,
+          "lower": 0,
+          "higher": 22,
+          "min": 0,
+          "max": 26
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 10,
+          "higher": 2,
+          "min": -2,
+          "max": 1
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 13,
+          "higher": 3,
+          "min": -1.5,
+          "max": 0.8571428571428572
+        },
+        "assignment.span_variance": {
+          "median": 0.3682190674053555,
+          "lower": 1,
+          "higher": 22,
+          "min": -0.15552469748065878,
+          "max": 2.2280555555555566
+        },
+        "final.coordinate_l1": {
+          "median": 0.875,
+          "lower": 10,
+          "higher": 17,
+          "min": -1210.25,
+          "max": 165.0
+        },
+        "final.coordinate_l2": {
+          "median": 0.0,
+          "lower": 12,
+          "higher": 14,
+          "min": -46227.3125,
+          "max": 1848.5
+        },
+        "final.coordinate_bend2": {
+          "median": -1.25,
+          "lower": 15,
+          "higher": 12,
+          "min": -42848.875,
+          "max": 1554.0
+        },
+        "final.coordinate_max_displacement": {
+          "median": 0.0,
+          "lower": 13,
+          "higher": 10,
+          "min": -10.0,
+          "max": 5.0
+        },
+        "final.coordinate_lifted_length": {
+          "median": 2.661672439764409,
+          "lower": 7,
+          "higher": 20,
+          "min": -1193.7300615422855,
+          "max": 173.08569096822106
+        },
+        "final.period": {
+          "median": 1.0,
+          "lower": 6,
+          "higher": 16,
+          "min": -16.0,
+          "max": 8.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 6.5,
+          "lower": 0,
+          "higher": 23,
+          "min": 0,
+          "max": 26
+        },
+        "final.aligned_inner_segments": {
+          "median": 6.5,
+          "lower": 0,
+          "higher": 23,
+          "min": 0,
+          "max": 26
+        },
+        "final.total_edge_length": {
+          "median": 2.661672439764409,
+          "lower": 7,
+          "higher": 20,
+          "min": -1193.7300615422855,
+          "max": 173.08569096822106
+        },
+        "final.max_edge_length": {
+          "median": 0.0,
+          "lower": 13,
+          "higher": 12,
+          "min": -19.478887245478894,
+          "max": 12.052957297602012
+        },
+        "final.centerline_bbox_area": {
+          "median": 5.0,
+          "lower": 6,
+          "higher": 16,
+          "min": -112.0,
+          "max": 55.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": 1.0,
+          "lower": 6,
+          "higher": 16,
+          "min": -16.0,
+          "max": 8.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": -0.5,
+          "lower": 15,
+          "higher": 7,
+          "min": -7,
+          "max": 2
+        },
+        "final.either_seam_edges": {
+          "median": 0.0,
+          "lower": 12,
+          "higher": 7,
+          "min": -9,
+          "max": 3
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": -0.5,
+          "lower": 15,
+          "higher": 7,
+          "min": -7,
+          "max": 2
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": -0.5,
+          "lower": 15,
+          "higher": 7,
+          "min": -7,
+          "max": 2
+        },
+        "final.fundamental_area": {
+          "median": 6.0,
+          "lower": 6,
+          "higher": 16,
+          "min": -112.0,
+          "max": 55.0
+        },
+        "final.bends": {
+          "median": 1.5,
+          "lower": 8,
+          "higher": 16,
+          "min": -9,
+          "max": 10
+        },
+        "final.geometric_crossings": {
+          "median": 1.5,
+          "lower": 5,
+          "higher": 16,
+          "min": -99,
+          "max": 52
+        },
+        "final.crossing_edge_pairs": {
+          "median": 1.5,
+          "lower": 5,
+          "higher": 17,
+          "min": -103,
+          "max": 52
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": -0.01017243198561621,
+          "lower": 15,
+          "higher": 12,
+          "min": -175.3775949812639,
+          "max": 24.51964833569824
+        },
+        "pipeline_seconds": {
+          "median": 0.041066269419388846,
+          "lower": 12,
+          "higher": 18,
+          "min": -0.16290983295766637,
+          "max": 2.732240500045009
+        }
+      }
+    },
+    "no_sifting": {
+      "attempted": 30,
+      "completed": 30,
+      "reference": "full",
+      "paired": 30,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_square_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.predicted_dummies": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "assignment.span_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l1": {
+          "median": 336.0,
+          "lower": 0,
+          "higher": 30,
+          "min": 1.0,
+          "max": 5567.5
+        },
+        "final.coordinate_l2": {
+          "median": 5360.265625,
+          "lower": 0,
+          "higher": 30,
+          "min": 2.0,
+          "max": 458588.5
+        },
+        "final.coordinate_bend2": {
+          "median": 3342.703125,
+          "lower": 0,
+          "higher": 30,
+          "min": 6.25,
+          "max": 464412.0
+        },
+        "final.coordinate_max_displacement": {
+          "median": 18.75,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 57.5
+        },
+        "final.coordinate_lifted_length": {
+          "median": 318.927626873019,
+          "lower": 0,
+          "higher": 30,
+          "min": 0.6847416489821043,
+          "max": 5551.885782736308
+        },
+        "final.period": {
+          "median": 10.5,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 23.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.aligned_inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.total_edge_length": {
+          "median": 318.927626873019,
+          "lower": 0,
+          "higher": 30,
+          "min": 0.6847416489821043,
+          "max": 5551.885782736308
+        },
+        "final.max_edge_length": {
+          "median": 17.513872205416057,
+          "lower": 0,
+          "higher": 30,
+          "min": 0.3441804616991311,
+          "max": 139.72527112584203
+        },
+        "final.centerline_bbox_area": {
+          "median": 82.0,
+          "lower": 1,
+          "higher": 28,
+          "min": -11.0,
+          "max": 220.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": 9.5,
+          "lower": 1,
+          "higher": 28,
+          "min": -1.0,
+          "max": 22.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": -4.0,
+          "lower": 30,
+          "higher": 0,
+          "min": -32,
+          "max": -2
+        },
+        "final.either_seam_edges": {
+          "median": -3.0,
+          "lower": 30,
+          "higher": 0,
+          "min": -19,
+          "max": -1
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": -4.0,
+          "lower": 30,
+          "higher": 0,
+          "min": -32,
+          "max": -2
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": -4.0,
+          "lower": 30,
+          "higher": 0,
+          "min": -32,
+          "max": -2
+        },
+        "final.fundamental_area": {
+          "median": 91.0,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 231.0
+        },
+        "final.bends": {
+          "median": 3.0,
+          "lower": 1,
+          "higher": 28,
+          "min": -1,
+          "max": 9
+        },
+        "final.geometric_crossings": {
+          "median": 116.5,
+          "lower": 0,
+          "higher": 30,
+          "min": 2,
+          "max": 3336
+        },
+        "final.crossing_edge_pairs": {
+          "median": 109.0,
+          "lower": 0,
+          "higher": 30,
+          "min": 2,
+          "max": 2495
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": 64.93905994524413,
+          "lower": 0,
+          "higher": 30,
+          "min": 0.07639722664580545,
+          "max": 2387.7323756345636
+        },
+        "pipeline_seconds": {
+          "median": -0.4459492694004439,
+          "lower": 30,
+          "higher": 0,
+          "min": -27.77307745598955,
+          "max": -0.0009995010332204401
+        }
+      }
+    },
+    "no_dp": {
+      "attempted": 30,
+      "completed": 30,
+      "reference": "full",
+      "paired": 30,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_square_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.predicted_dummies": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "assignment.span_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l1": {
+          "median": 46.0,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 925.0
+        },
+        "final.coordinate_l2": {
+          "median": 369.78125,
+          "lower": 2,
+          "higher": 27,
+          "min": -8.75,
+          "max": 37460.75
+        },
+        "final.coordinate_bend2": {
+          "median": 305.125,
+          "lower": 1,
+          "higher": 28,
+          "min": -39.875,
+          "max": 20749.375
+        },
+        "final.coordinate_max_displacement": {
+          "median": 2.0,
+          "lower": 4,
+          "higher": 22,
+          "min": -4.5,
+          "max": 41.0
+        },
+        "final.coordinate_lifted_length": {
+          "median": 42.32306865597639,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 917.6826927918171
+        },
+        "final.period": {
+          "median": 1.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 12.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.aligned_inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.total_edge_length": {
+          "median": 42.32306865597639,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 917.6826927918171
+        },
+        "final.max_edge_length": {
+          "median": 1.8445549832145964,
+          "lower": 5,
+          "higher": 21,
+          "min": -4.485784823508414,
+          "max": 31.311275063375632
+        },
+        "final.centerline_bbox_area": {
+          "median": 11.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 69.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": 1.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 12.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": 10.0,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 32
+        },
+        "final.either_seam_edges": {
+          "median": 8.0,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 24
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": 12.5,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 45
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": 12.5,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 45
+        },
+        "final.fundamental_area": {
+          "median": 11.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 69.0
+        },
+        "final.bends": {
+          "median": 1.0,
+          "lower": 5,
+          "higher": 21,
+          "min": -3,
+          "max": 8
+        },
+        "final.geometric_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.crossing_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": 4.970350649285717,
+          "lower": 2,
+          "higher": 27,
+          "min": -1.6671748748259745,
+          "max": 215.12359210901388
+        },
+        "pipeline_seconds": {
+          "median": -0.0007916250033304095,
+          "lower": 22,
+          "higher": 8,
+          "min": -0.15300258301431313,
+          "max": 4.096412998973392
+        }
+      }
+    },
+    "bk": {
+      "attempted": 30,
+      "completed": 30,
+      "reference": "full",
+      "paired": 30,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_square_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.predicted_dummies": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "assignment.span_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l1": {
+          "median": 0.0,
+          "lower": 14,
+          "higher": 11,
+          "min": -1336.5,
+          "max": 15.5
+        },
+        "final.coordinate_l2": {
+          "median": -34.75,
+          "lower": 21,
+          "higher": 4,
+          "min": -66804.75,
+          "max": 175.8125
+        },
+        "final.coordinate_bend2": {
+          "median": -3.75,
+          "lower": 17,
+          "higher": 8,
+          "min": -58786.0,
+          "max": 530.0
+        },
+        "final.coordinate_max_displacement": {
+          "median": -1.0,
+          "lower": 20,
+          "higher": 2,
+          "min": -17.5,
+          "max": 3.5
+        },
+        "final.coordinate_lifted_length": {
+          "median": -0.5504045765669403,
+          "lower": 17,
+          "higher": 8,
+          "min": -1449.3589904861701,
+          "max": 9.043195844070283
+        },
+        "final.period": {
+          "median": -2.0,
+          "lower": 23,
+          "higher": 0,
+          "min": -45.0,
+          "max": 0.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.aligned_inner_segments": {
+          "median": -7.0,
+          "lower": 25,
+          "higher": 0,
+          "min": -199,
+          "max": 0
+        },
+        "final.total_edge_length": {
+          "median": -0.5504045765669403,
+          "lower": 17,
+          "higher": 8,
+          "min": -1449.3589904861701,
+          "max": 9.043195844070283
+        },
+        "final.max_edge_length": {
+          "median": -0.7934548269767974,
+          "lower": 20,
+          "higher": 4,
+          "min": -33.87649759264903,
+          "max": 0.9978546601141112
+        },
+        "final.centerline_bbox_area": {
+          "median": -17.0,
+          "lower": 23,
+          "higher": 0,
+          "min": -315.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": -2.0,
+          "lower": 23,
+          "higher": 0,
+          "min": -45.0,
+          "max": 0.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.either_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.fundamental_area": {
+          "median": -17.0,
+          "lower": 23,
+          "higher": 0,
+          "min": -315.0,
+          "max": 0.0
+        },
+        "final.bends": {
+          "median": 7.5,
+          "lower": 2,
+          "higher": 22,
+          "min": -2,
+          "max": 161
+        },
+        "final.geometric_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.crossing_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": -0.15804943330465893,
+          "lower": 17,
+          "higher": 8,
+          "min": -199.4743552198621,
+          "max": 3.6265341547490326
+        },
+        "pipeline_seconds": {
+          "median": -0.00026024997350759804,
+          "lower": 30,
+          "higher": 0,
+          "min": -0.0014117489918135107,
+          "max": -0.00012266600970178843
+        }
+      }
+    },
+    "no_dp_bk": {
+      "attempted": 30,
+      "completed": 30,
+      "reference": "bk",
+      "paired": 30,
+      "deltas": {
+        "assignment.layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.span_square_sum": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.max_span": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.predicted_dummies": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_max_size": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "assignment.layer_size_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "assignment.span_variance": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.coordinate_l1": {
+          "median": 36.125,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 614.5
+        },
+        "final.coordinate_l2": {
+          "median": 161.28125,
+          "lower": 2,
+          "higher": 27,
+          "min": -8.4375,
+          "max": 8497.4375
+        },
+        "final.coordinate_bend2": {
+          "median": 168.25,
+          "lower": 2,
+          "higher": 27,
+          "min": -59.5625,
+          "max": 9256.5
+        },
+        "final.coordinate_max_displacement": {
+          "median": 0.875,
+          "lower": 6,
+          "higher": 18,
+          "min": -8.0,
+          "max": 17.0
+        },
+        "final.coordinate_lifted_length": {
+          "median": 30.159087466703667,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 530.8032892513927
+        },
+        "final.period": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.aligned_inner_segments": {
+          "median": -3.5,
+          "lower": 25,
+          "higher": 1,
+          "min": -82,
+          "max": 1
+        },
+        "final.total_edge_length": {
+          "median": 30.15908746670368,
+          "lower": 0,
+          "higher": 29,
+          "min": 0.0,
+          "max": 530.8032892513927
+        },
+        "final.max_edge_length": {
+          "median": 2.059950839223644,
+          "lower": 9,
+          "higher": 20,
+          "min": -4.713462985001501,
+          "max": 19.914533663121993
+        },
+        "final.centerline_bbox_area": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.centerline_bbox_height": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_edges": {
+          "median": 10.0,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 32
+        },
+        "final.either_seam_edges": {
+          "median": 8.0,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 24
+        },
+        "final.x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_segments": {
+          "median": 12.5,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 45
+        },
+        "final.x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.y_seam_events": {
+          "median": 12.5,
+          "lower": 0,
+          "higher": 29,
+          "min": 0,
+          "max": 45
+        },
+        "final.fundamental_area": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final.bends": {
+          "median": 3.0,
+          "lower": 3,
+          "higher": 24,
+          "min": -10,
+          "max": 82
+        },
+        "final.geometric_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.crossing_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "final.drawn_edge_length_variance": {
+          "median": 3.2307400260307775,
+          "lower": 5,
+          "higher": 24,
+          "min": -1.1461144647723636,
+          "max": 147.22700564572062
+        },
+        "pipeline_seconds": {
+          "median": -0.0008554170199204236,
+          "lower": 22,
+          "higher": 8,
+          "min": -0.47096641798270866,
+          "max": 0.2229690839885734
+        }
+      }
+    }
+  },
+  "search_audit": [
+    {
+      "case": "ws-12-17-ring",
+      "binary": [
+        11,
+        3
+      ],
+      "linear": [
+        11,
+        3
+      ],
+      "match": true,
+      "decided": true,
+      "binary_calls": 5,
+      "linear_calls": 12,
+      "binary_seconds": 0.08730466599809006,
+      "linear_seconds": 0.1891430420218967
+    },
+    {
+      "case": "ws-12-17-random",
+      "binary": [
+        7,
+        2
+      ],
+      "linear": [
+        7,
+        2
+      ],
+      "match": true,
+      "decided": true,
+      "binary_calls": 4,
+      "linear_calls": 8,
+      "binary_seconds": 0.017754458007402718,
+      "linear_seconds": 0.051508333010133356
+    },
+    {
+      "case": "ws-12-17-dag",
+      "binary": [
+        6,
+        0
+      ],
+      "linear": [
+        6,
+        0
+      ],
+      "match": true,
+      "decided": true,
+      "binary_calls": 5,
+      "linear_calls": 7,
+      "binary_seconds": 0.03689737501554191,
+      "linear_seconds": 0.041114999970886856
+    },
+    {
+      "case": "ws-12-42-ring",
+      "binary": [
+        9,
+        3
+      ],
+      "linear": [
+        9,
+        3
+      ],
+      "match": true,
+      "decided": true,
+      "binary_calls": 5,
+      "linear_calls": 10,
+      "binary_seconds": 0.06325375003507361,
+      "linear_seconds": 0.16183837497374043
+    },
+    {
+      "case": "ws-12-42-random",
+      "binary": [
+        10,
+        2
+      ],
+      "linear": [
+        10,
+        2
+      ],
+      "match": true,
+      "decided": true,
+      "binary_calls": 5,
+      "linear_calls": 11,
+      "binary_seconds": 0.02158404199872166,
+      "linear_seconds": 0.07037258398486301
+    },
+    {
+      "case": "ws-12-42-dag",
+      "binary": [
+        6,
+        0
+      ],
+      "linear": [
+        6,
+        0
+      ],
+      "match": true,
+      "decided": true,
+      "binary_calls": 5,
+      "linear_calls": 7,
+      "binary_seconds": 0.037352916959207505,
+      "linear_seconds": 0.04293958400376141
+    }
+  ],
+  "full_stage_deltas": {
+    "search": {
+      "paired": 30,
+      "deltas": {
+        "assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "layer_max_size": {
+          "median": 0.0,
+          "lower": 4,
+          "higher": 5,
+          "min": -1,
+          "max": 1
+        },
+        "layer_size_variance": {
+          "median": -0.31999999999999984,
+          "lower": 28,
+          "higher": 1,
+          "min": -2.5,
+          "max": 0.41666666666666663
+        },
+        "layers": {
+          "median": -7.0,
+          "lower": 30,
+          "higher": 0,
+          "min": -20,
+          "max": -1
+        },
+        "max_span": {
+          "median": -3.0,
+          "lower": 20,
+          "higher": 0,
+          "min": -17,
+          "max": 0
+        },
+        "occupied_layers": {
+          "median": 0.0,
+          "lower": 13,
+          "higher": 0,
+          "min": -7,
+          "max": 0
+        },
+        "predicted_dummies": {
+          "median": -42.0,
+          "lower": 24,
+          "higher": 0,
+          "min": -404,
+          "max": 0
+        },
+        "rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "span_square_sum": {
+          "median": -898.5,
+          "lower": 24,
+          "higher": 0,
+          "min": -6134,
+          "max": 0
+        },
+        "span_sum": {
+          "median": -42.0,
+          "lower": 24,
+          "higher": 0,
+          "min": -404,
+          "max": 0
+        },
+        "span_variance": {
+          "median": -4.658842209978573,
+          "lower": 24,
+          "higher": 0,
+          "min": -38.71098799630656,
+          "max": 0.0
+        }
+      }
+    },
+    "balance": {
+      "paired": 30,
+      "deltas": {
+        "assignment_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "layer_max_size": {
+          "median": 0.0,
+          "lower": 2,
+          "higher": 10,
+          "min": -1,
+          "max": 2
+        },
+        "layer_size_variance": {
+          "median": 0.0,
+          "lower": 3,
+          "higher": 13,
+          "min": -0.8571428571428572,
+          "max": 1.5
+        },
+        "layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "max_span": {
+          "median": 0.0,
+          "lower": 8,
+          "higher": 0,
+          "min": -2,
+          "max": 0
+        },
+        "occupied_layers": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "predicted_dummies": {
+          "median": -6.5,
+          "lower": 22,
+          "higher": 0,
+          "min": -26,
+          "max": 0
+        },
+        "rank_wrap_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "span_square_sum": {
+          "median": -54.5,
+          "lower": 23,
+          "higher": 0,
+          "min": -225,
+          "max": 0
+        },
+        "span_sum": {
+          "median": -6.5,
+          "lower": 22,
+          "higher": 0,
+          "min": -26,
+          "max": 0
+        },
+        "span_variance": {
+          "median": -0.3682190674053555,
+          "lower": 22,
+          "higher": 1,
+          "min": -2.2280555555555566,
+          "max": 0.15552469748065878
+        }
+      }
+    },
+    "sifting": {
+      "paired": 30,
+      "deltas": {
+        "embedding_crossings": {
+          "median": -116.5,
+          "lower": 30,
+          "higher": 0,
+          "min": -3336,
+          "max": -2
+        },
+        "inner_y_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "y_seam_edges": {
+          "median": 13.5,
+          "lower": 0,
+          "higher": 30,
+          "min": 2,
+          "max": 57
+        },
+        "y_seam_events": {
+          "median": 15.5,
+          "lower": 0,
+          "higher": 30,
+          "min": 2,
+          "max": 66
+        },
+        "y_seam_segments": {
+          "median": 15.5,
+          "lower": 0,
+          "higher": 30,
+          "min": 2,
+          "max": 66
+        }
+      }
+    },
+    "boundary": {
+      "paired": 30,
+      "deltas": {
+        "embedding_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "inner_y_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "y_seam_edges": {
+          "median": -10.0,
+          "lower": 29,
+          "higher": 0,
+          "min": -32,
+          "max": 0
+        },
+        "y_seam_events": {
+          "median": -12.5,
+          "lower": 29,
+          "higher": 0,
+          "min": -45,
+          "max": 0
+        },
+        "y_seam_segments": {
+          "median": -12.5,
+          "lower": 29,
+          "higher": 0,
+          "min": -45,
+          "max": 0
+        }
+      }
+    },
+    "coordinates": {
+      "paired": 30,
+      "deltas": {
+        "aligned_inner_segments": {
+          "median": 9.5,
+          "lower": 0,
+          "higher": 27,
+          "min": 0,
+          "max": 238
+        },
+        "bends": {
+          "median": -7.5,
+          "lower": 23,
+          "higher": 4,
+          "min": -188,
+          "max": 2
+        },
+        "centerline_bbox_area": {
+          "median": 17.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 315.0
+        },
+        "centerline_bbox_height": {
+          "median": 2.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 45.0
+        },
+        "centerline_bbox_width": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "contact_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "coordinate_bend2": {
+          "median": -49.5,
+          "lower": 22,
+          "higher": 8,
+          "min": -3188.0,
+          "max": 53247.25
+        },
+        "coordinate_l1": {
+          "median": -14.5,
+          "lower": 20,
+          "higher": 8,
+          "min": -368.0,
+          "max": 1169.5
+        },
+        "coordinate_l2": {
+          "median": -18.53125,
+          "lower": 18,
+          "higher": 12,
+          "min": -4401.0,
+          "max": 64750.25
+        },
+        "coordinate_lifted_length": {
+          "median": -5.80756283596466,
+          "lower": 19,
+          "higher": 11,
+          "min": -344.1242242675439,
+          "max": 1293.3871865256287
+        },
+        "coordinate_max_displacement": {
+          "median": 0.0,
+          "lower": 14,
+          "higher": 14,
+          "min": -10.0,
+          "max": 17.5
+        },
+        "crossing_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "domain_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "drawn_edge_length_variance": {
+          "median": -1.1271063942409139,
+          "lower": 19,
+          "higher": 11,
+          "min": -38.94988759328954,
+          "max": 206.23157320339638
+        },
+        "either_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "fundamental_area": {
+          "median": 17.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 315.0
+        },
+        "gap_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "geometric_crossings": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "inner_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "max_edge_length": {
+          "median": -1.0038533629088802,
+          "lower": 21,
+          "higher": 9,
+          "min": -20.449655907144727,
+          "max": 34.14439570152291
+        },
+        "min_cyclic_gap": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "order_violations": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overlapping_edge_pairs": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "period": {
+          "median": 2.0,
+          "lower": 0,
+          "higher": 23,
+          "min": 0.0,
+          "max": 45.0
+        },
+        "total_edge_length": {
+          "median": -5.80756283596466,
+          "lower": 19,
+          "higher": 11,
+          "min": -344.1242242675439,
+          "max": 1293.3871865256287
+        },
+        "x_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "x_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "y_seam_edges": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "y_seam_events": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        },
+        "y_seam_segments": {
+          "median": 0.0,
+          "lower": 0,
+          "higher": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    }
+  },
+  "failures": []
+}

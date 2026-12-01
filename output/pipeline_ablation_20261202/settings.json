@@ -1,0 +1,95 @@
+{
+  "configurations": {
+    "full": {
+      "balance_method": "diff_square",
+      "rounds": 5,
+      "coordinate_method": "brandes_koepf_blocks_unsplit",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": true,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    },
+    "linear": {
+      "balance_method": "diff_square",
+      "rounds": 5,
+      "coordinate_method": "brandes_koepf_blocks_unsplit",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": true,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    },
+    "no_balance": {
+      "balance_method": "diff_square",
+      "rounds": 5,
+      "coordinate_method": "brandes_koepf_blocks_unsplit",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": true,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    },
+    "no_sifting": {
+      "balance_method": "diff_square",
+      "rounds": 0,
+      "coordinate_method": "brandes_koepf_blocks_unsplit",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": true,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    },
+    "no_dp": {
+      "balance_method": "diff_square",
+      "rounds": 5,
+      "coordinate_method": "brandes_koepf_blocks_unsplit",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": false,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    },
+    "bk": {
+      "balance_method": "diff_square",
+      "rounds": 5,
+      "coordinate_method": "brandes_koepf",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": true,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    },
+    "no_dp_bk": {
+      "balance_method": "diff_square",
+      "rounds": 5,
+      "coordinate_method": "brandes_koepf",
+      "coordinate_bend_weight": 0.0,
+      "optimize_seams": false,
+      "unwind_levels": true,
+      "sifting_method": "global",
+      "algo2": false,
+      "seam_method": "joint"
+    }
+  },
+  "solver_seconds": 3.0,
+  "solver_threads": 1,
+  "solver_seed": 0,
+  "post_layering_seconds": 60,
+  "license": "local restricted",
+  "python": "3.13.0",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "input_count": 30,
+  "smoke": false
+}
