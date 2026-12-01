@@ -56,7 +56,7 @@ def add_solver_gaps(trace):
 
 
 def save_pair(case_id, family, results, directory):
-    """Render equal-width panels; a layer occupies the same pixel width in both."""
+    """Save the equal-scale comparison and full-width images of each method."""
     valid = [results.get(name) for name, _ in METHODS]
     if not all(valid):
         return
@@ -73,7 +73,9 @@ def save_pair(case_id, family, results, directory):
         label = (f"{name} · L={layers}, T={stats['search'].torus_count}\n"
                  f"dummy={stats['dummy_nodes']} · max span={stats['max_span']}\n"
                  f"geometric crossings={stats['geometric_crossings']} · bends={stats['bends']}")
-        panels.append((image, label))
+        panel = (image, label)
+        panels.append(panel)
+        save_comparison(directory / f"{case_id}-{name}.png", [panel], title=case_id)
     save_comparison(directory / f"{case_id}.png", panels,
                     title=f"{case_id} · {family} (equal layer width)",
                     vertical=panels[0][0].width > 1.4 * max(p[0].height for p in panels),

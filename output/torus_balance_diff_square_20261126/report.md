@@ -95,7 +95,11 @@ PYTHONHASHSEED=0 MPLCONFIGDIR=/tmp/layer-balance-mpl XDG_CACHE_HOME=/tmp/layer-b
 
 4入力について、掲載時の階層数、水平境界を通る辺数、ダミー数、幾何交差数、折れ数、辺長、境界を通る元辺数を再実行で照合した。比較図では両手法の1層あたりの幅をそろえ、中央領域の周囲に main と同じ薄い反復タイルを表示する。
 
-- [random-40-2-930000](drawings/redrawn/random-40-2-930000.png)
-- [random-40-2-930001](drawings/redrawn/random-40-2-930001.png)
-- [random-20-2-928000](drawings/redrawn/random-20-2-928000.png)
-- [watts_strogatz-40-2-930029](drawings/redrawn/watts_strogatz-40-2-930029.png)
+各手法の単独図に、比較図と同じ寸法・縦横比のグラフを収録した。
+
+| 入力 | 比較図 | 線形 | 二乗和 |
+| --- | --- | --- | --- |
+| random-40-2-930000 | [比較](drawings/redrawn/random-40-2-930000.png) | [単独図](drawings/redrawn/random-40-2-930000-linear.png) | [単独図](drawings/redrawn/random-40-2-930000-square.png) |
+| random-40-2-930001 | [比較](drawings/redrawn/random-40-2-930001.png) | [単独図](drawings/redrawn/random-40-2-930001-linear.png) | [単独図](drawings/redrawn/random-40-2-930001-square.png) |
+| random-20-2-928000 | [比較](drawings/redrawn/random-20-2-928000.png) | [単独図](drawings/redrawn/random-20-2-928000-linear.png) | [単独図](drawings/redrawn/random-20-2-928000-square.png) |
+| watts_strogatz-40-2-930029 | [比較](drawings/redrawn/watts_strogatz-40-2-930029.png) | [単独図](drawings/redrawn/watts_strogatz-40-2-930029-linear.png) | [単独図](drawings/redrawn/watts_strogatz-40-2-930029-square.png) |
