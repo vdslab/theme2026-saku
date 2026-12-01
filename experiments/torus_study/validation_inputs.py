@@ -204,7 +204,7 @@ def budget_trials(previous):
     for family in FAMILIES:
         pool = {r["case"] for r in all_rows if r["family"] == family}
         slow = sorted({r["case"] for r in all_rows if r["case"] in pool and
-                       r["variant"] in ("sugiyama", "radial") and r["status"] != "ok"})
+                       r["variant"] in ("dot", "radial") and r["status"] != "ok"})
         ok = sorted(pool - set(slow))
         for case_id in slow[:2] + ok[:1]:
             yield Trial("budget", previous_case(records[case_id]), {"previous_censored": case_id in slow})

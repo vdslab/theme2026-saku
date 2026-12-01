@@ -20,11 +20,10 @@ from time import perf_counter
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 4
+VERSION = 5
 GROUPS = ("framework", "layering", "subdivision", "crossing", "coordinates", "drawing", "oracles", "scaling")
 FRAMEWORK_VARIANTS = {
-    "torus": "sugiyama", "sugiyama": "sugiyama", "radial": "sugiyama", "dot": "sugiyama",
-    "sugiyama_1981": "sugiyama_1981",
+    "torus": "dot", "radial": "dot", "dot": "dot",
     "torus_without_unwind_or_dp": "torus", "cylindrical_reference": "torus",
 }
 EXTERNAL_FRAMEWORKS = ("dot", "twopi", "circo", "sfdp", "elk")
@@ -181,7 +180,7 @@ def child_rows(args, case, index):
     rows, workers = [], {}
     for variant in variants:
         path = args.output / "workers" / f"{index:05}-{variant or args.group}.jsonl"
-        baseline = variant if args.external_only else FRAMEWORK_VARIANTS.get(variant)
+        baseline = FRAMEWORK_VARIANTS.get(variant, variant)
         variant_settings = {**settings, "variant": variant, "baseline": baseline}
         measurements, status, seconds = worker_rows(args, case, variant_settings, path)
         if not measurements and variant is not None:
@@ -239,8 +238,6 @@ def paired_summary(rows, repeats):
         variants = {(row["variant"], row["baseline"]) for row in records.values()
                     if row["variant"] != row["baseline"]}
         variants.update(PRIMARY_CONTRASTS.get(experiment, ()))
-        if experiment == "framework" and scope == "acyclic":
-            variants.add(("torus", "sugiyama_1981"))
         cases = {case for case, _ in records}
         for variant, baseline in sorted(variants):
             pairs = []
@@ -294,7 +291,7 @@ def parse_args():
     parser.add_argument("--profile", choices=("quick", "main"), default="quick")
     parser.add_argument("--output", type=Path, required=True, help="New output directory")
     parser.add_argument("--local-license", action="store_true")
-    parser.add_argument("--dot", metavar="EXECUTABLE", help="Enable Graphviz dot only")
+    parser.add_argument("--dot", metavar="EXECUTABLE", help="Graphviz dot executable (default: dot for framework comparisons)")
     parser.add_argument("--graphviz", nargs="?", const="dot", metavar="EXECUTABLE",
                         help="Enable Graphviz dot, twopi, circo, and sfdp")
     parser.add_argument("--elkjs", metavar="PACKAGE_DIR", help="Enable ELK Layered using an installed elkjs package")
@@ -328,7 +325,7 @@ def parse_args():
         parser.error("densities must be distinct")
     if args.group != "framework" and (args.graphviz or args.elkjs or args.external_only):
         parser.error("--graphviz, --elkjs and --external-only require the framework group")
-    args.dot = args.dot or args.graphviz
+    args.dot = args.dot or args.graphviz or ("dot" if args.group == "framework" else None)
     for option in ("dot", "graphviz"):
         if executable := getattr(args, option):
             resolved = shutil.which(executable)

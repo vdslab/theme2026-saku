@@ -7,7 +7,7 @@
 | --- | --- |
 | `src/torus_layout/tests/` | 現行トーラス各工程・CLI・切れ目DP・座標最適化・描画の回帰ケース |
 | `src/generator/tests/` | 生成器の性質・再現性・保存済みの固定入力 |
-| `src/layout_common/tests/` | 共通処理の契約、杉山・放射型描画の統合テストとimportの独立性 |
+| `src/layout_common/tests/` | DAG処理の契約、放射型描画の統合テストとimportの独立性 |
 | `src/radial_layout/tests/` | 放射型描画固有の階層・ダミー挿入・描画 |
 | `experiments/tests/` | 比較実験の評価器と放射型の幾何交差 |
 

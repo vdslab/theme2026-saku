@@ -30,3 +30,14 @@ def topological_adjacency(
     if len(order) != len(node_list):
         raise ValueError("layer assignment requires an acyclic graph")
     return order, successors, predecessors
+
+
+def longest_path_layers(
+    nodes: Iterable[Hashable], edges: Iterable[tuple[Hashable, Hashable]]
+) -> dict[Hashable, int]:
+    """Assign each DAG vertex its longest distance from any source."""
+    order, _, predecessors = topological_adjacency(nodes, edges)
+    ranks: dict[Hashable, int] = {}
+    for node in order:
+        ranks[node] = max((ranks[parent] + 1 for parent in predecessors[node]), default=0)
+    return ranks

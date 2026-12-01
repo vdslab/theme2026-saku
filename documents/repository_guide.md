@@ -4,7 +4,7 @@
 | --- | --- |
 | [src/torus_layout/](../src/torus_layout/) | 現行手法。`main.py` が CLI、`pipeline.py` が工程順、`models.py`・`constants.py` が入出力と既定値。各処理は `layering/`・`subdivision/`・`crossing/`・`coordinates/`・`drawing/` に分かれる。 |
 | [src/generator/](../src/generator/) · [src/layout_common/](../src/layout_common/) | 生成入力、複数レイアウトの共通部品。 |
-| [src/sugiyama_layout/](../src/sugiyama_layout/) · [src/radial_layout/](../src/radial_layout/) | 平面の杉山型と放射型の比較実装。 |
+| [src/radial_layout/](../src/radial_layout/) | 放射型の比較実装。通常の階層描画は実験からGraphviz `dot` を実行する。 |
 | [experiments/](../experiments/) | 実験・監査・集計・描画スクリプト。`run_torus_study.py`・`run_torus_validation.py` が主な入口で、共通処理は `torus_study/`。 |
 | パッケージごとの `tests/` と [experiments/tests/](../experiments/tests/) | 本体と実験コードの検証。[実行手順](testing.md) |
 | `documents/` | 研究背景、定式化、決定事項、参照価値のある検証記録。 |

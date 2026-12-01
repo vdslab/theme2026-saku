@@ -24,7 +24,7 @@ from torus_layout.layering.lib.solver import create_gurobi_env
 from torus_layout.models import CoordinateResult, CrossingResult, Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig
 from torus_layout.subdivision import insert_dummy_nodes
 
-from .framework import graphviz, repository_baseline, torus
+from .framework import graphviz, radial_baseline, torus
 from .geometry import route_metrics, torus_routes
 from .stages import (assignment_metrics, attempt_time, coordinate_metrics, copied, fixed_count, initialize,
                      prepared, rotate, sift, subdivision_metrics, uniform_coordinates)
@@ -52,7 +52,6 @@ def public(trial, run):
     graph = trial.case.graph
     run("torus", lambda: torus(graph))
     run("dot", lambda: graphviz(graph, run.args.dot, 8))
-    run("sugiyama", lambda: repository_baseline(graph), budget=8)
 
 
 def public_restart_holdout(trial, run):
@@ -125,7 +124,7 @@ def budget(trial, run):
     graph = trial.case.graph
     for variant, method in (
         ("torus", lambda: torus(graph)), ("dot", lambda: graphviz(graph, run.args.dot, 8)),
-        ("sugiyama", lambda: repository_baseline(graph)), ("radial", lambda: repository_baseline(graph, radial=True)),
+        ("radial", lambda: radial_baseline(graph)),
     ):
         # Completion under the lower budget follows from the independent rerun's wall measurement.
         run(variant, method, budget=run.args.wall_seconds)
@@ -592,7 +591,7 @@ def square_cut_assignment(graph, configuration, assignment, *, scaled=False):
 
 
 def dag_large(trial, run):
-    from sugiyama_layout.layer_assignment import assign_layers as longest_path_layers
+    from layout_common.dag import longest_path_layers
     from torus_layout import pipeline
 
     graph = trial.case.graph
@@ -721,7 +720,7 @@ def scc_large(trial, run):
         run("gurobi_search_reference", check_reference)
 
     if trial.group in ("scc_compact", "scc_square_cut", "scc_square_scaled"):
-        from sugiyama_layout.layer_assignment import assign_layers as longest_path_layers
+        from layout_common.dag import longest_path_layers
 
         def compact():
             forward = [(v, u) if flags[u, v] else (u, v) for u, v in graph.edges]

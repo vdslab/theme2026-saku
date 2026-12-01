@@ -15,7 +15,7 @@ from radial_layout import (
 )
 from radial_layout.drawing import draw_radial_graph
 from radial_layout.random_graph import generate_watts_strogatz_digraph
-from torus_study.framework import repository_baseline
+from torus_study.framework import radial_baseline
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "output" / "torus_goal_20261126"
@@ -87,7 +87,7 @@ def measure(name, nodes, edges, output):
     edge_set = set(edges)
     result["reciprocal_pairs"] = sum(edge[::-1] in edge_set for edge in edges) // 2
     start = perf_counter()
-    metrics, (routes, _) = repository_baseline(SimpleNamespace(nodes=nodes, edges=edges), radial=True)
+    metrics, (routes, _) = radial_baseline(SimpleNamespace(nodes=nodes, edges=edges))
     result.update(metrics, layout_and_measurement_seconds=perf_counter() - start)
     dag = remove_cycles(nodes, edges)
     layout_edges = tuple(dict.fromkeys(dag.edges))

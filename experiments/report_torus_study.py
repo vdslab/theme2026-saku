@@ -23,7 +23,7 @@ COLORS = (BLUE, TEAL, ORANGE, "#70539b", "#b0810d")
 FAMILIES = ("dag", "random", "scc_chain", "watts_strogatz")
 LABELS = {"dag": "DAG", "random": "Random", "scc_chain": "SCC chain", "watts_strogatz": "Watts–Strogatz",
           "att": "AT&T / North", "rome": "Rome（有向化）", "dagmar": "RandDAG",
-          "torus": "トーラス", "sugiyama": "平面杉山", "radial": "放射型", "dot": "Graphviz dot",
+          "torus": "トーラス", "radial": "放射型", "dot": "Graphviz dot",
           "cylindrical_reference": "円筒対照", "torus_without_unwind_or_dp": "UNWIND・DP なし",
           "case_timeout": "worker 時間切れ", "error": "実行エラー", "no_solution": "解なし",
           "license_size_limit": "ライセンスの規模上限",
@@ -213,21 +213,20 @@ def difference_chart(root, name, items, axis_label):
 
 
 def framework_plot(root, rows):
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.0), layout="constrained")
-    for ax, baseline, title in zip(axes, ("sugiyama", "dot"), ("Repository Sugiyama", "Graphviz dot")):
-        maximum = 1
-        for i, family in enumerate(FAMILIES):
-            pair = paired(rows, "framework", "torus", baseline, "geometric_crossings",
-                          lambda r: r["family"] == family)
-            if pair:
-                ax.scatter([b for _, _, b in pair], [a for _, a, _ in pair], s=23, alpha=.78,
-                           label=f"{label(family)} ({len(pair)})", color=COLORS[i], marker=("o","s","^","D")[i])
-                maximum = max(maximum, *(max(a, b) for _, a, b in pair))
-        ax.plot([0, maximum], [0, maximum], "--", color="#718795", lw=1)
-        ax.set(xlabel="Baseline crossings", ylabel="Torus crossings", title=title)
-        style_axes(ax)
-        if ax.get_legend_handles_labels()[0]:
-            ax.legend(loc="upper left", frameon=False, fontsize=7)
+    fig, ax = plt.subplots(figsize=(5.6, 4.0), layout="constrained")
+    maximum = 1
+    for i, family in enumerate(FAMILIES):
+        pairs = paired(rows, "framework", "torus", "dot", "geometric_crossings",
+                       lambda r: r["family"] == family)
+        if pairs:
+            ax.scatter([b for _, _, b in pairs], [a for _, a, _ in pairs], s=23, alpha=.78,
+                       label=f"{label(family)} ({len(pairs)})", color=COLORS[i], marker=("o","s","^","D")[i])
+            maximum = max(maximum, *(max(a, b) for _, a, b in pairs))
+    ax.plot([0, maximum], [0, maximum], "--", color="#718795", lw=1)
+    ax.set(xlabel="Graphviz dot crossings", ylabel="Torus crossings", title="Graphviz dot")
+    style_axes(ax)
+    if ax.get_legend_handles_labels()[0]:
+        ax.legend(loc="upper left", frameon=False, fontsize=7)
     return save(fig, root, "framework")
 
 
@@ -268,7 +267,7 @@ def bar_plot(root, name, rows, exp, methods, fields):
 
 def framework_section(root, synthetic, benchmark):
     def block(rows, name):
-        variants = ("torus", "sugiyama", "radial", "dot", "cylindrical_reference", "torus_without_unwind_or_dp")
+        variants = ("torus", "radial", "dot", "cylindrical_reference", "torus_without_unwind_or_dp")
         absolute = results_table(f"{name}の完走数と代表値（完走分の中央値）", rows, "framework", variants, (
             ("geometric_crossings", "幾何交差"), ("overlapping_edge_pairs", "重なり辺対"),
             ("reverse_direction_edges", "逆行辺"), ("either_seam_edges", "境界を通る元辺"),
@@ -278,7 +277,7 @@ def framework_section(root, synthetic, benchmark):
         pairs = [
             stat_line(f"トーラス − {label(baseline)}／{name}", paired(rows, "framework", "torus", baseline,
                                                                      "geometric_crossings"))
-            for baseline in ("sugiyama", "radial", "dot", "cylindrical_reference",
+            for baseline in ("radial", "dot", "cylindrical_reference",
                              "torus_without_unwind_or_dp")
         ]
         return absolute + pair_table(f"{name}での幾何交差数の対応差", pairs)
@@ -288,17 +287,17 @@ def framework_section(root, synthetic, benchmark):
         stat_line(f"{label(family)}／{label(baseline)}", paired(
             synthetic, "framework", "torus", baseline, "geometric_crossings",
             lambda r: r["family"] == family))
-        for family in FAMILIES for baseline in ("sugiyama", "dot")
+        for family in FAMILIES for baseline in ("dot",)
     ]
     benchmark_comparison = [
         stat_line(f"{label(family)}／{label(baseline)}", paired(
             benchmark, "framework", "torus", baseline, "geometric_crossings",
             lambda r: r["family"] == family))
-        for family in ("att", "rome", "dagmar") for baseline in ("sugiyama", "dot")
+        for family in ("att", "rome", "dagmar") for baseline in ("dot",)
     ]
     return section("framework", "1. フレームワーク全体", '''
-<p>同じ有向グラフを各方式で描き、出来上がった辺の中心線を共通の測定器で数えた。円筒対照では層内方向の巻き数を 0 に固定した。UNWIND・DP なしの条件は境界処理の追加効果を調べるためのもの。平面・放射型の閉路除去で反転した辺は描画時に元の向きに戻るが、階層方向には逆行する。</p>
-''' + figure(scatter, "平面杉山法・Graphvizとトーラスの幾何交差の散布図。斜線より上はトーラスの交差が多い。",
+<p>同じ有向グラフを各方式で描き、出来上がった辺の中心線を共通の測定器で数えた。円筒対照では層内方向の巻き数を 0 に固定した。UNWIND・DP なしの条件は境界処理の追加効果を調べるためのもの。dotは元の有向辺を保って描画する。放射型の閉路除去で反転した辺は描画時に元の向きに戻るが、階層方向には逆行する。</p>
+''' + figure(scatter, "Graphviz dotとトーラスの幾何交差の散布図。斜線より上はトーラスの交差が多い。",
              "図 1。1 点は同じ入力の 1 対。斜線より下ではトーラスの幾何交差が少ない。方式によって完走した入力が異なるため、対応数は下表で確認できる。")
         + '<h3>統制生成グラフ</h3>' + block(synthetic, "統制生成")
         + pair_table("統制生成でのグラフ族別の対応差", comparison)
@@ -623,7 +622,7 @@ def main():
               "coordinates","oracles_batched","scaling","drawing")
     runs = {name: read_rows(root,name) for name in groups}
     synthetic = runs["framework_timed"]
-    overall = paired(synthetic,"framework","torus","sugiyama","geometric_crossings")
+    overall = paired(synthetic,"framework","torus","dot","geometric_crossings")
     seam = paired(runs["crossing"],"crossing_step","unwind_1_dp_1","unwind_0_dp_0","seam_segments")
     sections = {
         "overview": "評価の要約", "framework": "全体比較", "layering": "階層割当", "subdivision": "ダミー挿入",
@@ -631,7 +630,7 @@ def main():
         "scaling": "規模", "drawing": "描画", "followup": "追加実験", "methods": "実行条件",
     }
     highlights = [
-        (f"{len(overall)} 組","平面杉山とトーラスの交差を比較できた統制生成入力"),
+        (f"{len(overall)} 組","Graphviz dotとトーラスの交差を比較できた統制生成入力"),
         (f"{len(seam)} 組","UNWIND・DP の有無を比較できた入力"),
     ]
     cards = "".join(f'<div class="card"><strong>{amount}</strong>{caption}</div>' for amount,caption in highlights)
