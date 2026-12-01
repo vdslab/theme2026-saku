@@ -1,5 +1,7 @@
 # これまでの試行錯誤の整理
 
+> 2026-12-01追記：旧トーラス実装・旧版専用の比較実験・移行用保護ハッシュは廃止済み。本文の旧実装に関する記述は実施当時の記録。再現には [削除前コミット](https://github.com/vdslab/theme2026-saku/tree/52f410429a0c097128def3fb13bd643f724157e8/) を利用する。
+
 整理日：2026-11-10。対象は、このリポジトリのコード・文書・Git履歴から確認できる取り組み。
 会話や手元だけに残っている検討は未収録。手法の採用理由が記録されていない部分は、実装から読み取れる狙いとして記述する。
 
@@ -42,10 +44,10 @@
 
 | 試した方式 | 狙い・仕組み | 現在の位置づけ・注意点 |
 | --- | --- | --- |
-| 初期モデル `torus` | 階層数・辺スパン・トーラス辺数を重み付き目的で扱う | 初期の定式化。[実装](../src/old_torus_layout/layer_assignment/torus.py) |
-| `torus_iqp` | スパンの二乗を直接目的関数に入れ、長辺を強く罰する | 旧系統に残る比較候補。係数の一部は関数内で再設定される。[実装](../src/old_torus_layout/layer_assignment/torus_iqp.py) |
-| `torus_ilp` | スパンの値をone-hot変数で選び、二乗費用を線形化する | 同じ二乗費用でも定式化を変える試み。現在の二段階方式とは制約・周期の扱いが異なる。[実装](../src/old_torus_layout/layer_assignment/torus_ilp.py) |
-| SCCを用いたヒューリスティック | SCC分解、縮約DAGの階層化、SCC内部の周期的な順位改善 | 求解負担を抑えるための別系統。現行パイプラインには統合されていない。[実装](../src/old_torus_layout/layer_assignment/torus_heuristic.py) |
+| 初期モデル `torus` | 階層数・辺スパン・トーラス辺数を重み付き目的で扱う | 初期の定式化。[実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_assignment/torus.py) |
+| `torus_iqp` | スパンの二乗を直接目的関数に入れ、長辺を強く罰する | 旧系統に残る比較候補。係数の一部は関数内で再設定される。[実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_assignment/torus_iqp.py) |
+| `torus_ilp` | スパンの値をone-hot変数で選び、二乗費用を線形化する | 同じ二乗費用でも定式化を変える試み。現在の二段階方式とは制約・周期の扱いが異なる。[実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_assignment/torus_ilp.py) |
+| SCCを用いたヒューリスティック | SCC分解、縮約DAGの階層化、SCC内部の周期的な順位改善 | 求解負担を抑えるための別系統。現行パイプラインには統合されていない。[実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_assignment/torus_heuristic.py) |
 
 この系統では、複数の目的の優先度を重みで調整している。現行方式では、境界通過辺数・階層数の決定とスパンの最適化を分離している。
 この変化を「一括モデルが性能面で劣ったため」とまでは、現存資料だけから断定しない。
@@ -57,9 +59,9 @@
 
 | 試した考え方 | 参照先 | 現在の位置づけ |
 | --- | --- | --- |
-| グラフ直径、最長閉路、ランダムDFSによる閉路推定 | [階層数推定群](../src/old_torus_layout/layer_length/) | グラフの特徴から階層数を与える旧系統 |
-| FASに基づく推定、SCC縮約DAGの最長路、最大SCCサイズ | [階層数推定群](../src/old_torus_layout/layer_length/) | 他の構造指標も試した記録 |
-| 固定階層数で境界通過辺数を最小化 | [旧実装](../src/old_torus_layout/layer_assignment/torus_minimize_torus_edge.py)、[現行実装](../src/torus_layout/layering/minimize_wraps.py) | 二段階方式の基礎 |
+| グラフ直径、最長閉路、ランダムDFSによる閉路推定 | [階層数推定群](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_length) | グラフの特徴から階層数を与える旧系統 |
+| FASに基づく推定、SCC縮約DAGの最長路、最大SCCサイズ | [階層数推定群](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_length) | 他の構造指標も試した記録 |
+| 固定階層数で境界通過辺数を最小化 | [旧実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_assignment/torus_minimize_torus_edge.py)、[現行実装](../src/torus_layout/layering/minimize_wraps.py) | 二段階方式の基礎 |
 | 二分探索 | [探索](../src/torus_layout/layering/search.py) | 大きな階層数で得た最小境界通過辺数を達成する、最小の階層数を探す |
 
 **現行ステップ1の優先順位は「境界通過辺数、次に階層数」。単に階層数だけを最小化しているわけではない。**
@@ -80,7 +82,7 @@
 | `qp` | 階層変数を連続緩和して求解し、整数へ丸める | 高速化候補。ただし丸め後の制約違反に既知例がある |
 | `barycenter` | `diff` の初期解から重心反復・補正 | 初期求解を含むため、反復部分だけの時間で比較しない |
 
-参照：[旧二段階モデル](../src/old_torus_layout/layer_assignment/torus_two_stage.py)、[現行の選択処理](../src/torus_layout/layering/router.py)、[各手法](../src/torus_layout/layering/balance/)。
+参照：[旧二段階モデル](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/layer_assignment/torus_two_stage.py)、[現行の選択処理](../src/torus_layout/layering/router.py)、[各手法](../src/torus_layout/layering/balance/)。
 
 ここでいう「バランス」は主として辺スパンに関するもの。**層人数の分散や、統計的なスパンの分散を直接最小化している、と表現すると不正確になる。**
 二乗和・総和・最大スパン・人数の偏りは、別々の指標として評価する必要がある。
@@ -89,15 +91,15 @@
 
 | 試した方式 | 狙い・変更点 | 現在の位置づけ |
 | --- | --- | --- |
-| 交差最小化ILP | 層内順序、推移律、辺の巻き数を変数化 | 旧系統の数理モデル。巻き数は−1〜1に制限され、巻き数への罰則もあるため、無制限問題の純粋な交差最小化と区別する。[実装](../src/old_torus_layout/crossing_reduction/minimize_crossings_ilp.py) |
-| 重心法と循環シフト | 隣接関係から順序を反復改善 | 旧ヒューリスティック。[実装](../src/old_torus_layout/crossing_reduction/minimize_crossings_heuristic.py) |
+| 交差最小化ILP | 層内順序、推移律、辺の巻き数を変数化 | 旧系統の数理モデル。巻き数は−1〜1に制限され、巻き数への罰則もあるため、無制限問題の純粋な交差最小化と区別する。[実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/crossing_reduction/minimize_crossings_ilp.py) |
+| 重心法と循環シフト | 隣接関係から順序を反復改善 | 旧ヒューリスティック。[実装](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/src/old_torus_layout/crossing_reduction/minimize_crossings_heuristic.py) |
 | 円形重心による初期順序 | 循環構造を踏まえた初期配置を作る | 現行siftingの前段。[実装](../src/torus_layout/crossing/initialization.py) |
 | radial sifting | 頂点を順に動かし、局所交差を改善。巻き数も扱う | 現行交差削減の中心。[実装](../src/torus_layout/crossing/sifting.py) |
 | global guard | 局所処理中の全体交差数を評価し、最良状態を保持 | 局所改善が他の層間の悪化を招くことに対応。大域最適解を保証する仕組みではない |
-| 掃引順序の変更 | 往復、全体循環、現行循環の3方式を比較 | 反復の順序への依存性を調べる実験。[スクリプト](../experiments/evaluate_torus_sweep_direction.py) |
+| 掃引順序の変更 | 往復、全体循環、現行循環の3方式を比較 | 反復の順序への依存性を調べる実験。[スクリプト](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_torus_sweep_direction.py) |
 
 さらに、順序だけを変える条件、巻き数も変える条件、回転を加える条件、guardを加える条件を比較するアブレーションがある。
-参照：[構成比較](../experiments/evaluate_torus_framework_ablation.py)、[交差削減比較](../experiments/evaluate_crossing_reduction.py)。
+参照：[構成比較](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_torus_framework_ablation.py)、[交差削減比較](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_crossing_reduction.py)。
 
 整理上の要点は、**「順序」「巻き数」「探索順序」「全体の最良状態の保持」は、それぞれ別の工夫**ということ。
 どの工夫が効いたかは、同一初期状態に対する比較で切り分ける。
@@ -139,14 +141,14 @@
 
 | 対象 | 用意された比較・測定 | 主な入口 |
 | --- | --- | --- |
-| 階層数探索 | 全候補列挙との照合、求解回数・時間 | [evaluate_layer_count_search.py](../experiments/evaluate_layer_count_search.py) |
-| ステップ2 | 4手法のスパン・人数の偏り・実行可能性・時間 | [benchmark_step2_by_node_count.py](../experiments/benchmark_step2_by_node_count.py) |
-| 頂点前後・3頂点経路 | 入出辺や短い経路に着目したバランス | [頂点前後](../experiments/evaluate_node_front_back_balance.py)、[3頂点経路](../experiments/evaluate_three_node_path_balance.py) |
-| 交差削減 | 重心初期値、sifting、guard、掃引順序 | [交差比較](../experiments/evaluate_crossing_reduction.py)、[WS100](../experiments/evaluate_torus_sweep_ws100.py) |
-| 回転・構成要素 | 回転前後の幾何品質、順序・巻き数・guardの分離 | [回転](../experiments/evaluate_rotation_geometry.py)、[アブレーション](../experiments/evaluate_torus_framework_ablation.py) |
+| 階層数探索 | 全候補列挙との照合、求解回数・時間 | [evaluate_layer_count_search.py](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_layer_count_search.py) |
+| ステップ2 | 4手法のスパン・人数の偏り・実行可能性・時間 | [benchmark_step2_by_node_count.py](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/benchmark_step2_by_node_count.py) |
+| 頂点前後・3頂点経路 | 入出辺や短い経路に着目したバランス | [頂点前後](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_node_front_back_balance.py)、[3頂点経路](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_three_node_path_balance.py) |
+| 交差削減 | 重心初期値、sifting、guard、掃引順序 | [交差比較](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_crossing_reduction.py)、[WS100](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_torus_sweep_ws100.py) |
+| 回転・構成要素 | 回転前後の幾何品質、順序・巻き数・guardの分離 | [回転](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_rotation_geometry.py)、[アブレーション](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_torus_framework_ablation.py) |
 | 座標・切れ目 | BK/QP/LP比較、DP前後比較 | [座標比較](../experiments/evaluate_coordinate_methods.py)、[切れ目比較](../experiments/evaluate_seam_optimization.py) |
-| フレームワーク | 通常のSugiyama法との比較、放射型描画の実装 | [交差比較](../experiments/evaluate_framework_crossings.py)（旧版の目視比較入口 `compare_frameworks.py` は整理に伴い削除） |
-| 処理時間 | 全体・工程別時間と規模の関係 | [evaluate_pipeline_runtime.py](../experiments/evaluate_pipeline_runtime.py)、`experiments/plot_pipeline_runtime_*.py` |
+| フレームワーク | 通常のSugiyama法との比較、放射型描画の実装 | [交差比較](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_framework_crossings.py)（旧版の目視比較入口 `compare_frameworks.py` は整理に伴い削除） |
+| 処理時間 | 全体・工程別時間と規模の関係 | [evaluate_pipeline_runtime.py](https://github.com/vdslab/theme2026-saku/blob/52f410429a0c097128def3fb13bd643f724157e8/experiments/evaluate_pipeline_runtime.py)、`experiments/plot_pipeline_runtime_*.py` |
 
 **スクリプトの存在は、全設定の実行済み・優劣の確認済みを意味しない。**
 今回確認した作業ツリーには `experiments/results/` がなく、上記文書から参照される生CSVも確認できない。

@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import gurobipy as gp
 
-from old_torus_layout.lib.generate_torus_graph import generate_watts_strogatz_graph
+from generator import generate_watts_strogatz_graph
 from torus_layout.coordinates import assign_coordinates
 from torus_layout.coordinates.blocks import UnsplitBlockOrderError
 from torus_layout.crossing.api import _process_boundaries, count_crossings, reduce_crossings
@@ -79,7 +79,7 @@ def inputs():
                             n, k=4, p=0.8, seed=seed, ensure_connected=True,
                         )
                         edges = sorted(set(edges))
-                        source = "evaluate_torus_sweep_ws100.py parameters"
+                        source = "generator.generate_watts_strogatz_graph(n, k=4, p=0.8, seed=seed, ensure_connected=True)"
                     graph = dict(nodes=vertices, edges=edges)
                 elif key in manifests:
                     graph, source = manifests[key]

@@ -1,0 +1,113 @@
+[
+  {
+    "check": "study_coordinates",
+    "rows": 20,
+    "status": "ok",
+    "command": [
+      "./theme2026-saku/bin/python",
+      "experiments/run_torus_study.py",
+      "coordinates",
+      "--profile",
+      "quick",
+      "--limit",
+      "1",
+      "--sizes",
+      "6",
+      "--densities",
+      "2",
+      "--seed-count",
+      "1",
+      "--local-license",
+      "--output",
+      "output/old_torus_removal_20261201/study_coordinates"
+    ]
+  },
+  {
+    "check": "study_subdivision",
+    "rows": 5,
+    "status": "ok",
+    "command": [
+      "./theme2026-saku/bin/python",
+      "experiments/run_torus_study.py",
+      "subdivision",
+      "--profile",
+      "quick",
+      "--limit",
+      "1",
+      "--sizes",
+      "6",
+      "--densities",
+      "2",
+      "--seed-count",
+      "1",
+      "--local-license",
+      "--output",
+      "output/old_torus_removal_20261201/study_subdivision"
+    ]
+  },
+  {
+    "check": "study_framework",
+    "rows": 6,
+    "status": "ok",
+    "command": [
+      "./theme2026-saku/bin/python",
+      "experiments/run_torus_study.py",
+      "framework",
+      "--profile",
+      "quick",
+      "--limit",
+      "1",
+      "--sizes",
+      "6",
+      "--densities",
+      "2",
+      "--seed-count",
+      "1",
+      "--local-license",
+      "--output",
+      "output/old_torus_removal_20261201/study_framework"
+    ]
+  },
+  {
+    "check": "validation_coordinates",
+    "rows": 22,
+    "status": "ok",
+    "command": [
+      "./theme2026-saku/bin/python",
+      "experiments/run_torus_validation.py",
+      "coordinates",
+      "--limit",
+      "1",
+      "--output",
+      "output/old_torus_removal_20261201/validation_coordinates"
+    ]
+  },
+  {
+    "check": "validation_coordinate_audit",
+    "rows": 11,
+    "status": "ok",
+    "command": [
+      "./theme2026-saku/bin/python",
+      "experiments/run_torus_validation.py",
+      "coordinate_audit",
+      "--limit",
+      "1",
+      "--output",
+      "output/old_torus_removal_20261201/validation_coordinate_audit"
+    ]
+  },
+  {
+    "check": "validation_subdivision",
+    "rows": 2,
+    "status": "ok",
+    "command": [
+      "./theme2026-saku/bin/python",
+      "experiments/run_torus_validation.py",
+      "subdivision",
+      "--limit",
+      "1",
+      "--output",
+      "output/old_torus_removal_20261201/validation_subdivision"
+    ]
+  }
+]

@@ -20,7 +20,7 @@ from time import perf_counter
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 3
+VERSION = 4
 GROUPS = ("framework", "layering", "subdivision", "crossing", "coordinates", "drawing", "oracles", "scaling")
 FRAMEWORK_VARIANTS = {
     "torus": "sugiyama", "sugiyama": "sugiyama", "radial": "sugiyama", "dot": "sugiyama",
@@ -32,8 +32,8 @@ FRAMEWORK_VARIANTS.update({tool: tool for tool in EXTERNAL_FRAMEWORKS[1:]})
 PRIMARY_CONTRASTS = {
     "framework": (("torus", "radial"), *(("torus", tool) for tool in EXTERNAL_FRAMEWORKS)),
     "sifting": (("default", "no_guard"), ("default", "fixed_winding")),
-    "coordinates": (("bk", "bk_no_smooth"), ("bk_no_smooth", "uniform"),
-                    ("uniform_smooth", "uniform"), ("lp_bend_1", "lp")),
+    "coordinates": (("bk_blocks_unsplit", "bk_no_smooth"), ("bk_no_smooth", "uniform"),
+                    ("lp_bend_1", "lp")),
     "crossing_step": (("unwind_1_dp_1", "unwind_1_dp_0"),
                       ("unwind_1_dp_1", "unwind_0_dp_1")),
 }

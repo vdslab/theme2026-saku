@@ -39,9 +39,3 @@ def test_runtime_modules_do_not_import_old_implementations():
                     "coordinate_assignment",
                     "drawing",
                 }
-
-
-def test_protected_files_are_unchanged():
-    from torus_layout.checks.check_legacy_files import check_legacy_files
-
-    check_legacy_files()

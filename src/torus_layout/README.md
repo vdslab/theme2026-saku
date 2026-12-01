@@ -9,8 +9,8 @@
 定数を編集した場合はプロセスを起動し直してください。CLI引数やAPI引数の明示指定が優先されます。
 CLIと描画APIで従来から異なる周辺タイル表示の既定値は、別の定数で維持しています。
 
-比較実験用の旧実装は [`src/old_torus_layout/`](../old_torus_layout/README.md) にまとめています。
-旧モジュールのimportは `old_torus_layout.layer_assignment` などを使用します。
+旧トーラス実装と旧版専用の比較実験は廃止しました。
+旧条件の再現先と現行の実験入口は [実験ガイド](../../experiments/README.md) を参照してください。
 
 ## フレームワーク全体を実行する
 
@@ -166,7 +166,7 @@ crossing = reduce_crossings(subdivided, seam_method="legacy")
 入力は循環隣接レイヤー間の辺に分割済みであることが必要です。
 空レイヤーは動かさない1候補とし、0・1レイヤーの場合は入力を維持します。
 この追加によって、デフォルトの切れ目と座標は旧経路と異なる場合があります。
-旧 `src/old_torus_layout/main.py` の処理は変更していません。
+`seam_method="legacy"` は現行パッケージ内の切れ目方式であり、廃止した旧パッケージには依存しません。
 
 理論と実行結果は [境界最適化の検討](../../documents/torus_seam_optimization.md)、
 再実行には `experiments/evaluate_seam_optimization.py` を参照してください。
@@ -174,7 +174,7 @@ crossing = reduce_crossings(subdivided, seam_method="legacy")
 ## 移植時の構成
 
 既存の `main.py` の計算を、責務ごとの小さなモジュールへ移植したパッケージです。
-既存ファイル・実行経路はそのまま残し、通常実行コードから旧実装をimportしません。
+移植元の旧実行経路は廃止し、現行パッケージだけで各工程を実行します。
 変更したのは構造と入出力の表現です。目的関数、制約、初期化、探索・反復順、同点の選択、
 QPの丸め、巻き数、座標計算、表示・保存の仕様を維持しています。
 
@@ -273,37 +273,14 @@ CLIは層数探索・層調整・ダミー挿入・交差削減・座標割当�
 ## 検証
 
 描画器は境界最適化後の巻き数をそのまま使い、`|ψ| > 1` の辺も全ての境界で分割します。
-旧描画器は巻き数を符号だけで扱っていたため、複数巻きの辺については旧版と画像が異なります。
-回帰テストは実際の描画線分の変位・終点・矢印を検証し、単一巻きの既存描画との一致も維持しています。
-
-```sh
-PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m pytest src/torus_layout/tests -q -p no:cacheprovider
-PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout.checks.check_imports
-./theme2026-saku/bin/python src/torus_layout/checks/check_legacy_files.py
-```
-
-比較テストは、新旧双方の環境生成をテスト中だけ同一のローカルGurobi環境へ差し替えて実求解します。
-通常実装のライセンス設定は変更しません。
-通常描画・タイル描画・ダミー表示・座標省略の8組、および旧mainから保存した画像を、RGBAピクセル単位で比較します。
-
-既存mainをそのまま実行する検証は、実装前後とも `token.gurobi.com` の名前解決で停止します。
-ネットワーク接続を伴う通常のライセンス環境での完走は未確認です。
-ローカルGurobi環境をテスト内で渡した旧mainは、画像保存まで実行・比較しています。
-
-`tests/fixtures/protected_files.json` は移植時の既存ソースと設定のハッシュです。
-`check_legacy_files` で変更がないことを確認できます。
-このハッシュは旧コードを意図的に更新する将来の移行時に、比較基準とともに更新する対象です。
-不要テストの整理に伴い、旧IQPの実行例、画面表示のみの描画テスト、
-現行テストと重複する旧階層割当・生成器のテスト計4ファイルを削除し、保護対象からも外しました。
-交差・座標・描画の固有の回帰ケースと、現行パッケージ・実験コードのテストは維持しています。
-現在の保護対象は50ファイルです。残したテストは次のコマンドでまとめて実行できます。
-
-旧実装の `old_torus_layout` への移動に合わせ、保護対象のパスとimport変更後のハッシュを更新しています。
-テストは対象ごとの `tests/` に配置し、移動した保護対象のパスも更新しています。
-配置の詳細は [テスト案内](../../documents/testing.md) を参照してください。
+回帰テストは実際の描画線分の変位・終点・矢印と、通常描画・タイル描画・ダミー表示・座標省略の8組を検証します。
+旧座標テストの重要なケースは `tests/test_bk_regressions.py` で現行APIを直接検証します。
+Gurobiの小規模テストはネットワーク不要のローカル環境を利用し、通常実装のライセンス設定は変更しません。
+旧ソースとの一致比較と保護ハッシュの検査は廃止しました。配置の詳細は [テスト案内](../../documents/testing.md) を参照してください。
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m pytest src experiments/tests -q -p no:cacheprovider
+PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout.checks.check_imports
 ```
 
 ### 型検査

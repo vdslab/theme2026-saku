@@ -11,7 +11,6 @@ from torus_layout import Graph
 from torus_layout.models import SubdividedGraph, CrossingResult, CoordinateResult
 from torus_layout.drawing import DrawingOptions, create_figure, draw_layout
 from torus_layout.drawing.geometry import periodic_edge_segments
-from old_torus_layout.drawing.draw_radial_torus import draw_radial_torus, _periodic_edge_segments
 
 
 def drawing_case():
@@ -32,27 +31,10 @@ def drawing_case():
 @pytest.mark.parametrize("tile", [False, True])
 @pytest.mark.parametrize("show_dummy", [False, True])
 @pytest.mark.parametrize("supplied_positions", [False, True])
-def test_rendered_pixels_match_legacy(tmp_path, tile, show_dummy, supplied_positions):
+def test_rendering_modes_save_image_without_mutating_input(tmp_path, tile, show_dummy, supplied_positions):
     graph, crossing, coordinates = drawing_case()
     before = copy.deepcopy((graph, crossing, coordinates))
-    old_path = tmp_path / "old.png"
-    new_path = tmp_path / "new.png"
-    draw_radial_torus(
-        list(graph.original_nodes),
-        list(graph.graph.edges),
-        graph.layers,
-        order=crossing.order,
-        psi=crossing.winding_numbers,
-        t_val=graph.torus_flags,
-        pos=coordinates.positions if supplied_positions else None,
-        save_path=old_path,
-        show=False,
-        draw_dummy_nodes=show_dummy,
-        dpi=60,
-        tile_surroundings=tile,
-        surrounding_opacity=0.5,
-        tile_gap=2,
-    )
+    new_path = tmp_path / "layout.png"
     options = DrawingOptions(
         draw_dummy_nodes=show_dummy,
         dpi=60,
@@ -69,9 +51,9 @@ def test_rendered_pixels_match_legacy(tmp_path, tile, show_dummy, supplied_posit
         save_path=new_path,
         show=False,
     )
-    with Image.open(old_path) as old, Image.open(new_path) as new:
-        assert old.size == new.size
-        assert old.convert("RGBA").tobytes() == new.convert("RGBA").tobytes()
+    with Image.open(new_path) as saved:
+        assert saved.width > 0 and saved.height > 0
+        assert ImageChops.difference(saved.convert("RGB"), Image.new("RGB", saved.size, "white")).getbbox()
     assert (graph, crossing, coordinates) == before
 
 
@@ -118,7 +100,7 @@ def test_node_circles_fit_inside_the_boundary(tile):
 @pytest.mark.parametrize(
     "horizontal,vertical", [(0, 0), (1, 0), (0, 1), (1, -1), (2, 3), (-1, -2)]
 )
-def test_periodic_geometry_matches_legacy(horizontal, vertical):
+def test_periodic_geometry_preserves_lifted_displacement(horizontal, vertical):
     kwargs = dict(
         x_min=-0.5,
         x_max=2.5,
@@ -127,9 +109,14 @@ def test_periodic_geometry_matches_legacy(horizontal, vertical):
         horizontal_winding=horizontal,
         vertical_winding=vertical,
     )
-    assert periodic_edge_segments((0, 0), (2, 1), **kwargs) == _periodic_edge_segments(
-        (0, 0), (2, 1), **kwargs
-    )
+    segments = periodic_edge_segments((0, 0), (2, 1), **kwargs)
+    assert segments[0][0] == (0, 0)
+    assert segments[-1][1] == pytest.approx((2, 1))
+    assert sum(end[0] - start[0] for start, end in segments) == pytest.approx(2 + 3 * horizontal)
+    assert sum(end[1] - start[1] for start, end in segments) == pytest.approx(1 + 2 * vertical)
+    for start, end in segments:
+        assert all(-0.5 <= point[0] <= 2.5 and -0.5 <= point[1] <= 1.5 for point in (start, end))
+
 
 
 def test_tiled_vector_path_is_rejected_as_before(tmp_path):

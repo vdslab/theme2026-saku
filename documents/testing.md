@@ -1,20 +1,19 @@
 # テストの配置と実行
 
 テストは検証対象のパッケージの `tests/` に配置する。実験スクリプトの検証は
-`experiments/tests/` に置く。旧 `src/test/` に混在していた8ファイルは、以下の配置へ移動した。
+`experiments/tests/` に置く。
 
 | 配置 | 対象 |
 | --- | --- |
-| `src/old_torus_layout/tests/` | 旧トーラスの交差計算・sifting・座標割当・描画の回帰ケース |
-| `src/torus_layout/tests/` | 現行トーラス各工程・CLI・切れ目DP・座標最適化、および旧実装との比較 |
-| `src/generator/tests/` | 生成器の性質・再現性・旧生成器との互換性 |
+| `src/torus_layout/tests/` | 現行トーラス各工程・CLI・切れ目DP・座標最適化・描画の回帰ケース |
+| `src/generator/tests/` | 生成器の性質・再現性・保存済みの固定入力 |
 | `src/layout_common/tests/` | 共通処理の契約、杉山・放射型描画の統合テストとimportの独立性 |
 | `src/radial_layout/tests/` | 放射型描画固有の階層・ダミー挿入・描画 |
-| `experiments/tests/` | トーラス交差削減の掃引スケジュール、比較条件、WS100の入力設計 |
+| `experiments/tests/` | 比較実験の評価器と放射型の幾何交差 |
 
 複数手法の公開APIや共通処理とのつながりを比較するテストは `layout_common/tests/` に置く。
-新旧比較は検証する現行パッケージに残し、旧実装への依存を通常実装へ持ち込まない。
-現行座標割当へ旧回帰ケースを適用するテストも維持している。
+旧実装との実行時比較は廃止した。生成器の45入力とダミー挿入の6ケースは
+各 `tests/fixtures/` の固定期待値で検証し、BKの6つの回帰ケースは現行APIで直接実行する。
 
 ## 全件実行
 
@@ -28,11 +27,11 @@ PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-
 特定対象だけを実行する場合は、その `tests/` を指定する。
 
 ```sh
-PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl ./theme2026-saku/bin/python -m pytest src/old_torus_layout/tests -q
+PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl ./theme2026-saku/bin/python -m pytest src/torus_layout/tests -q
 PYTHONPATH=src ./theme2026-saku/bin/python -m pytest experiments/tests -q
 ```
 
-Gurobiを利用する新旧比較テストでは、小規模問題をローカル環境で求解する既存fixtureを利用する。
+Gurobiを利用するテストでは、小規模問題をローカル環境で求解する既存fixtureを利用する。
 アプリケーションの `.env` やライセンス設定は変更しない。
 
 ## コミット前の確認
@@ -47,11 +46,8 @@ Gurobiを利用する新旧比較テストでは、小規模問題をローカ�
 
 テストは作業ツリーの内容で実行する。コミットするコードと、動作確認したコードが一致するように、対象ファイルのステージ後に加えた変更も確認する。失敗した場合は原因を調べて解消し、解消できない場合は失敗と影響を報告する。描画に影響する変更では [完成図の確認](research_workflow.md#完成図の確認) も実施する。
 
-## 保護対象の確認
+## 旧実装の廃止
 
-`src/torus_layout/tests/fixtures/protected_files.json` で記録済みソースのハッシュを確認する。
-今回のテスト移動では保護対象の件数を維持し、移動先のパスに置き換えている。
-
-```sh
-./theme2026-saku/bin/python src/torus_layout/checks/check_legacy_files.py
-```
+旧ソースの保護ハッシュとその検査は、移行確認の完了に伴い廃止した。
+現行の正当性は固定入力、独立した全列挙、周期境界の性質、API・CLIの回帰テストで確認する。
+削除したコードと実験の参照先は [実験ガイド](../experiments/README.md#廃止した実験) に記載する。

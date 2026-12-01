@@ -16,7 +16,7 @@ import sys
 from time import perf_counter
 import traceback
 
-from run_torus_study import ROOT, append, write_csv
+from run_torus_study import ROOT, VERSION, append, write_csv
 
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -165,7 +165,7 @@ def main():
     args.output.mkdir(parents=True)
     from run_torus_study import source_fingerprint
 
-    settings = {"group":args.group, "solver_seconds":args.solver_seconds, "wall_seconds":args.wall_seconds,
+    settings = {"version": VERSION, "group":args.group, "solver_seconds":args.solver_seconds, "wall_seconds":args.wall_seconds,
                 "local_license":not args.wls, "jobs":args.jobs, "dot":shutil.which(args.dot),
                 "source_sha256":source_fingerprint(), "case_ids": args.case_id,
                 "reverse_order": args.reverse_order,

@@ -4,7 +4,10 @@ from torus_layout import Graph
 from torus_layout.models import LayerAssignmentResult
 from torus_layout.reporting import boundary_metrics
 from torus_layout.subdivision import insert_dummy_nodes
-from old_torus_layout.lib.insert_dummy_node import insert_dummy_node as legacy
+from pathlib import Path
+import json
+
+EXPECTED = json.loads((Path(__file__).parent / "fixtures/subdivision_cases.json").read_text())
 
 CASES = [
     ((0, 1, 2), ((0, 2), (2, 0)), {0: [0], 1: [1], 2: [2]}, {(2, 0): True}),
@@ -16,24 +19,20 @@ CASES = [
 ]
 
 
-@pytest.mark.parametrize("nodes,edges,layers,flags", CASES)
-def test_subdivision_matches_legacy(nodes, edges, layers, flags):
+@pytest.mark.parametrize("case", range(len(CASES)))
+def test_subdivision_preserves_archived_output(case):
+    nodes, edges, layers, flags = CASES[case]
     original = copy.deepcopy((nodes, edges, layers, flags))
     weights = {edge: 2.5 for edge in edges}
-    expected = legacy(list(nodes), list(edges), layers, flags, weights)
     assignment = LayerAssignmentResult(
         {n: k for k, vs in layers.items() for n in vs}, flags, 0
     )
     actual = insert_dummy_nodes(
         Graph(nodes, edges), assignment, layers=layers, w=weights
     )
-    assert (
-        list(actual.graph.nodes),
-        list(actual.graph.edges),
-        actual.layers,
-        actual.torus_flags,
-        actual.weights,
-    ) == expected
+    value = [list(actual.graph.nodes), list(actual.graph.edges), list(actual.layers.items()),
+             list(actual.torus_flags.items()), list(actual.weights.items())]
+    assert json.loads(json.dumps(value)) == EXPECTED[case]
     assert actual.original_nodes == nodes
     assert (nodes, edges, layers, flags) == original
 
@@ -64,19 +63,13 @@ def test_layer_index_avoids_repeated_membership_scans():
         layer: CountingList(range(layer * 10, (layer + 1) * 10)) for layer in range(30)
     }
     edges = tuple((node, ((node // 10 + 1) % 30) * 10) for node in nodes)
-    expected = legacy(list(nodes), list(edges), layers)
-    assert CountingList.membership_calls == 2 * len(edges) * len(layers)
-    CountingList.membership_calls = 0
     graph = Graph(nodes, edges)
     assignment = LayerAssignmentResult(
         {n: k for k, ns in layers.items() for n in ns}, {}, 0
     )
     actual = insert_dummy_nodes(graph, assignment, layers=layers)
     assert CountingList.membership_calls == 0
-    assert (
-        list(actual.graph.nodes),
-        list(actual.graph.edges),
-        actual.layers,
-        actual.torus_flags,
-        actual.weights,
-    ) == expected
+    assert actual.graph.nodes == nodes
+    assert actual.graph.edges == edges
+    assert actual.layers == layers
+    assert actual.segment_counts == (1,) * len(edges)

@@ -14,37 +14,23 @@ from generator import (
     generate_watts_strogatz_graph,
 )
 from generator.lib.connectivity import is_connected
-from old_torus_layout.lib import generate_torus_graph as legacy
+from pathlib import Path
+import json
 
 GENERATORS = [
-    ("random", generate_random_connected_graph, legacy.generate_random_connected_graph),
-    ("dag", generate_dag, legacy.generate_dag),
-    ("cyclic", generate_cyclic_graph, legacy.generate_cyclic_graph),
-    ("mixed", generate_mixed_graph, legacy.generate_mixed_graph),
-    (
-        "watts_strogatz",
-        generate_watts_strogatz_graph,
-        legacy.generate_watts_strogatz_graph,
-    ),
+    ("random", generate_random_connected_graph),
+    ("dag", generate_dag),
+    ("cyclic", generate_cyclic_graph),
+    ("mixed", generate_mixed_graph),
+    ("watts_strogatz", generate_watts_strogatz_graph),
 ]
+SEEDED_GRAPHS = json.loads((Path(__file__).parent / "fixtures/seeded_graphs.json").read_text())
 
 
-@pytest.mark.parametrize("graph_type,new_generator,old_generator", GENERATORS)
-@pytest.mark.parametrize("n", [8, 12, 20])
-@pytest.mark.parametrize("seed", [0, 1, 42])
-def test_seeded_results_match_legacy(
-    graph_type, new_generator, old_generator, n, seed
-):
-    state = random.getstate()
-    try:
-        expected = old_generator(n, seed=seed)
-    finally:
-        random.setstate(state)
-
-    # The legacy cyclic generator already returns a third seed value.
-    expected_vertices, expected_edges = expected[:2]
-    assert new_generator(n, seed=seed) == (expected_vertices, expected_edges)
-    assert generate_graph(graph_type, n, seed=seed) == (expected_vertices, expected_edges, seed)
+@pytest.mark.parametrize("case", SEEDED_GRAPHS, ids=lambda c: f"{c['kind']}-{c['n']}-{c['seed']}")
+def test_seeded_graphs_keep_archived_inputs(case):
+    expected = (case["nodes"], [tuple(edge) for edge in case["edges"]], case["seed"])
+    assert generate_graph(case["kind"], case["n"], seed=case["seed"]) == expected
 
 
 @pytest.mark.parametrize(
@@ -61,17 +47,12 @@ def test_seeded_results_match_legacy(
     ],
 )
 def test_router_forwards_method_specific_parameters(graph_type, parameters):
-    old_generator = next(old for name, _, old in GENERATORS if name == graph_type)
-    state = random.getstate()
-    try:
-        expected = old_generator(20, seed=42, **parameters)
-    finally:
-        random.setstate(state)
-    expected_vertices, expected_edges = expected[:2]
+    direct = dict(GENERATORS)[graph_type]
+    expected_vertices, expected_edges = direct(20, seed=42, **parameters)
     assert generate_graph(graph_type, 20, seed=42, **parameters) == (expected_vertices, expected_edges, 42)
 
 
-@pytest.mark.parametrize("graph_type", [name for name, _, _ in GENERATORS])
+@pytest.mark.parametrize("graph_type", [name for name, _ in GENERATORS])
 @pytest.mark.parametrize("seed", [None, 42])
 def test_returned_seed_reproduces_graph(graph_type, seed):
     vertices, edges, used_seed = generate_graph(graph_type, 20, seed=seed)
@@ -81,10 +62,10 @@ def test_returned_seed_reproduces_graph(graph_type, seed):
     assert generate_graph(graph_type, 20, seed=used_seed) == (vertices, edges, used_seed)
 
 
-@pytest.mark.parametrize("graph_type,new_generator,old_generator", GENERATORS)
+@pytest.mark.parametrize("graph_type,new_generator", GENERATORS)
 @pytest.mark.parametrize("seed", [None, 42])
 def test_generation_preserves_global_random_state(
-    graph_type, new_generator, old_generator, seed
+    graph_type, new_generator, seed
 ):
     state = random.getstate()
     new_generator(20, seed=seed)
@@ -92,7 +73,7 @@ def test_generation_preserves_global_random_state(
     assert random.getstate() == state
 
 
-@pytest.mark.parametrize("graph_type", [name for name, _, _ in GENERATORS])
+@pytest.mark.parametrize("graph_type", [name for name, _ in GENERATORS])
 def test_graphs_are_weakly_connected_with_valid_vertices(graph_type):
     vertices, edges, _ = generate_graph(graph_type, 20, seed=42)
     assert vertices == list(range(20))
@@ -166,7 +147,7 @@ def test_router_rejects_parameters_from_other_methods():
         generate_graph("dag", 20, num_cycles=2)
 
 
-@pytest.mark.parametrize("graph_type", [name for name, _, _ in GENERATORS])
+@pytest.mark.parametrize("graph_type", [name for name, _ in GENERATORS])
 @pytest.mark.parametrize("n", [-1, 3.5, True])
 def test_invalid_node_counts(graph_type, n):
     with pytest.raises(ValueError, match="n must be an integer"):
