@@ -109,11 +109,10 @@ def citations():
 def primary_comparisons(initial, validation, output):
     observations = read_rows(initial.folder, "framework_timed")
     definitions = (
-        ("平面杉山との幾何交差", "sugiyama", "geometric_crossings"),
         ("dotとの幾何交差", "dot", "geometric_crossings"),
         ("同じ層割当を使った円筒との幾何交差", "cylindrical_reference", "geometric_crossings"),
-        ("平面杉山との逆行辺", "sugiyama", "reverse_direction_edges"),
-        ("平面杉山との境界通過元辺", "sugiyama", "either_seam_edges"),
+        ("dotとの逆行辺", "dot", "reverse_direction_edges"),
+        ("dotとの境界通過元辺", "dot", "either_seam_edges"),
     )
     summary = [
         stat_line(title, paired(observations, "framework", "torus", control, metric))

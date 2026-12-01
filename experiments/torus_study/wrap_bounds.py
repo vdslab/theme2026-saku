@@ -5,7 +5,7 @@ from random import Random
 import networkx as nx
 
 from layout_common.cycle_removal import remove_cycles
-from sugiyama_layout.layer_assignment import assign_layers
+from layout_common.dag import longest_path_layers
 from torus_layout.models import LayerAssignmentResult
 
 
@@ -42,7 +42,7 @@ def feasible_wrap_assignment(graph, seeds=(0, 1, 2, 3, 4)):
     for seed in seeds:
         order = Random(seed).sample(graph.nodes, len(graph.nodes))
         result = remove_cycles(order, graph.edges)
-        ranks = assign_layers(graph.nodes, result.edges)
+        ranks = longest_path_layers(graph.nodes, result.edges)
         flags = {edge: edge in result.reversed_edges for edge in graph.edges}
         if any(flags[u, v] != (ranks[u] > ranks[v]) or ranks[u] == ranks[v] for u, v in graph.edges):
             raise AssertionError("Feasible order does not realize the reported wrap set")

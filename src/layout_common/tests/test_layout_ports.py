@@ -1,4 +1,4 @@
-"""Check standalone layout pipelines and isolation from legacy modules."""
+"""Check standalone layout pipelines and independent imports."""
 
 import importlib
 import os
@@ -11,30 +11,21 @@ import pytest
 
 
 
-def run_layout(package, kind, nodes, edges, output):
+def run_layout(nodes, edges, output):
     def module(name):
-        return importlib.import_module(f"{package}.{name}")
+        return importlib.import_module(f"radial_layout.{name}")
 
     acyclic = module("cycle_removal").remove_cycles(nodes, edges)
     ranks = module("layer_assignment").assign_layers(acyclic.nodes, acyclic.edges)
     hierarchy = module("dummy_insertion").insert_dummy_nodes(acyclic.nodes, acyclic.edges, ranks)
     crossing = module("crossing_reduction")
     reduced = crossing.reduce_crossings(hierarchy.layers, hierarchy.edges)
-    if kind == "radial":
-        coordinates = module("coordinate_assignment").assign_coordinates(reduced.order)
-        figure = module("drawing").create_radial_figure(
-            acyclic.nodes, edges, coordinates.cartesian, coordinates.polar,
-            coordinates.radii, hierarchy.chains, reduced.winding, acyclic.reversed_edges,
-        )
-        assert reduced.crossings <= crossing.count_crossings(hierarchy.layers, hierarchy.edges)
-    else:
-        coordinates = module("coordinate_assignment").assign_coordinates(
-            reduced, hierarchy.edges, dummy_nodes=hierarchy.dummy_nodes,
-        )
-        figure = module("drawing").create_hierarchical_figure(
-            acyclic.nodes, edges, coordinates, hierarchy.chains, acyclic.reversed_edges,
-        )
-        assert crossing.count_crossings(reduced, hierarchy.edges) <= crossing.count_crossings(hierarchy.layers, hierarchy.edges)
+    coordinates = module("coordinate_assignment").assign_coordinates(reduced.order)
+    figure = module("drawing").create_radial_figure(
+        acyclic.nodes, edges, coordinates.cartesian, coordinates.polar,
+        coordinates.radii, hierarchy.chains, reduced.winding, acyclic.reversed_edges,
+    )
+    assert reduced.crossings <= crossing.count_crossings(hierarchy.layers, hierarchy.edges)
     try:
         figure.savefig(output)
     finally:
@@ -44,7 +35,7 @@ def run_layout(package, kind, nodes, edges, output):
         node: layer for layer, members in hierarchy.layers.items() for node in members
     }
     assert all(node_layers[v] == node_layers[u] + 1 for u, v in hierarchy.edges)
-    positions = coordinates.cartesian if kind == "radial" else coordinates
+    positions = coordinates.cartesian
     assert set(positions) == set(acyclic.nodes) | set(hierarchy.dummy_nodes)
     for source, target in acyclic.edges:
         chain = hierarchy.chains[(source, target)]
@@ -52,16 +43,15 @@ def run_layout(package, kind, nodes, edges, output):
         assert all(edge in hierarchy.edges for edge in zip(chain, chain[1:]))
 
 
-@pytest.mark.parametrize("kind", ["sugiyama", "radial"])
 @pytest.mark.parametrize("seed", [0, 7, 42])
-def test_port_pipeline_and_drawing(kind, seed, tmp_path):
-    generator = importlib.import_module(f"{kind}_layout.random_graph")
+def test_radial_pipeline_and_drawing(seed, tmp_path):
+    generator = importlib.import_module("radial_layout.random_graph")
     nodes, edges = generator.generate_watts_strogatz_digraph(size=10, seed=seed)
-    run_layout(f"{kind}_layout", kind, nodes, edges, tmp_path / "ported.png")
+    run_layout(nodes, edges, tmp_path / "ported.png")
 
 
-@pytest.mark.parametrize("package", ["sugiyama_layout", "radial_layout"])
-def test_import_and_cli_with_only_src_on_path(package, tmp_path):
+def test_import_and_cli_with_only_src_on_path(tmp_path):
+    package = "radial_layout"
     src = Path(__file__).resolve().parents[2]
     env = {**os.environ, "PYTHONPATH": str(src), "MPLBACKEND": "Agg"}
     result = subprocess.run(

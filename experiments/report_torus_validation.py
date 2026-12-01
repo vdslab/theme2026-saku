@@ -139,7 +139,7 @@ def page(root):
                  if r["status"] == "ok" and r.get("geometric_crossings") is not None
                  and r["wall_seconds"] <= 24}
     coverage=[]
-    for v in ("torus","dot","sugiyama","radial"):
+    for v in ("torus","dot","radial"):
         rows=[r for r in b if r["variant"]==v]
         censored=[r for r in rows if r["previous_censored"]]
         values=[sum(r["status"]=="ok" and r["wall_seconds"]<=t for r in rows) for t in (6,14,24)]

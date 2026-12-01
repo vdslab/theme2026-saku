@@ -16,10 +16,6 @@ from torus_layout.layering import router
 from torus_layout.models import PipelineConfig
 from layout_common.cycle_removal import remove_cycles
 from layout_common.hierarchy import insert_dummy_nodes
-from sugiyama_layout import condense_cycles
-from sugiyama_layout import coordinate_assignment as planar_coordinates
-from sugiyama_layout import crossing_reduction as planar_crossing
-from sugiyama_layout.layer_assignment import assign_layers
 from radial_layout import coordinate_assignment as radial_coordinates
 from radial_layout import crossing_reduction as radial_crossing
 from radial_layout.layer_assignment import assign_layers as assign_radial_layers
@@ -115,58 +111,41 @@ def radial_drawing_metrics(centerlines, multiplicities, chains, coordinates):
     return {**metrics, "bends": bends, "max_bends_per_edge": max_bends, "max_segment_turns": max_span}
 
 
-def repository_baseline(graph, radial=False, *, condense=False):
+def radial_baseline(graph):
     def layout():
-        prepare = condense_cycles if condense else remove_cycles
-        acyclic = prepare(graph.nodes, graph.edges)
+        acyclic = remove_cycles(graph.nodes, graph.edges)
         layout_edges = tuple(dict.fromkeys(acyclic.edges))
-        layer_assignment = assign_radial_layers if radial else assign_layers
-        ranks = layer_assignment(acyclic.nodes, layout_edges)
+        ranks = assign_radial_layers(acyclic.nodes, layout_edges)
         proper = insert_dummy_nodes(acyclic.nodes, layout_edges, ranks)
-        if radial:
-            embedding = radial_crossing.reduce_crossings(proper.layers, proper.edges)
-            positions = radial_coordinates.assign_coordinates(embedding)
-        else:
-            embedding = planar_crossing.reduce_crossings(proper.layers, proper.edges)
-            positions = planar_coordinates.assign_coordinates(
-                embedding, proper.edges, dummy_nodes=proper.dummy_nodes
-            )
+        embedding = radial_crossing.reduce_crossings(proper.layers, proper.edges)
+        positions = radial_coordinates.assign_coordinates(embedding)
         return acyclic, layout_edges, proper, embedding, positions
 
     (acyclic, layout_edges, proper, embedding, positions), elapsed = attempt_time(layout)
-    metrics = {}
-    centerlines = {}
+    sampling_steps = _sampling_steps(positions.polar, positions.winding)
+    centerlines = {
+        edge: planar_route(edge, _sample_chain(chain, positions.polar, positions.winding, sampling_steps))
+        for edge, chain in proper.chains.items()
+    }
     multiplicities = Counter()
-    if radial:
-        sampling_steps = _sampling_steps(positions.polar, positions.winding)
-        centerlines = {
-            edge: planar_route(edge, _sample_chain(chain, positions.polar, positions.winding, sampling_steps))
-            for edge, chain in proper.chains.items()
-        }
     routes = []
-    for edge in acyclic.edges if condense else graph.edges:
+    for edge in graph.edges:
         reverse = edge in acyclic.reversed_edges
         layout_edge = edge[::-1] if reverse else edge
-        if radial:
-            multiplicities[layout_edge] += 1
-            points = centerlines[layout_edge].points
-        else:
-            points = [positions[u] for u in proper.chains[layout_edge]]
+        multiplicities[layout_edge] += 1
+        points = centerlines[layout_edge].points
         routes.append(planar_route(edge, points[::-1] if reverse else points))
-    if radial:
-        metrics = radial_drawing_metrics(centerlines, multiplicities, proper.chains, positions)
     return {
-        "reference_method": "bachmaier_2007_sifting" if radial else "sugiyama_1981_bc_pr",
-        "cycle_preprocessing": "scc_condensation" if condense else "eades_lin_smyth",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
         "layout_input_nodes": len(acyclic.nodes),
         "layout_input_edges": len(layout_edges),
-        "combinatorial_crossings": (embedding.crossings if radial
-                                    else planar_crossing.count_crossings(embedding, proper.edges)),
+        "combinatorial_crossings": embedding.crossings,
         "layout_seconds": elapsed, "layers": len(proper.layers),
         "dummy_nodes": len(proper.dummy_nodes), "proper_edges": len(proper.edges),
         "reverse_direction_edges": len(acyclic.reversed_edges),
-        **completed_metrics(routes, bends=not radial, geometry=not radial),
-        **metrics,
+        **completed_metrics(routes, bends=False, geometry=False),
+        **radial_drawing_metrics(centerlines, multiplicities, proper.chains, positions),
     }, (routes, None)
 
 
@@ -295,9 +274,7 @@ def framework_study(graph, run, args):
 
     variants = {
         "torus": lambda: torus(graph),
-        "sugiyama": lambda: repository_baseline(graph),
-        "radial": lambda: repository_baseline(graph, radial=True),
-        "sugiyama_1981": lambda: repository_baseline(graph, condense=True),
+        "radial": lambda: radial_baseline(graph),
         "dot": lambda: graphviz(graph, args.dot, args.comparison_seconds),
         "torus_without_unwind_or_dp": lambda: torus(graph, config),
         "cylindrical_reference": cylindrical_reference,

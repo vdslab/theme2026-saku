@@ -1,4 +1,4 @@
-"""Reproduce four-method drawing examples and count occupied dot columns."""
+"""Reproduce three-method drawing examples and count occupied dot columns."""
 
 import argparse
 import csv
@@ -9,14 +9,13 @@ from types import SimpleNamespace
 from matplotlib import pyplot as plt
 from matplotlib.collections import LineCollection
 
-from torus_study.framework import graphviz, repository_baseline, torus
+from torus_study.framework import graphviz, radial_baseline, torus
 from torus_study.stages import record_solver
 from torus_study.validation_inputs import previous_case
 
 
 METHODS = (
     ("torus", "Torus"),
-    ("sugiyama", "Sugiyama"),
     ("radial", "Radial"),
     ("dot", "Graphviz dot"),
 )
@@ -91,11 +90,10 @@ def main():
                 torus_result = torus(case.graph)
             measurements = {
                 "torus": torus_result,
-                "sugiyama": repository_baseline(case.graph),
-                "radial": repository_baseline(case.graph, radial=True),
+                "radial": radial_baseline(case.graph),
                 "dot": (dot_metrics, (dot_routes, None)),
             }
-            fig, axes = plt.subplots(2, 2, figsize=(11.2, 9.0), layout="constrained")
+            fig, axes = plt.subplots(1, 3, figsize=(14.0, 5.0), layout="constrained")
             fig.suptitle(f"{case.id}   |   {len(case.graph.nodes)} vertices, {len(case.graph.edges)} edges",
                          fontsize=15, color="#17334a")
             for ax, (method, title) in zip(axes.flat, METHODS, strict=True):
@@ -110,7 +108,7 @@ def main():
                 draw(ax, title, routes, bounds, crossings, layers)
             fig.savefig(args.output / f"{case.id}.png", dpi=175, facecolor="white")
             plt.close(fig)
-            print(f"{case.id}: all four drawings match recorded crossing counts")
+            print(f"{case.id}: all three drawings match recorded crossing counts")
 
 
 if __name__ == "__main__":

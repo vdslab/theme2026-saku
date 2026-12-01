@@ -8,7 +8,7 @@
 
 | 入口 | 用途 |
 | --- | --- |
-| `run_torus_study.py` | 現行工程と杉山・放射型・外部ツールの比較 |
+| `run_torus_study.py` | トーラスとGraphviz dot・放射型・外部ツールの比較 |
 | `run_torus_validation.py` | 境界・座標・探索・規模・公開入力の追試 |
 | `torus_study/` | 入力、共通評価器、工程別の検証 |
 | `audit_*`・`check_*`・`oracle_*` | 監査、独立した列挙との照合 |
@@ -21,7 +21,9 @@
 ./theme2026-saku/bin/python experiments/run_torus_validation.py --help
 ```
 
-出力先には新しいディレクトリを指定する。
+出力先には新しいディレクトリを指定する。`framework` グループはGraphviz dotを既定で実行し、
+トーラス・放射型の比較基準をdotに揃える。`--dot` で実行ファイルを指定できる。
+実行ファイルが見つからない場合は、実験を開始する前にエラーを返す。
 
 ## 条件と検証
 
