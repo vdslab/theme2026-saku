@@ -22,12 +22,12 @@ import networkx as nx
 from torus_layout import pipeline
 from torus_layout.coordinates.periodic import drawing_period
 from torus_layout.crossing import api
-from torus_layout.drawing import DrawingOptions
+from torus_layout.drawing import DrawingOptions, create_context_image
 from torus_layout.layering import search
 from torus_layout.layering.router import balance_layers
 from torus_layout.models import CoordinateResult, Graph, LayerAssignmentResult
 from torus_layout.reporting import boundary_metrics
-from torus_study.drawing import load_panel, save_comparison, torus_panel
+from torus_study.drawing import load_panel, save_comparison
 from torus_study.geometry import route_metrics, torus_routes
 
 
@@ -396,27 +396,37 @@ def example_cases(records):
 
 
 def examples(output, records, drawings):
-    # Equal data units across panels. Use smaller physical markers and retain
-    # only the adjacent strip of each neighboring tile to keep the cut visible.
-    options = DrawingOptions(dpi=160, node_size=49, font_size=4.5, edge_width=0.45)
-    inches_per_unit = 0.15
-    for case, reference, method, key in example_cases(records):
+    # Show each case in landscape while using the same x/y scales for its variants.
+    selections = list(example_cases(records))
+    tallest = {}
+    for case, reference, method, _ in selections:
+        name = case["case"]
+        tallest[name] = max(tallest.get(name, 0),
+                            *(drawings[name][v][2].period for v in (reference, method)))
+    y_inches = 0.13
+    for case, reference, method, key in selections:
         name = case["case"]
         panels = []
         for variant in (reference, method):
             path = output / f"{name}_{variant}.png"
             if not path.exists():
-                image = torus_panel(*drawings[name][variant], options=options,
-                                    inches_per_unit=inches_per_unit)
+                graph, crossing, coordinates = drawings[name][variant]
+                x_inches = max(0.35, 1.25 * tallest[name] * y_inches / len(graph.layers))
+                options = DrawingOptions(
+                    dpi=120, node_size=49, font_size=4.5, edge_width=0.45,
+                    figsize=(x_inches * len(graph.layers), y_inches * coordinates.period),
+                    display_aspect=y_inches / x_inches,
+                )
+                image = create_context_image(graph, crossing, coordinates, options=options)
                 width, height = image.width // 2, image.height // 2
                 x, y = (width + 1) // 2, (height + 1) // 2
-                band = round(inches_per_unit * options.dpi)
+                band = round(0.3 * options.dpi)
                 image.crop((max(0, x - band), max(0, y - band),
                             min(image.width, x + width + band),
                             min(image.height, y + height + band))).save(path)
             value = case["outcomes"][variant]["final"][key]
             panels.append((load_panel(path), f"{name} | {variant}\n{key} = {value:.2f}"))
-        save_comparison(output / f"compare_{method}.png", panels)
+        save_comparison(output / f"compare_{method}.png", panels, vertical=True)
 
 
 def replay_examples(records):
