@@ -5,6 +5,7 @@ from contextlib import ExitStack, nullcontext
 import csv
 from itertools import product
 import json
+from math import isfinite
 from pathlib import Path
 import platform
 from random import Random
@@ -184,16 +185,63 @@ def make_figure(rows, output):
     plt.close(fig)
 
 
+def make_completion_figure(rows, baseline, output, limit):
+    with (baseline / "results.csv").open(newline="") as stream:
+        earlier_rows = list(csv.DictReader(stream))
+    if (baseline / "inputs.jsonl").read_bytes() != (output / "inputs.jsonl").read_bytes():
+        raise ValueError("Baseline and current inputs differ")
+    earlier_limit = json.loads((baseline / "settings.json").read_text())["per_solve_limit_seconds"]
+    conditions = sorted({(row["nodes"], row["edges"]) for row in rows})
+    categories = (
+        ("Completed", "#397f79", lambda row: row["status"] == "complete"),
+        ("Search stopped", "#dc8a37", lambda row: row["stop_phase"] == "search"),
+        ("Balance stopped", "#8470ac", lambda row: row["stop_phase"] == "balance"),
+    )
+    fig, axes = plt.subplots(2, 2, figsize=(12, 7), sharey=True)
+    for ax, (family, label) in zip(axes.flat, FAMILIES.items()):
+        for index, (n, m) in enumerate(conditions):
+            for sample, offset, hatch in ((earlier_rows, -0.19, "///"), (rows, 0.19, "")):
+                group = [
+                    row for row in sample
+                    if (int(row["nodes"]), int(row["edges"]), row["family"]) == (n, m, family)
+                ]
+                bottom = 0
+                for name, color, matches in categories:
+                    count = sum(matches(row) for row in group)
+                    ax.bar(index + offset, count, bottom=bottom, width=0.33,
+                           color=color, edgecolor="white", hatch=hatch, label=name)
+                    bottom += count
+        ax.set(title=label, xticks=range(len(conditions)),
+               xticklabels=[f"{n}, {m}" for n, m in conditions], yticks=range(len(SEEDS) + 1))
+        ax.grid(axis="y", alpha=0.2)
+        ax.set_axisbelow(True)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Number of inputs")
+    for ax in axes[1]:
+        ax.set_xlabel("Nodes, edges")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles[:3], labels[:3], ncols=3, loc="lower center", bbox_to_anchor=(0.5, 0.04))
+    fig.text(0.5, 0.025, f"Left (hatched): {earlier_limit:g} s per solve   "
+             f"Right (solid): {limit:g} s per solve", ha="center")
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.savefig(output / "completion_comparison.png", dpi=160)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--local-license", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--solve-limit", type=float, default=0.5)
+    parser.add_argument("--compare-with", type=Path, help="Output directory from an earlier run")
     args = parser.parse_args()
+    if not isfinite(args.solve_limit) or args.solve_limit <= 0:
+        parser.error("--solve-limit must be a positive finite number")
     output = args.output
     conditions = [(20, 40)] if args.smoke else CONDITIONS
     seeds = [701] if args.smoke else list(SEEDS)
-    limit = 0.5
+    limit = args.solve_limit
     assert METHOD == "diff_square"
     rows = []
     with use_local_license(args.local_license), create_gurobi_env() as env:
@@ -231,6 +279,8 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
         make_figure(rows, output)
+        if args.compare_with is not None:
+            make_completion_figure(rows, args.compare_with, output, limit)
 
 
 if __name__ == "__main__":

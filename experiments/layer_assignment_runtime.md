@@ -14,3 +14,14 @@ MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src \
 ```
 
 既定は WLS。ローカルライセンスでは `--local-license` を指定する。疎通確認用の `--smoke` は 20 頂点・40 辺、各構造で種 701 のみ。出力先は実行ごとに新規作成する。
+
+## 求解時間上限を5秒にした追試
+
+初回の0.5秒は、120件を短時間で一巡させるための試験上限。個々の求解上限を10倍の5秒に延ばし、同じ120入力・同じ探索と層調整・同じWLS環境で計測する。入力の辺リストの同一性を確認し、完走率、探索と層調整の打ち切り数、回復した個別入力の実行時間を比較する。出力は別ディレクトリに保存する。
+
+```sh
+MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl PYTHONPATH=src \
+  ./theme2026-saku/bin/python experiments/benchmark_layer_assignment_runtime.py \
+  --solve-limit 5 --compare-with output/layer_assignment_runtime_20261203 \
+  --output output/layer_assignment_runtime_5s_20261203
+```
