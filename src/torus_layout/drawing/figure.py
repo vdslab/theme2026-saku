@@ -120,7 +120,7 @@ def create_figure(
     ax.set_facecolor("white")
     ax.set_xlim(x_min, x_max)
     ax.set_ylim(y_min, y_max)
-    ax.set_aspect("equal", adjustable="box")
+    ax.set_aspect(options.display_aspect, adjustable="box")
     ax.set_yticks([])
     show_ticks = show_layer_labels and not tile_surroundings
     layer_labels = [f"L{layer}" for layer in sorted_layers]

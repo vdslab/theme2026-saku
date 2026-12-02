@@ -1,0 +1,30 @@
+ws-12-17-ring {'full': 'ok', 'linear': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-12-17-random {'full': 'ok', 'linear': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-12-17-dag {'full': 'ok', 'linear': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-12-42-ring {'full': 'ok', 'linear': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-12-42-random {'full': 'ok', 'linear': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-12-42-dag {'full': 'ok', 'linear': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-18-17-ring {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-18-17-random {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-18-17-dag {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-18-42-ring {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-18-42-random {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-18-42-dag {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-24-17-ring {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-24-17-random {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-24-17-dag {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-24-42-ring {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-24-42-random {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-24-42-dag {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+ws-30-42-ring {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+sampson-time-1 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+sampson-time-2 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+sampson-time-3 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+UKfaculty-induced-0 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+UKfaculty-induced-1 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+UKfaculty-induced-2 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+UKfaculty-induced-3 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+macaque-induced-0 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+macaque-induced-1 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+macaque-induced-2 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
+macaque-induced-3 {'full': 'ok', 'no_balance': 'ok', 'no_sifting': 'ok', 'no_dp': 'ok', 'bk': 'ok', 'no_dp_bk': 'ok'}
