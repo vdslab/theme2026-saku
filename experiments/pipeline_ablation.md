@@ -24,3 +24,11 @@
 ```sh
 PYTHONHASHSEED=0 PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl ./theme2026-saku/bin/python experiments/run_pipeline_ablation.py output/pipeline_ablation_20261202
 ```
+
+## 計測済みの結果から図を再生成する
+
+既存の `measurements.jsonl` から代表例の階層割当を復元し、後続工程を再実行する。各図の幾何指標を保存値と照合してから保存するため、元の計測ファイルの更新もGurobiの再求解も不要。比較パネルでは両軸に同じ縮尺を使い、周囲のタイルは境界に接する帯だけ表示する。
+
+```sh
+PYTHONHASHSEED=0 PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl ./theme2026-saku/bin/python experiments/run_pipeline_ablation.py /private/tmp/pipeline_ablation_figures --render-from output/pipeline_ablation_20261202/measurements.jsonl
+```

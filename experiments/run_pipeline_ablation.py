@@ -22,12 +22,12 @@ import networkx as nx
 from torus_layout import pipeline
 from torus_layout.coordinates.periodic import drawing_period
 from torus_layout.crossing import api
-from torus_layout.drawing import DrawingOptions, draw_layout
+from torus_layout.drawing import DrawingOptions
 from torus_layout.layering import search
 from torus_layout.layering.router import balance_layers
-from torus_layout.models import CoordinateResult, Graph
+from torus_layout.models import CoordinateResult, Graph, LayerAssignmentResult
 from torus_layout.reporting import boundary_metrics
-from torus_study.drawing import load_panel, save_comparison
+from torus_study.drawing import load_panel, save_comparison, torus_panel
 from torus_study.geometry import route_metrics, torus_routes
 
 
@@ -376,35 +376,101 @@ def delta_summary(deltas):
             "higher": sum(d > 1e-7 for d in deltas), "min": min(deltas), "max": max(deltas)}
 
 
-def examples(output, records, drawings):
-    options = DrawingOptions(tile_surroundings=True, figsize=(8, 4.5), dpi=110)
+def example_cases(records):
     for reference, method, key in (("full", "no_sifting", "geometric_crossings"),
                                    ("full", "no_dp", "y_seam_events"),
                                    ("bk", "no_dp_bk", "y_seam_events"),
                                    ("full", "bk", "total_edge_length"),
                                    ("full", "no_balance", "fundamental_area")):
-        eligible = [row for row in records if {reference, method} <= drawings[row["case"]].keys()]
+        eligible = [row for row in records if all(
+            row["outcomes"][variant]["status"] == "ok" for variant in (reference, method)
+        )]
         if not eligible:
             continue
+
         def difference(row):
             outcomes = row["outcomes"]
             return outcomes[method]["final"][key] - outcomes[reference]["final"][key]
-        case = (min if method == "bk" else max)(eligible, key=difference)
+
+        yield (min if method == "bk" else max)(eligible, key=difference), reference, method, key
+
+
+def examples(output, records, drawings):
+    # Equal data units across panels. Use smaller physical markers and retain
+    # only the adjacent strip of each neighboring tile to keep the cut visible.
+    options = DrawingOptions(dpi=160, node_size=49, font_size=4.5, edge_width=0.45)
+    inches_per_unit = 0.15
+    for case, reference, method, key in example_cases(records):
         name = case["case"]
         panels = []
         for variant in (reference, method):
             path = output / f"{name}_{variant}.png"
-            draw_layout(*drawings[name][variant], options=options, save_path=path, show=False)
+            if not path.exists():
+                image = torus_panel(*drawings[name][variant], options=options,
+                                    inches_per_unit=inches_per_unit)
+                width, height = image.width // 2, image.height // 2
+                x, y = (width + 1) // 2, (height + 1) // 2
+                band = round(inches_per_unit * options.dpi)
+                image.crop((max(0, x - band), max(0, y - band),
+                            min(image.width, x + width + band),
+                            min(image.height, y + height + band))).save(path)
             value = case["outcomes"][variant]["final"][key]
             panels.append((load_panel(path), f"{name} | {variant}\n{key} = {value:.2f}"))
-        save_comparison(output / f"compare_{method}.png", panels, vertical=False)
+        save_comparison(output / f"compare_{method}.png", panels)
+
+
+def replay_examples(records):
+    """Reconstruct only the figure inputs from saved assignments, without a solver."""
+    drawings = {}
+    for row, reference, method, _ in example_cases(records):
+        graph = Graph(tuple(row["graph"]["nodes"]), tuple(map(tuple, row["graph"]["edges"])))
+        cached = drawings.setdefault(row["case"], {})
+        outcomes = row["outcomes"]
+        for variant in (reference, method):
+            if variant in cached:
+                continue
+            saved = outcomes[variant]
+            if variant == "bk" and "full" in cached:
+                sub, embedding, _ = cached["full"]
+                coordinates = pipeline.assign_coordinates(sub, embedding, method="brandes_koepf")
+            else:
+                ranks = dict(saved["ranks"])
+                wraps = set(map(tuple, saved["wrap_edges"]))
+                assignment = LayerAssignmentResult(ranks, {edge: edge in wraps for edge in graph.edges}, 0)
+                stats = saved["assignment"]
+                found = search.LayerSearchResult(stats["layers"], stats["rank_wrap_edges"], 0)
+                # Reuse full's boundary constraints and fallback when replaying BK.
+                config = CONFIGS["full" if variant == "bk" else variant]
+                with patch.object(pipeline, "assign_layers", lambda *_: (found, assignment)):
+                    result = pipeline.run_pipeline(graph, config)
+                if result is None:
+                    raise ValueError(f"Cannot replay {row['case']} | {variant}")
+                sub, embedding, coordinates = result.subdivided, result.crossing, result.coordinates
+                if variant == "bk":
+                    coordinates = pipeline.assign_coordinates(sub, embedding, method="brandes_koepf")
+            paths, _ = subdivision_metrics(graph, sub)
+            actual = geometry(sub, paths, embedding, coordinates)
+            if any(not math.isclose(actual[key], value, rel_tol=1e-9, abs_tol=1e-7)
+                   for key, value in saved["final"].items()):
+                raise ValueError(f"Figure metrics differ from saved data: {row['case']} | {variant}")
+            cached[variant] = sub, embedding, coordinates
+            print(f"Verified figure metrics: {row['case']} | {variant}", flush=True)
+    return drawings
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--render-from", type=Path, metavar="MEASUREMENTS",
+                        help="Rebuild only the example PNGs from a measurements.jsonl file")
     args = parser.parse_args()
+    if args.render_from:
+        with args.render_from.open() as stream:
+            records = [json.loads(line) for line in stream]
+        args.output.mkdir(parents=True)
+        examples(args.output, records, replay_examples(records))
+        return
     inputs = load_inputs()
     if args.smoke:
         inputs = [r for r in inputs if r["case"] in ("ws-12-17-ring", "sampson-time-1")]
