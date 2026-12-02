@@ -1,0 +1,48 @@
+{
+  "conditions": [
+    [
+      20,
+      40
+    ],
+    [
+      40,
+      60
+    ],
+    [
+      40,
+      80
+    ],
+    [
+      40,
+      120
+    ],
+    [
+      40,
+      160
+    ],
+    [
+      80,
+      160
+    ]
+  ],
+  "seeds": [
+    701,
+    702,
+    703,
+    704,
+    705
+  ],
+  "method": "diff_square",
+  "per_solve_limit_seconds": 0.5,
+  "threads": 1,
+  "solver_seed": 0,
+  "mip_gap": 0,
+  "license": "WLS",
+  "python": "3.13.0",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+}
