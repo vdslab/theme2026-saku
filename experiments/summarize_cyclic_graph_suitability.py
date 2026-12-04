@@ -140,9 +140,9 @@ def metric_winners(cases, index):
                        )}
 
 
-def status_table(cases, index):
+def status_table(cases, index, methods):
     for (cohort, group), sample in groups(cases).items():
-        for method in METHODS:
+        for method in methods:
             rows = [index.get((case["id"], method), {}) for case in sample]
             counts = Counter(row.get("status", "pending") for row in rows)
             layouts = [row for row in rows if row.get("status") in ("ok", "geometry_timeout")]
@@ -157,34 +157,41 @@ def status_table(cases, index):
                    "statuses": json.dumps(dict(sorted(counts.items())))}
 
 
+def solver_rows(root):
+    logs = sorted((root / "workers").glob("*.solver*.jsonl"))
+    if not logs:
+        yield from read_lines(root / "solver.jsonl")
+        return
+    for path in logs:
+        case_id = path.name.split("-torus.solver", 1)[0]
+        for row in read_lines(path):
+            yield {"case": case_id, "oracle": ".oracle." in path.name, "source": path.name, **row}
+
+
 def collect_solver(root, cases, *, write):
     metadata = {case["id"]: case for case in cases}
     counts = Counter()
     diagnoses = []
-    logs = sorted((root / "workers").glob("*.solver*.jsonl"))
-    for path in logs:
-        case_id = path.name.split("-torus.solver", 1)[0]
+    for row in solver_rows(root):
+        case_id = row["case"]
         if case_id not in metadata:
             continue
         case = metadata[case_id]
-        oracle = ".oracle." in path.name
-        for row in read_lines(path):
-            if write:
-                print(json.dumps({"case": case_id, "oracle": oracle, "source": path.name, **row}),
-                      file=write)
-            if oracle or ".interrupted-" in path.name or "status" not in row:
-                continue
-            status = row["status"]
-            disposition = {
-                2: "optimal", 3: "infeasible_proven", 4: "infeasible_or_unbounded",
-                9: "timeout_incumbent" if row["solutions"] else "timeout_no_incumbent",
-                13: "suboptimal",
-            }.get(status, f"status_{status}")
-            counts[case["cohort"], case["family"], case["nodes"], row["kind"],
-                   disposition, row["final"]] += 1
-            if status != 2:
-                diagnoses.append({"case": case_id, "cohort": case["cohort"], "family": case["family"],
-                                  "nodes": case["nodes"], "disposition": disposition, **row})
+        if write:
+            print(json.dumps(row), file=write)
+        if row["oracle"] or ".interrupted-" in row["source"] or "status" not in row:
+            continue
+        status = row["status"]
+        disposition = {
+            2: "optimal", 3: "infeasible_proven", 4: "infeasible_or_unbounded",
+            9: "timeout_incumbent" if row["solutions"] else "timeout_no_incumbent",
+            13: "suboptimal",
+        }.get(status, f"status_{status}")
+        counts[case["cohort"], case["family"], case["nodes"], row["kind"],
+               disposition, row["final"]] += 1
+        if status != 2:
+            diagnoses.append({**row, "cohort": case["cohort"], "family": case["family"],
+                              "nodes": case["nodes"], "disposition": disposition})
     fields = ("cohort", "family", "nodes", "stage", "disposition", "final")
     return [{**dict(zip(fields, key, strict=True)), "trials": count}
             for key, count in sorted(counts.items())], diagnoses
@@ -226,12 +233,15 @@ def main():
     index = {(row["case"], row["method"]): row for row in outcomes}
     output = root if not args.partial else root / "partial"
     output.mkdir(exist_ok=True)
-    write_csv(output / "completion.csv", list(status_table(cases, index)))
-    write_csv(output / "paired.csv", list(pair_table(cases, index)))
-    write_csv(output / "ws_orientation.csv", list(ws_contrasts(cases, index)))
-    write_csv(output / "winners.csv", list(metric_winners(cases, index)))
-    write_csv(output / "ablation.csv", list(ablation_table(cases, index)))
-    if args.partial:
+    methods = json.loads((root / "settings.json").read_text())["methods"]
+    write_csv(output / "completion.csv", list(status_table(cases, index, methods)))
+    if len(methods) > 1:
+        write_csv(output / "paired.csv", list(pair_table(cases, index)))
+        write_csv(output / "ws_orientation.csv", list(ws_contrasts(cases, index)))
+        write_csv(output / "winners.csv", list(metric_winners(cases, index)))
+    if any(case["ablation"] for case in cases):
+        write_csv(output / "ablation.csv", list(ablation_table(cases, index)))
+    if args.partial or not any((root / "workers").glob("*.solver*.jsonl")):
         solver, diagnoses = collect_solver(root, cases, write=None)
     else:
         with (output / "solver.jsonl").open("w", encoding="utf-8") as file:

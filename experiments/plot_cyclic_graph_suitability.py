@@ -81,7 +81,8 @@ def matched_example(case, records_by_method, settings, directory):
 
 
 def choose_cases(cases, index):
-    eligible = [case for case in cases if case["nodes"] == 20 and case["cohort"] == "explore" and
+    cohort = "cycle_control" if cases and cases[0]["cohort"] == "cycle_control" else "explore"
+    eligible = [case for case in cases if case["nodes"] == 20 and case["cohort"] == cohort and
                 index.get((case["id"], "torus"), {}).get("certified") and
                 all(index.get((case["id"], method), {}).get("status") == "ok"
                     for method in ("torus", "dot", "radial"))]
@@ -99,7 +100,10 @@ def choose_cases(cases, index):
     middle = median(map(difference, rings))
     typical = min(rings, key=lambda case: (abs(difference(case) - middle), case["id"]))
     adverse = max(eligible, key=lambda case: (difference(case), case["id"]))
-    return [typical, by_key["ws_random", typical["edges_per_node"], typical["seed"]], adverse]
+    selected = [typical, by_key["ws_random", typical["edges_per_node"], typical["seed"]]]
+    if adverse not in selected and cohort == "explore":
+        selected.append(adverse)
+    return selected
 
 
 def ablation_figure(cases, index, directory):
@@ -165,6 +169,39 @@ def tradeoff_figure(cases, index, directory):
     plt.close(figure)
 
 
+def protected_figure(cases, index, directory):
+    matched = defaultdict(dict)
+    for case in cases:
+        matched[case["nodes"], case["edges_per_node"], case["seed"]][case["family"]] = case
+    figure, axes = plt.subplots(1, 2, figsize=(9.6, 4.5), sharey=True, layout="constrained")
+    for control, ax in zip(("dot", "radial"), axes, strict=True):
+        count = 0
+        for (n, _, _), pair in sorted(matched.items()):
+            ring, random = pair["ws_ring"], pair["ws_random"]
+            first, second = (index.get((case["id"], "torus"), {}) for case in (ring, random))
+            baseline_first, baseline_second = (index.get((case["id"], control), {})
+                                               for case in (ring, random))
+            if not (first.get("certified") and second.get("certified") and
+                    all(row.get("status") == "ok" for row in
+                        (first, second, baseline_first, baseline_second))):
+                continue
+            count += 1
+            deltas = [torus["geometric_crossings"] - baseline["geometric_crossings"]
+                      for torus, baseline in ((first, baseline_first), (second, baseline_second))]
+            ax.plot([0, 1], deltas, marker="o", alpha=0.56,
+                    color="#176c73" if n == 20 else "#a7603b")
+        ax.axhline(0, linestyle="--", color="#6b7280", linewidth=1)
+        ax.set(xticks=[0, 1], xticklabels=["Ring-aligned", "Random other edges"],
+               title=f"{'Graphviz dot' if control == 'dot' else 'Radial'}  |  {count} matched pairs")
+        ax.grid(axis="y", alpha=0.18)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Torus crossings minus baseline crossings")
+    figure.suptitle("Same directed Hamiltonian cycle and same undirected edges\n"
+                    "Green: 20 vertices   |   Orange: 50 vertices", fontsize=13)
+    figure.savefig(directory / "protected_cycle.png", dpi=170, facecolor="white")
+    plt.close(figure)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -180,8 +217,12 @@ def main():
     for case in selected:
         matched_example(case, {method: index[case["id"], method] for method in ("torus", "dot", "radial")},
                         settings, output)
-    ablation = ablation_figure(cases, index, output)
-    tradeoff_figure(cases, index, output)
+    if cases and cases[0]["cohort"] == "cycle_control":
+        protected_figure(cases, index, output)
+        ablation = None
+    else:
+        ablation = ablation_figure(cases, index, output)
+        tradeoff_figure(cases, index, output)
     (output / "examples.json").write_text(json.dumps({"matched": [case["id"] for case in selected],
                                                      "ablation_sifting": ablation}, indent=2) + "\n")
 

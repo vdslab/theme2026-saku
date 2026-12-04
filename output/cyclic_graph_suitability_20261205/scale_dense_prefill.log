@@ -1,0 +1,5 @@
+1 10 scale-scc_chain-500-4-200-dot tool_timeout
+2 10 scale-random-500-4-200-dot tool_timeout
+3 10 scale-ws_ring-500-4-200-dot tool_timeout
+4 10 scale-planted_cycle-500-4-200-dot tool_timeout
+10 10 scale-ws_random-500-4-201-dot tool_timeout

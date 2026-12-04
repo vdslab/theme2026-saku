@@ -29,7 +29,7 @@
 
 ## 手法と求解
 
-トーラスは階層数二分探索、固定階層数・周回数での二乗スパン ILP、Global Sifting（5ラウンド上限）、同時境界 DP、分割なし Block BK。既定の境界フォールバックを記録する。探索候補と階層割当を計測し、打ち切り時のみ同じモデルの時間上限を延長して再求解する。ソルバーの種は 0、1 モデル 1 スレッド。候補の根拠を監査し、未確定の判定を通った描画は参考値として保存する。上限層数のモデルは適格入力に構成的な実行可能解があるため、そこでの実行不能はモデルまたは実装を調査する。エラーは Gurobi の番号と発生工程を記録し、環境・ライセンス、求解、実装、外部プロセスの打ち切りを区別する。
+トーラスは階層数二分探索、固定階層数・周回数での二乗スパン最小化（既定の `diff_square`。線形制約と二次目的を持つ整数計画）、Global Sifting（5ラウンド上限）、同時境界 DP、分割なし Block BK。既定の境界フォールバックを記録する。探索候補と階層割当を計測し、打ち切り時のみ同じモデルの時間上限を延長して再求解する。ソルバーの種は 0、1 モデル 1 スレッド。候補の根拠を監査し、未確定の判定を通った描画は参考値として保存する。上限層数のモデルは適格入力に構成的な実行可能解があるため、そこでの実行不能はモデルまたは実装を調査する。エラーは Gurobi の番号と発生工程を記録し、環境・ライセンス、求解、実装、外部プロセスの打ち切りを区別する。
 
 アブレーションは探索で選んだ割当、移動なし sifting、DPなしで UNWIND を維持、同じ埋め込みでの通常 BK を比較する。線形探索は小規模で層数・周回数の照合に使う。
 
@@ -59,3 +59,34 @@ export PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl
 ```
 
 `inputs.jsonl` に各入力と閉路の証拠、`rows.jsonl` にケースごとの結果、`solver.jsonl` に個別モデルと再求解の記録がある。`paired.csv` は対応ペア、`winners.csv` は3手法の指標別最小値、`ws_orientation.csv` は同一骨格の差の差。比較時は、交差を計測できた件数と求解を確定できた件数を `completion.csv` で確認する。実行中の部分集計は `--partial`。レポートには実行ログと、実数値と照合した代表図を添える。
+
+長時間での再計測は、50頂点・辺数4nで暫定解なしの時間切れが先に確認された4生成族の代表と、500頂点・辺数2nの円環方向WS 2入力を対象にした。主比較の結果を保ち、高い上限でどこまで解けるかを別表で示す。
+
+```sh
+./theme2026-saku/bin/python experiments/run_cyclic_graph_suitability.py \
+  output/cyclic_suitability_replay/long_budget --cohort explore scale --methods torus \
+  --jobs 1 --solve-seconds 20 --extend-seconds 150 --case-seconds 900 \
+  --case-id explore-random-50-4-1 --case-id explore-planted_cycle-50-4-2 \
+  --case-id explore-ws_random-50-4-3 --case-id explore-scc_chain-50-4-6 \
+  --case-id scale-ws_ring-500-2-200 --case-id scale-ws_ring-500-2-201
+```
+
+張り替えあり500頂点の長時間試行で worker 上限に達した後、モデル単位の上限を同じにして worker だけを延長した再試行も記録する。
+
+```sh
+./theme2026-saku/bin/python experiments/run_cyclic_graph_suitability.py \
+  output/cyclic_suitability_replay/wall_budget --cohort scale --methods torus \
+  --jobs 1 --solve-seconds 20 --extend-seconds 150 --case-seconds 2400 \
+  --case-id scale-ws_ring-500-2-201
+```
+
+SCC連鎖350頂点で階層割当が `INFEASIBLE` を返したケースは、元の探索履歴から固定層数・周回数を取り出し、線形の実行可能性、元の二次目的、前処理無効、検証済み割当を固定した二次モデルを照合する。診断の設定は本比較に適用しない。
+
+```sh
+./theme2026-saku/bin/python experiments/diagnose_cyclic_graph_infeasibility.py \
+  output/cyclic_suitability_replay scale-scc_chain-350-4-200 \
+  output/cyclic_suitability_replay/infeasibility_diagnostic.jsonl
+./theme2026-saku/bin/python experiments/diagnose_cyclic_graph_infeasibility.py \
+  output/cyclic_suitability_replay scale-scc_chain-350-4-200 \
+  output/cyclic_suitability_replay/infeasibility_witness.jsonl --recover-wrap-witness
+```

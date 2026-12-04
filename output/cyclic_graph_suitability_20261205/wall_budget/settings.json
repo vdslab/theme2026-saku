@@ -1,0 +1,31 @@
+{
+  "dot": "/opt/homebrew/bin/dot",
+  "dot_seconds": 120,
+  "case_seconds": 2400.0,
+  "limits": [
+    20.0,
+    150.0
+  ],
+  "local_license": false,
+  "jobs": 1,
+  "cohorts": [
+    "scale"
+  ],
+  "case_ids": [
+    "scale-ws_ring-500-2-201"
+  ],
+  "methods": [
+    "torus"
+  ],
+  "solver_seed": 0,
+  "solver_threads": 1,
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "python": "3.13.0",
+  "dot_version": "dot - graphviz version 16.1.1 (20261108.1752)",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "source_sha256": "aff61edfdc0d8d4879fbf266a0bd05f383103bde6f689fc7fb0cb4356e2402eb"
+}

@@ -6,7 +6,7 @@ from gurobipy import GRB
 import pytest
 
 from experiments.torus_study.cyclic_inputs import build_cases
-from torus_layout.models import LayerSearchResult
+from torus_layout.models import Graph, LayerSearchResult
 
 
 @pytest.fixture
@@ -56,3 +56,15 @@ def test_all_families_are_cyclic_and_ws_keeps_the_same_labeled_skeleton():
     one, other = [set(map(frozenset, case["graph"]["edges"])) for case in ws]
     assert one == other
     assert set(ws[0]["graph"]["edges"]) != set(ws[1]["graph"]["edges"])
+
+
+def test_witness_wrap_count_adjustment_respects_the_fixed_constraints(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    from diagnose_cyclic_graph_infeasibility import raise_wrap_count, validate
+
+    graph = Graph((0, 1, 2, 3, 4), ((0, 3), (1, 4), (2, 3), (3, 4), (4, 2)))
+    ranks = {0: 0, 1: 0, 2: 1, 3: 2, 4: 3}
+    flags = {edge: int(ranks[edge[0]] > ranks[edge[1]]) for edge in graph.edges}
+    assert validate(graph, ranks, flags, 4, 1)
+    adjusted = raise_wrap_count(graph, (ranks, flags), 4, 2)
+    assert adjusted is not None and validate(graph, *adjusted, 4, 2)

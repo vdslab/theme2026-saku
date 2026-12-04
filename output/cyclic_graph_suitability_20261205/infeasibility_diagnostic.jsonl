@@ -1,0 +1,4 @@
+{"case": "scale-scc_chain-350-4-200", "layers": 349, "wraps": 132, "upper_trial": 136}
+{"condition": "fixed_linear_feasibility", "status": 9, "solutions": 0, "objective": null, "bound": 0.0, "seconds": 90.00030899047852, "limit": 90, "settings": null}
+{"condition": "production_quadratic", "status": 3, "solutions": 0, "objective": null, "bound": null, "seconds": 5.168395042419434, "limit": 30, "settings": null}
+{"condition": "quadratic_without_presolve", "status": 9, "solutions": 0, "objective": null, "bound": 1385236.107506701, "seconds": 30.005873203277588, "limit": 30, "settings": {"Presolve": 0}}
