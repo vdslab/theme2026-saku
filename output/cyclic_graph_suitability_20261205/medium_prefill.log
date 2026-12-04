@@ -1,0 +1,5 @@
+1 40 confirm-random-50-2-100-torus ok
+2 40 confirm-scc_chain-50-2-100-torus ok
+3 40 confirm-ws_ring-50-2-100-torus ok
+4 40 confirm-ws_random-50-2-100-torus ok
+40 40 confirm-ws_random-50-4-103-torus ok

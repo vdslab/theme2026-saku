@@ -1,0 +1,2 @@
+family,cohort,nodes,edges,seed,witness_length,largest_scc_fraction,case,method,status,stage
+ws_ring,scale,500,1000,201,254,1.0,scale-ws_ring-500-2-201,torus,solver_timeout_no_incumbent,balance

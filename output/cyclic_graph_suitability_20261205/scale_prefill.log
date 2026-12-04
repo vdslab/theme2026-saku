@@ -1,0 +1,5 @@
+1 16 scale-random-500-2-200-dot ok
+2 16 scale-scc_chain-500-2-200-dot tool_timeout
+3 16 scale-random-500-2-200-radial worker_timeout
+4 16 scale-planted_cycle-500-2-200-dot tool_timeout
+16 16 scale-ws_random-500-2-201-radial worker_timeout

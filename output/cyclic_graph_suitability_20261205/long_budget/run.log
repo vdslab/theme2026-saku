@@ -1,0 +1,7 @@
+6 inputs, 6 independent workers, jobs=1
+1/6 workers in 222.1s
+2/6 workers in 404.2s
+3/6 workers in 578.3s
+4/6 workers in 757.9s
+5/6 workers in 908.6s
+6/6 workers in 1808.7s

@@ -1,0 +1,14 @@
+case,cohort,family,nodes,disposition,kind,layers,model,status,solutions,objective,bound,gap,seconds,gurobi_runtime,limit,attempt,variables,constraints,nodes_explored,final
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,500,Torus_Minimize_Torus_Edges,9,10,12.0,6.0,0.5,20.01094375003595,20.010118007659912,20.0,1,1500,3500,5768.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,250,Torus_Minimize_Torus_Edges,9,10,12.0,7.0,0.4166666666666667,20.00088800000958,20.000123023986816,20.0,1,1500,3500,6854.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,375,Torus_Minimize_Torus_Edges,9,10,10.0,8.0,0.2,20.00119658303447,20.000285148620605,20.0,1,1500,3500,5630.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,438,Torus_Minimize_Torus_Edges,9,10,11.0,5.0,0.5454545454545454,20.00170941709075,20.000232934951782,20.0,1,1500,3500,8607.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,469,Torus_Minimize_Torus_Edges,9,10,11.0,4.0,0.6363636363636364,20.00191566697322,20.00102996826172,20.0,1,1500,3500,10202.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,469,Torus_Minimize_Torus_Edges,9,10,10.0,6.0,0.4,150.00110937503632,150.00127601623535,150.0,2,1500,3500,92894.0,True
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,485,Torus_Minimize_Torus_Edges,9,10,10.0,4.0,0.6,20.001021416974254,20.000185012817383,20.0,1,1500,3500,8345.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,477,Torus_Minimize_Torus_Edges,9,10,11.0,5.0,0.5454545454545454,20.00199462508317,20.00055193901062,20.0,1,1500,3500,8778.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,473,Torus_Minimize_Torus_Edges,9,10,10.0,5.0,0.5,20.001704500056803,20.000158071517944,20.0,1,1500,3500,8056.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,471,Torus_Minimize_Torus_Edges,9,10,13.0,6.0,0.5384615384615384,20.001927207922563,20.00021505355835,20.0,1,1500,3500,6664.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_incumbent,search,470,Torus_Minimize_Torus_Edges,9,10,11.0,6.0,0.45454545454545453,20.002219207934104,20.000524044036865,20.0,1,1500,3500,7111.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_no_incumbent,balance,,Torus_Balance_DiffSquare,9,0,,4312.2434646978945,,20.00164216698613,20.000788927078247,20.0,1,1500,3501,535.0,False
+scale-ws_ring-500-2-201,scale,ws_ring,500,timeout_no_incumbent,balance,,Torus_Balance_DiffSquare,9,0,,13480.565018671245,,150.00970024999697,150.00971007347107,150.0,2,1500,3501,3599.0,True
