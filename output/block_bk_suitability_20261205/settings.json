@@ -1,0 +1,14 @@
+{
+  "phase": "main",
+  "case_wall_seconds": 360,
+  "jobs": 7,
+  "solver_seconds": 30,
+  "local_license": false,
+  "previous_commit": "5ee4795f8573fbafb55d2e4aaf0a490d591ece31",
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "source_sha256": {
+    "experiments/run_block_bk_study.py": "bea099b709cb5a5934c16f6461891c919f5e26bdc3f44670b409d83ba9a4018d",
+    "experiments/torus_study/block_bk.py": "c6901cf4c131d3c0ea484faadbcc0ed23e782b26ce4454266fb82a4f065baadc"
+  }
+}
