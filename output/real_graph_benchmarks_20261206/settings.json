@@ -1,0 +1,15 @@
+{
+  "revision": "c9f60bc76cd0fa13224d0fb6273dbfbab44f1b26",
+  "license": "local",
+  "solver_seconds": 8,
+  "wall_seconds": 65,
+  "jobs": 4,
+  "python": "3.13.0 (main, Oct 12 2024, 20:48:57) [Clang 16.0.0 (clang-1600.0.26.3)]",
+  "networkx": "3.6.1",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "dot": "dot - graphviz version 16.1.1 (20261108.1752)"
+}
