@@ -1,0 +1,26 @@
+confirm-ws_ring-20-2-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_ring-20-2-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_ring-50-2-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_ring-50-2-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_ring-20-4-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_ring-20-4-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_random-20-2-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_random-20-2-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_ring-50-4-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_ring-50-4-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_random-20-4-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_random-50-2-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_random-20-4-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-scc_chain-20-2-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-scc_chain-20-2-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-ws_random-50-2-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-scc_chain-20-4-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-scc_chain-20-4-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-scc_chain-50-2-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-scc_chain-50-2-100 {'cylinder': 'ok', 'torus': 'ok'}
+confirm-ws_random-50-4-100 {'cylinder': 'ok', 'torus': 'ok'}
+tfl-circle-hammersmith-city-outbound {'cylinder': 'ok', 'torus': 'ok', 'dot': 'ok'}
+confirm-ws_random-50-4-101 {'torus': 'ok', 'cylinder': 'ok'}
+confirm-scc_chain-50-4-100 {'cylinder': 'no_assignment', 'torus': 'no_assignment'}
+confirm-scc_chain-50-4-101 {'torus': 'ok', 'cylinder': 'ok'}
+最適化失敗: 時間切れ（実行可能解なし） (status=9)

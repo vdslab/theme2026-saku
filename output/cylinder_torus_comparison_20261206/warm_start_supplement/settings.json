@@ -1,0 +1,39 @@
+{
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "dot": "dot - graphviz version 16.1.1 (20261108.1752)",
+  "workers": 1,
+  "model_limit_seconds": 60,
+  "post_layering_limit_seconds": 300,
+  "license": "WLS",
+  "solver_threads": 1,
+  "solver_seed": 0,
+  "warm_start": true,
+  "torus": {
+    "balance_method": "diff_square",
+    "rounds": 5,
+    "coordinate_method": "brandes_koepf_blocks_unsplit",
+    "coordinate_bend_weight": 0.0,
+    "optimize_seams": true,
+    "unwind_levels": true,
+    "sifting_method": "global",
+    "algo2": false,
+    "seam_method": "joint"
+  },
+  "cylinder": {
+    "balance_method": "diff_square",
+    "rounds": 5,
+    "coordinate_method": "brandes_koepf_blocks_unsplit",
+    "coordinate_bend_weight": 0.0,
+    "optimize_seams": false,
+    "unwind_levels": false,
+    "sifting_method": "global",
+    "algo2": false,
+    "seam_method": "joint"
+  }
+}

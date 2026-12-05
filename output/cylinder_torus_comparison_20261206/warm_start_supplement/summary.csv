@@ -1,0 +1,5 @@
+family,total,paired,cylinder_completed,torus_completed,certified_pairs,crossings_decrease,crossings_equal,crossings_increase,torus_legacy,median_delta_geometric_crossings,median_delta_y_seam_edges,median_delta_y_seam_fraction,median_delta_y_seam_events,median_delta_x_seam_edges,median_delta_bends,median_delta_fundamental_area,median_delta_layout_seconds
+ws_ring,0,0,0,0,0,0,0,0,0,,,,,,,,
+ws_random,0,0,0,0,0,0,0,0,0,,,,,,,,
+scc_chain,1,1,1,1,1,1,0,0,0,-387,19,0.095,19,0,1,-147.0,39.44183608482126
+real,0,0,0,0,0,0,0,0,0,,,,,,,,
