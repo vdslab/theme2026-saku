@@ -1,0 +1,18 @@
+{
+  "machine": "arm64",
+  "python": "3.13.0",
+  "boundary_repeats": 5,
+  "greedy_restarts": 8,
+  "restart_seed": 0,
+  "timeout_seconds": 120,
+  "rounds": 5,
+  "coordinate_method": "brandes_koepf_blocks_unsplit",
+  "smoke": false,
+  "preparation_timeout_seconds": 360,
+  "batches": [
+    {
+      "previous_cases": 59,
+      "prepare_workers": 8
+    }
+  ]
+}

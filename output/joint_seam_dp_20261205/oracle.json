@@ -1,0 +1,921 @@
+{
+  "checks": [
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 0,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 1,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        4
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 2,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        4
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 3,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 4,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        2
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 5,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 6,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        2
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 7,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        5
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 8,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        2
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 2,
+      "seed": 9,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 0,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        12
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 1,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        8
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 2,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        6
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 3,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        8
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 4,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        9
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 5,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        7
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 6,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        11
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 7,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        13
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 8,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        8
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 3,
+      "seed": 9,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        8
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 0,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 0,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        14
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 1,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 1,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        11
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 2,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 2,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        10
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 3,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 3,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        11
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 4,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 4,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        12
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 5,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 5,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        9
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 6,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 6,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        14
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 7,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 7,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        15
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 8,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 8,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        15
+      ]
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 9,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 4,
+      "width": 4,
+      "seed": 9,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        14
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 0,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 1,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        4
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 2,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        5
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 3,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        5
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 4,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 5,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 6,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        5
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 7,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        5
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 8,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        5
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 2,
+      "seed": 9,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        3
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 0,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        14
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 1,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        14
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 2,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        8
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 3,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        12
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 4,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        12
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 5,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        9
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 6,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        16
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 7,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        12
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 8,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        11
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 3,
+      "seed": 9,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        15
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 0,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 0,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        19
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 1,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 1,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        18
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 2,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 2,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        14
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 3,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 3,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        22
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 4,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 4,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        15
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 5,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 5,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        16
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 6,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 6,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        18
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 7,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 7,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        18
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 8,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 8,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        16
+      ]
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 9,
+      "configured_feasible": false,
+      "optimum": null
+    },
+    {
+      "layers": 5,
+      "width": 4,
+      "seed": 9,
+      "configured_feasible": true,
+      "optimum": [
+        0,
+        18
+      ]
+    }
+  ],
+  "examples": {
+    "strict_trap": {
+      "strips": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            -1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      ],
+      "tables": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "costs": {
+        "000": 1,
+        "001": 2,
+        "010": 3,
+        "011": 2,
+        "100": 2,
+        "101": 2,
+        "110": 2,
+        "111": 0
+      },
+      "unwind": 1,
+      "greedy": 1,
+      "joint": 0
+    },
+    "odd_cycle": {
+      "strips": [
+        [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      ],
+      "tables": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "costs": {
+        "000": 3,
+        "001": 1,
+        "010": 1,
+        "011": 1,
+        "100": 1,
+        "101": 1,
+        "110": 1,
+        "111": 3
+      },
+      "unwind": 3,
+      "greedy": 1,
+      "joint": 1
+    }
+  }
+}
