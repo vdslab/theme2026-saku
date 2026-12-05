@@ -1,0 +1,242 @@
+{
+  "all": {
+    "inputs": 48,
+    "pairs": 48,
+    "reference_matches": 96,
+    "median_seconds_ratio": 0.909229353759813,
+    "dummy_nodes": {
+      "median_delta": -2.0,
+      "decreased": 29,
+      "tied": 18,
+      "increased": 1
+    },
+    "span_square_sum": {
+      "median_delta": -14.0,
+      "decreased": 32,
+      "tied": 16,
+      "increased": 0
+    },
+    "initial_crossings": {
+      "median_delta": 0.0,
+      "decreased": 19,
+      "tied": 16,
+      "increased": 13
+    },
+    "final_crossings": {
+      "median_delta": 0.0,
+      "decreased": 20,
+      "tied": 14,
+      "increased": 14
+    },
+    "scored_positions": {
+      "median_delta": -2.0,
+      "decreased": 24,
+      "tied": 13,
+      "increased": 11
+    },
+    "rounds": {
+      "median_delta": 0.0,
+      "decreased": 15,
+      "tied": 26,
+      "increased": 7
+    },
+    "sifting_seconds": {
+      "median_delta": -0.0029568125610239804,
+      "decreased": 30,
+      "tied": 0,
+      "increased": 18
+    }
+  },
+  "dag": {
+    "inputs": 12,
+    "pairs": 12,
+    "reference_matches": 24,
+    "median_seconds_ratio": 0.9277960039238092,
+    "dummy_nodes": {
+      "median_delta": -2.5,
+      "decreased": 9,
+      "tied": 2,
+      "increased": 1
+    },
+    "span_square_sum": {
+      "median_delta": -17.0,
+      "decreased": 11,
+      "tied": 1,
+      "increased": 0
+    },
+    "initial_crossings": {
+      "median_delta": 0.0,
+      "decreased": 5,
+      "tied": 2,
+      "increased": 5
+    },
+    "final_crossings": {
+      "median_delta": 0.0,
+      "decreased": 5,
+      "tied": 2,
+      "increased": 5
+    },
+    "scored_positions": {
+      "median_delta": 4.5,
+      "decreased": 5,
+      "tied": 1,
+      "increased": 6
+    },
+    "rounds": {
+      "median_delta": 0.0,
+      "decreased": 3,
+      "tied": 6,
+      "increased": 3
+    },
+    "sifting_seconds": {
+      "median_delta": 0.002552768972236663,
+      "decreased": 6,
+      "tied": 0,
+      "increased": 6
+    }
+  },
+  "random": {
+    "inputs": 12,
+    "pairs": 12,
+    "reference_matches": 24,
+    "median_seconds_ratio": 0.7614088701701144,
+    "dummy_nodes": {
+      "median_delta": -4.5,
+      "decreased": 10,
+      "tied": 2,
+      "increased": 0
+    },
+    "span_square_sum": {
+      "median_delta": -34.0,
+      "decreased": 10,
+      "tied": 2,
+      "increased": 0
+    },
+    "initial_crossings": {
+      "median_delta": -1.5,
+      "decreased": 6,
+      "tied": 3,
+      "increased": 3
+    },
+    "final_crossings": {
+      "median_delta": -1.0,
+      "decreased": 7,
+      "tied": 2,
+      "increased": 3
+    },
+    "scored_positions": {
+      "median_delta": -207.0,
+      "decreased": 9,
+      "tied": 2,
+      "increased": 1
+    },
+    "rounds": {
+      "median_delta": -0.5,
+      "decreased": 6,
+      "tied": 5,
+      "increased": 1
+    },
+    "sifting_seconds": {
+      "median_delta": -0.019735166511964053,
+      "decreased": 10,
+      "tied": 0,
+      "increased": 2
+    }
+  },
+  "scc_chain": {
+    "inputs": 12,
+    "pairs": 12,
+    "reference_matches": 24,
+    "median_seconds_ratio": 0.8062624149057138,
+    "dummy_nodes": {
+      "median_delta": -3.5,
+      "decreased": 10,
+      "tied": 2,
+      "increased": 0
+    },
+    "span_square_sum": {
+      "median_delta": -30.5,
+      "decreased": 11,
+      "tied": 1,
+      "increased": 0
+    },
+    "initial_crossings": {
+      "median_delta": -11.5,
+      "decreased": 8,
+      "tied": 2,
+      "increased": 2
+    },
+    "final_crossings": {
+      "median_delta": -1.0,
+      "decreased": 6,
+      "tied": 1,
+      "increased": 5
+    },
+    "scored_positions": {
+      "median_delta": -164.5,
+      "decreased": 9,
+      "tied": 1,
+      "increased": 2
+    },
+    "rounds": {
+      "median_delta": -0.5,
+      "decreased": 6,
+      "tied": 3,
+      "increased": 3
+    },
+    "sifting_seconds": {
+      "median_delta": -0.01779610407538712,
+      "decreased": 11,
+      "tied": 0,
+      "increased": 1
+    }
+  },
+  "watts_strogatz": {
+    "inputs": 12,
+    "pairs": 12,
+    "reference_matches": 24,
+    "median_seconds_ratio": 1.0079240657271877,
+    "dummy_nodes": {
+      "median_delta": 0.0,
+      "decreased": 0,
+      "tied": 12,
+      "increased": 0
+    },
+    "span_square_sum": {
+      "median_delta": 0.0,
+      "decreased": 0,
+      "tied": 12,
+      "increased": 0
+    },
+    "initial_crossings": {
+      "median_delta": 0.0,
+      "decreased": 0,
+      "tied": 9,
+      "increased": 3
+    },
+    "final_crossings": {
+      "median_delta": 0.0,
+      "decreased": 2,
+      "tied": 9,
+      "increased": 1
+    },
+    "scored_positions": {
+      "median_delta": 0.0,
+      "decreased": 1,
+      "tied": 9,
+      "increased": 2
+    },
+    "rounds": {
+      "median_delta": 0.0,
+      "decreased": 0,
+      "tied": 12,
+      "increased": 0
+    },
+    "sifting_seconds": {
+      "median_delta": 1.3708486221730709e-05,
+      "decreased": 3,
+      "tied": 0,
+      "increased": 9
+    }
+  }
+}
