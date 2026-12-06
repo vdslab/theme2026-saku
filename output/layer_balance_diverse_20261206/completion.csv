@@ -1,0 +1,55 @@
+group,value,method,attempted,search_ok,search_certified,allocation_ok,allocation_certified,drawing_ok,allocation_statuses,drawing_statuses
+all,all,diff,107,107,103,107,102,68,{'ok': 107},"{'ok': 68, 'timeout': 39}"
+all,all,diff_square,107,107,103,107,95,66,{'ok': 107},"{'ok': 66, 'timeout': 41}"
+cohort,synthetic,diff,84,84,80,84,79,50,{'ok': 84},"{'ok': 50, 'timeout': 34}"
+cohort,synthetic,diff_square,84,84,80,84,72,48,{'ok': 84},"{'ok': 48, 'timeout': 36}"
+family,dag,diff,12,12,12,12,12,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+family,dag,diff_square,12,12,12,12,12,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+nodes,20,diff,34,34,34,34,34,34,{'ok': 34},{'ok': 34}
+nodes,20,diff_square,34,34,34,34,34,33,{'ok': 34},"{'ok': 33, 'timeout': 1}"
+has_cycle,False,diff,24,24,24,24,24,18,{'ok': 24},"{'ok': 18, 'timeout': 6}"
+has_cycle,False,diff_square,24,24,24,24,24,18,{'ok': 24},"{'ok': 18, 'timeout': 6}"
+synthetic_density,2.0,diff,42,42,42,42,42,33,{'ok': 42},"{'ok': 33, 'timeout': 9}"
+synthetic_density,2.0,diff_square,42,42,42,42,40,32,{'ok': 42},"{'ok': 32, 'timeout': 10}"
+synthetic_density,4.0,diff,42,42,38,42,37,17,{'ok': 42},"{'ok': 17, 'timeout': 25}"
+synthetic_density,4.0,diff_square,42,42,38,42,32,16,{'ok': 42},"{'ok': 16, 'timeout': 26}"
+nodes,40,diff,28,28,28,28,27,17,{'ok': 28},"{'ok': 17, 'timeout': 11}"
+nodes,40,diff_square,28,28,28,28,26,17,{'ok': 28},"{'ok': 17, 'timeout': 11}"
+nodes,70,diff,28,28,24,28,24,5,{'ok': 28},"{'timeout': 23, 'ok': 5}"
+nodes,70,diff_square,28,28,24,28,18,4,{'ok': 28},"{'timeout': 24, 'ok': 4}"
+family,random,diff,12,12,10,12,9,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+family,random,diff_square,12,12,10,12,8,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+has_cycle,True,diff,83,83,79,83,78,50,{'ok': 83},"{'ok': 50, 'timeout': 33}"
+has_cycle,True,diff_square,83,83,79,83,71,48,{'ok': 83},"{'ok': 48, 'timeout': 35}"
+family,scc_chain,diff,12,12,12,12,12,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+family,scc_chain,diff_square,12,12,12,12,12,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+family,ws_ring,diff,12,12,12,12,11,10,{'ok': 12},"{'ok': 10, 'timeout': 2}"
+family,ws_ring,diff_square,12,12,12,12,10,10,{'ok': 12},"{'ok': 10, 'timeout': 2}"
+family,ws_random,diff,12,12,12,12,11,7,{'ok': 12},"{'ok': 7, 'timeout': 5}"
+family,ws_random,diff_square,12,12,12,12,11,5,{'ok': 12},"{'ok': 5, 'timeout': 7}"
+family,eulerian,diff,12,12,10,12,12,9,{'ok': 12},"{'ok': 9, 'timeout': 3}"
+family,eulerian,diff_square,12,12,10,12,11,9,{'ok': 12},"{'ok': 9, 'timeout': 3}"
+family,hub,diff,12,12,12,12,12,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+family,hub,diff_square,12,12,12,12,8,6,{'ok': 12},"{'ok': 6, 'timeout': 6}"
+cohort,real,diff,11,11,11,11,11,6,{'ok': 11},"{'ok': 6, 'timeout': 5}"
+cohort,real,diff_square,11,11,11,11,11,6,{'ok': 11},"{'ok': 6, 'timeout': 5}"
+family,sampson,diff,3,3,3,3,3,3,{'ok': 3},{'ok': 3}
+family,sampson,diff_square,3,3,3,3,3,3,{'ok': 3},{'ok': 3}
+nodes,18,diff,3,3,3,3,3,3,{'ok': 3},{'ok': 3}
+nodes,18,diff_square,3,3,3,3,3,3,{'ok': 3},{'ok': 3}
+family,UKfaculty,diff,4,4,4,4,4,2,{'ok': 4},"{'timeout': 2, 'ok': 2}"
+family,UKfaculty,diff_square,4,4,4,4,4,2,{'ok': 4},"{'timeout': 2, 'ok': 2}"
+nodes,14,diff,8,8,8,8,8,3,{'ok': 8},"{'timeout': 5, 'ok': 3}"
+nodes,14,diff_square,8,8,8,8,8,3,{'ok': 8},"{'timeout': 5, 'ok': 3}"
+family,macaque,diff,4,4,4,4,4,1,{'ok': 4},"{'timeout': 3, 'ok': 1}"
+family,macaque,diff_square,4,4,4,4,4,1,{'ok': 4},"{'timeout': 3, 'ok': 1}"
+cohort,benchmark,diff,12,12,12,12,12,12,{'ok': 12},{'ok': 12}
+cohort,benchmark,diff_square,12,12,12,12,12,12,{'ok': 12},{'ok': 12}
+family,att,diff,4,4,4,4,4,4,{'ok': 4},{'ok': 4}
+family,att,diff_square,4,4,4,4,4,4,{'ok': 4},{'ok': 4}
+nodes,12,diff,6,6,6,6,6,6,{'ok': 6},{'ok': 6}
+nodes,12,diff_square,6,6,6,6,6,6,{'ok': 6},{'ok': 6}
+family,dagmar,diff,4,4,4,4,4,4,{'ok': 4},{'ok': 4}
+family,dagmar,diff_square,4,4,4,4,4,4,{'ok': 4},{'ok': 4}
+family,rome,diff,4,4,4,4,4,4,{'ok': 4},{'ok': 4}
+family,rome,diff_square,4,4,4,4,4,4,{'ok': 4},{'ok': 4}

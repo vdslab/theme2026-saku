@@ -1,0 +1,112 @@
+  1/107 dag-20-2-1 ok ok/ok ok/ok
+  2/107 dag-20-2-0 ok ok/ok ok/ok
+  3/107 dag-20-4-1 ok ok/ok ok/ok
+  4/107 dag-20-4-0 ok ok/ok ok/ok
+  5/107 dag-40-2-0 ok ok/ok ok/ok
+  6/107 dag-40-2-1 ok ok/ok ok/ok
+  7/107 dag-40-4-0 ok ok/timeout ok/timeout
+  8/107 dag-40-4-1 ok ok/timeout ok/timeout
+  9/107 dag-70-2-0 ok ok/timeout ok/timeout
+ 10/107 dag-70-2-1 ok ok/timeout ok/timeout
+ 11/107 dag-70-4-0 ok ok/timeout ok/timeout
+ 12/107 random-20-2-0 ok ok/ok ok/ok
+ 13/107 random-20-2-1 ok ok/ok ok/ok
+ 14/107 dag-70-4-1 ok ok/timeout ok/timeout
+ 15/107 random-20-4-0 ok ok/ok ok/ok
+experiments/run_layer_balance_diverse.py:230: UserWarning: 同時境界最適化の切れ目では分割なしBKの層内順序制約が循環したため、ダミー同士の境界通過が0本になる従来方式を適用しました。
+  result = pipeline.run_pipeline(graph, CONFIG)
+ 16/107 random-20-4-1 ok ok/ok ok/ok
+ 17/107 random-40-2-0 ok ok/ok ok/ok
+ 18/107 random-40-2-1 ok ok/ok ok/ok
+ 19/107 random-40-4-0 ok ok/timeout ok/timeout
+ 20/107 random-40-4-1 ok ok/timeout ok/timeout
+ 21/107 random-70-2-0 ok ok/timeout ok/timeout
+ 22/107 random-70-2-1 ok ok/timeout ok/timeout
+ 23/107 random-70-4-0 ok ok/timeout ok/timeout
+ 24/107 scc_chain-20-2-0 ok ok/ok ok/ok
+ 25/107 random-70-4-1 ok ok/timeout ok/timeout
+ 26/107 scc_chain-20-2-1 ok ok/ok ok/ok
+ 27/107 scc_chain-20-4-1 ok ok/ok ok/ok
+ 28/107 scc_chain-20-4-0 ok ok/ok ok/ok
+ 29/107 scc_chain-40-2-0 ok ok/ok ok/ok
+ 30/107 scc_chain-40-2-1 ok ok/ok ok/ok
+ 31/107 scc_chain-40-4-1 ok ok/timeout ok/timeout
+ 32/107 scc_chain-40-4-0 ok ok/timeout ok/timeout
+ 33/107 scc_chain-70-2-0 ok ok/timeout ok/timeout
+ 34/107 scc_chain-70-2-1 ok ok/timeout ok/timeout
+ 35/107 scc_chain-70-4-0 ok ok/timeout ok/timeout
+ 36/107 ws_ring-20-2-0 ok ok/ok ok/ok
+ 37/107 ws_ring-20-2-1 ok ok/ok ok/ok
+ 38/107 scc_chain-70-4-1 ok ok/timeout ok/timeout
+ 39/107 ws_ring-20-4-0 ok ok/ok ok/ok
+ 40/107 ws_ring-40-2-0 ok ok/ok ok/ok
+ 41/107 ws_ring-40-2-1 ok ok/ok ok/ok
+ 42/107 ws_ring-20-4-1 ok ok/ok ok/ok
+ 43/107 ws_ring-40-4-0 ok ok/ok ok/ok
+ 44/107 ws_ring-70-2-0 ok ok/ok ok/ok
+ 45/107 ws_ring-40-4-1 ok ok/ok ok/ok
+ 46/107 ws_ring-70-2-1 ok ok/ok ok/ok
+ 47/107 ws_ring-70-4-0 ok ok/timeout ok/timeout
+ 48/107 ws_random-20-2-0 ok ok/ok ok/ok
+ 49/107 ws_ring-70-4-1 ok ok/timeout ok/timeout
+ 50/107 ws_random-20-2-1 ok ok/ok ok/ok
+ 51/107 ws_random-20-4-1 ok ok/ok ok/ok
+ 52/107 ws_random-40-2-0 ok ok/ok ok/ok
+ 53/107 ws_random-20-4-0 ok ok/ok ok/timeout
+ 54/107 ws_random-40-2-1 ok ok/ok ok/ok
+ 55/107 ws_random-40-4-1 ok ok/timeout ok/timeout
+ 56/107 ws_random-40-4-0 ok ok/timeout ok/timeout
+ 57/107 ws_random-70-2-0 ok ok/ok ok/timeout
+ 58/107 ws_random-70-2-1 ok ok/timeout ok/timeout
+ 59/107 ws_random-70-4-0 ok ok/timeout ok/timeout
+ 60/107 eulerian-20-2-0 ok ok/ok ok/ok
+ 61/107 eulerian-20-2-1 ok ok/ok ok/ok
+ 62/107 eulerian-20-4-0 ok ok/ok ok/ok
+ 63/107 eulerian-20-4-1 ok ok/ok ok/ok
+ 64/107 eulerian-40-2-0 ok ok/ok ok/ok
+ 65/107 ws_random-70-4-1 ok ok/timeout ok/timeout
+ 66/107 eulerian-40-2-1 ok ok/ok ok/ok
+ 67/107 eulerian-40-4-0 ok ok/ok ok/ok
+ 68/107 eulerian-70-2-0 ok ok/ok ok/ok
+ 69/107 eulerian-70-2-1 ok ok/ok ok/ok
+ 70/107 eulerian-40-4-1 ok ok/timeout ok/timeout
+ 71/107 eulerian-70-4-0 ok ok/timeout ok/timeout
+ 72/107 hub-20-2-0 ok ok/ok ok/ok
+ 73/107 hub-20-2-1 ok ok/ok ok/ok
+ 74/107 eulerian-70-4-1 ok ok/timeout ok/timeout
+ 75/107 hub-20-4-0 ok ok/ok ok/ok
+ 76/107 hub-20-4-1 ok ok/ok ok/ok
+ 77/107 hub-40-2-0 ok ok/ok ok/ok
+ 78/107 hub-40-2-1 ok ok/ok ok/ok
+ 79/107 hub-40-4-0 ok ok/timeout ok/timeout
+ 80/107 hub-40-4-1 ok ok/timeout ok/timeout
+ 81/107 hub-70-2-0 ok ok/timeout ok/timeout
+ 82/107 hub-70-2-1 ok ok/timeout ok/timeout
+ 83/107 hub-70-4-0 ok ok/timeout ok/timeout
+ 84/107 sampson-time-1 ok ok/ok ok/ok
+experiments/run_layer_balance_diverse.py:230: UserWarning: 同時境界最適化の切れ目では分割なしBKの層内順序制約が循環したため、ダミー同士の境界通過が0本になる従来方式を適用しました。
+  result = pipeline.run_pipeline(graph, CONFIG)
+ 85/107 sampson-time-2 ok ok/ok ok/ok
+ 86/107 hub-70-4-1 ok ok/timeout ok/timeout
+ 87/107 sampson-time-3 ok ok/ok ok/ok
+ 88/107 UKfaculty-induced-0 ok ok/timeout ok/timeout
+ 89/107 UKfaculty-induced-1 ok ok/timeout ok/timeout
+ 90/107 UKfaculty-induced-2 ok ok/ok ok/ok
+ 91/107 UKfaculty-induced-3 ok ok/ok ok/ok
+ 92/107 macaque-induced-0 ok ok/timeout ok/timeout
+ 93/107 macaque-induced-1 ok ok/timeout ok/timeout
+ 94/107 macaque-induced-3 ok ok/ok ok/ok
+ 95/107 att-g.12.111.graphml ok ok/ok ok/ok
+ 96/107 att-g.12.94.graphml ok ok/ok ok/ok
+ 97/107 att-g.20.45.graphml ok ok/ok ok/ok
+ 98/107 macaque-induced-2 ok ok/timeout ok/timeout
+ 99/107 dagmar-g.12.1.graphml ok ok/ok ok/ok
+100/107 dagmar-g.12.9.graphml ok ok/ok ok/ok
+101/107 dagmar-g.20.3.graphml ok ok/ok ok/ok
+102/107 dagmar-g.20.6.graphml ok ok/ok ok/ok
+103/107 rome-grafo1001.12.graphml ok ok/ok ok/ok
+104/107 rome-grafo1020.12.graphml ok ok/ok ok/ok
+105/107 rome-grafo1002.20.graphml ok ok/ok ok/ok
+106/107 rome-grafo1007.20.graphml ok ok/ok ok/ok
+107/107 att-g.20.46.graphml ok ok/ok ok/ok
+Completed 107 inputs in 579.7 s
