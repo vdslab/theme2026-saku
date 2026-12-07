@@ -15,10 +15,20 @@ def optimize_barycenter(
     layer_count: int,
     w: Weights,
     lam: dict[Edge, int],
+    *,
+    initial_assignment: LayerAssignmentResult | None = None,
 ) -> LayerAssignmentResult:
     """diffの初期解から、元と同じ反復・補正で重心を整える。"""
     max_layer_bound = layer_count - 1
-    initial = optimize_diff(V, A, torus_count, layer_count, w, lam)
+    initial = optimize_diff(
+        V,
+        A,
+        torus_count,
+        layer_count,
+        w,
+        lam,
+        initial_assignment=initial_assignment,
+    )
     if not initial.node_to_layer:
         return initial
     y_val, t_val = initial.node_to_layer, initial.torus_flags

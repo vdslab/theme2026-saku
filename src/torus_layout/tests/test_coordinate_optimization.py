@@ -85,10 +85,10 @@ def test_empty_and_invalid_inputs(method):
 
 
 def test_pipeline_selects_optimizer(local_solver, monkeypatch):
-    from torus_layout.layering.balance import diff_square
+    from torus_layout.layering.balance import diff, diff_square
     from torus_layout.layering import minimize_wraps
     from torus_layout.pipeline import run_pipeline
-    for module in (optimization, diff_square, minimize_wraps):
+    for module in (optimization, diff, diff_square, minimize_wraps):
         monkeypatch.setattr(module, 'create_gurobi_env', local_solver)
     result = run_pipeline(Graph((0, 1, 2), ((0, 1), (1, 2), (2, 0))))
     assert result is not None

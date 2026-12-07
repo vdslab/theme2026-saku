@@ -14,7 +14,7 @@ DEFAULT_REWIRING_PROBABILITY: Final = 0.1
 DEFAULT_OUTPUT_DIR: Final = "output/torus_layout"
 
 # パイプライン・階層割当・交差削減・座標割当。
-DEFAULT_BALANCE_METHOD: Final = "diff_square"
+DEFAULT_BALANCE_METHOD: Final = "diff"
 DEFAULT_ROUNDS: Final = 5
 DEFAULT_SIFTING_METHOD: Final = "global"
 DEFAULT_COORDINATE_METHOD: Final = "brandes_koepf_blocks_unsplit"
