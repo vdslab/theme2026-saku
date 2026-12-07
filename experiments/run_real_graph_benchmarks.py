@@ -264,6 +264,8 @@ def run_case(row, folder, args):
             method = "dot" if "torus" in previous else "torus"
             previous[method] = {"status": type(error).__name__}
             write_json(result, previous)
+    if log.stat().st_size == 0:
+        log.unlink()
     data = json.loads(result.read_text())
     print(name, data["torus"]["status"], data.get("dot", {}).get("status", "skipped"), flush=True)
     return data
