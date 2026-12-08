@@ -1,0 +1,5 @@
+case_id,family,rewire_p,nodes,density,edges,seed,torus_status,stop_stage,seam_method_used,model_layers,used_layers,dummy_nodes,segments,max_layer_width,search_seconds,balance_seconds,subdivision_seconds,sifting_seconds,seam_dp_seconds,coordinate_seconds,total_torus_seconds,peak_rss_mib,dot_status,dot_seconds,radial_status,radial_seconds,detail,dot_detail,radial_detail
+random-100-2-4002,random,,100,2,200,4002,ok,completed,joint,21,21,533,733,45,9.770894,2.892869,0.000467,33.272612,0.051706,0.023837,46.012546,111.92,ok,0.21876,ok,8.379522,,,
+dag-100-2-4002,dag,,100,2,200,4002,ok,completed,joint,11,11,176,376,65,0.261455,0.027199,0.000346,35.238751,0.024273,0.012954,35.565183,113.33,ok,0.150701,ok,7.553865,,,
+ws_ring-100-2-4003,ws_ring,,100,2,200,4003,ok,completed,joint,64,64,800,1000,18,2.701188,1.687224,0.000484,12.0914,0.031615,0.030783,16.54287,114.05,ok,0.187947,ok,1.672351,,,
+scc_chain-100-2-4003,scc_chain,,100,2,200,4003,ok,completed,joint,13,13,363,563,51,0.356001,1.869941,0.000322,38.617707,0.042593,0.019272,40.906006,116.55,ok,0.205977,ok,7.456593,,,

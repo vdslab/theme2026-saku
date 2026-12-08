@@ -1,0 +1,7 @@
+{
+  "python": "3.13.0",
+  "gurobi": "13.0.0",
+  "solve_seconds": 15.0,
+  "smoke": false,
+  "command": "experiments/run_paper_coordinates_comparison.py --output output/paper_coordinates_comparison_20261209"
+}

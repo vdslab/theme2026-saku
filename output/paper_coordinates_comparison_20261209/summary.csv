@@ -1,0 +1,8 @@
+method,ok,total,median_crossings,median_bends,median_sharp_bends_45,median_long_cum_angle,median_inner_horiz_ratio,median_norm_length,median_area,median_coord_ms
+uniform,40,40,28.5,58.5,37.0,119.3728,0.3926,13.5345,172.0,0.0272
+brandes_koepf,40,40,28.5,48.0,34.0,99.5836,0.6877,11.2374,172.0,2.7875
+brandes_koepf_blocks,40,40,28.5,38.5,34.0,89.5539,0.9021,11.4644,172.0,14.6791
+brandes_koepf_blocks_unsplit,40,40,28.5,32.0,23.0,80.3378,1.0,11.0608,240.0,3.1166
+torus_lp,40,40,28.5,40.0,34.5,78.6485,0.7634,10.4386,172.0,17.1836
+torus_lp_bend,40,40,28.5,31.0,17.0,52.8671,0.5225,10.2329,172.0,23.5652
+torus_qp,40,40,28.5,51.0,14.5,70.379,0.0,10.1742,172.0,17.4442

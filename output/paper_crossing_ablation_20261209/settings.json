@@ -1,0 +1,6 @@
+{
+  "python": "3.13.0",
+  "gurobi": "13.0.0",
+  "smoke": false,
+  "command": "experiments/run_paper_crossing_ablation.py --output output/paper_crossing_ablation_20261209"
+}

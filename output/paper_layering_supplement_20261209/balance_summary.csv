@@ -1,0 +1,6 @@
+variant,valid_count,ok_count,total,median_span_sum,median_span_square_sum,median_max_span,median_dummies,median_crossings,median_bends,median_area,median_balance_s
+no_balance,40,40,40,172.5,848.5,9.0,102.5,34.0,37.5,285.0,0.0
+diff,40,40,40,149.5,543.5,8.0,79.5,28.5,32.0,240.0,0.0311
+diff_square,40,40,40,150.0,539.0,8.0,80.0,31.0,33.0,230.5,0.046
+qp,40,40,40,150.5,540.5,8.0,80.5,31.0,33.0,225.5,0.0523
+barycenter,40,40,40,149.5,543.5,8.0,79.5,28.5,32.0,250.0,0.032
