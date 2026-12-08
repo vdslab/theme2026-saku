@@ -1,8 +1,9 @@
 import pytest
-from torus_layout import Graph
+from torus_layout import Graph, constants
 from torus_layout.models import LayerAssignmentResult
 from gurobipy import GRB
 from torus_layout.layering import (
+    assign_layers,
     balance_layers,
     find_minimum_configuration,
 )
@@ -109,3 +110,84 @@ def test_balance_preserves_weighted_minimum_spans(method, local_solver, monkeypa
     assert result.node_to_layer[1] - result.node_to_layer[0] >= 2
     assert result.node_to_layer[2] - result.node_to_layer[1] >= 1
     assert not any(result.torus_flags.values())
+
+
+def test_default_balance_method_is_diff():
+    assert constants.DEFAULT_BALANCE_METHOD == "diff"
+
+
+def test_find_minimum_configuration_returns_valid_initial_assignment(local_solver, monkeypatch):
+    monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
+    graph = Graph((0, 1, 2, 3), ((0, 1), (1, 2), (2, 0), (2, 3)))
+    result = find_minimum_configuration(graph)
+    assert result.layer_count is not None and result.torus_count is not None
+    initial = result.initial_assignment
+    assert initial is not None
+    assert set(initial.node_to_layer) == set(graph.nodes)
+    assert set(initial.torus_flags) == set(graph.edges)
+    assert sum(initial.torus_flags.values()) == result.torus_count
+    for u, v in graph.edges:
+        span = initial.node_to_layer[v] - initial.node_to_layer[u] + result.layer_count * initial.torus_flags[u, v]
+        assert 1 <= span < result.layer_count
+
+
+@pytest.mark.parametrize("method,module", [("diff", diff), ("diff_square", diff_square)])
+def test_balance_sets_mip_start_from_initial_assignment(method, module, local_solver, monkeypatch):
+    monkeypatch.setattr(module, "create_gurobi_env", local_solver)
+    observed: list[tuple[dict[int, float], dict[tuple[int, int], float]]] = []
+    original_optimize = module.optimize
+
+    def capture_start(model):
+        model.update()
+        y_starts = {
+            int(var.VarName.split("[")[1].rstrip("]")): var.Start
+            for var in model.getVars()
+            if var.VarName.startswith("y[")
+        }
+        t_starts = {
+            tuple(int(part) for part in var.VarName.split("[")[1].rstrip("]").split(",")): var.Start
+            for var in model.getVars()
+            if var.VarName.startswith("t[")
+        }
+        observed.append((y_starts, t_starts))
+        original_optimize(model)
+
+    monkeypatch.setattr(module, "optimize", capture_start)
+    graph = Graph((0, 1, 2), ((0, 1), (1, 2), (2, 0)))
+    initial = LayerAssignmentResult({0: 0, 1: 1, 2: 2}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0)
+    result = balance_layers(graph, 1, 3, method, initial_assignment=initial)
+    assert set(result.node_to_layer) == {0, 1, 2}
+    assert len(observed) == 1
+    y_starts, t_starts = observed[0]
+    assert y_starts == {0: 0.0, 1: 1.0, 2: 2.0}
+    assert t_starts == {(0, 1): 0.0, (1, 2): 0.0, (2, 0): 1.0}
+
+
+def test_assign_layers_passes_warm_start_to_default_diff(local_solver, monkeypatch):
+    for module in (diff, minimize_wraps):
+        monkeypatch.setattr(module, "create_gurobi_env", local_solver)
+    starts: list[float] = []
+    original_optimize = diff.optimize
+
+    def capture_start(model):
+        model.update()
+        starts.extend(var.Start for var in model.getVars())
+        original_optimize(model)
+
+    monkeypatch.setattr(diff, "optimize", capture_start)
+    graph = Graph((0, 1, 2), ((0, 1), (1, 2), (2, 0)))
+    assigned = assign_layers(graph)
+    assert assigned is not None
+    assert starts and all(value != GRB.UNDEFINED for value in starts)
+
+
+@pytest.mark.parametrize("initial", [
+    LayerAssignmentResult({}, {}, 0.0),
+    LayerAssignmentResult({0: 0, 1: 0, 2: 1}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0),
+    LayerAssignmentResult({0: 0, 1: 1, 2: 5}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0),
+])
+def test_balance_ignores_invalid_or_empty_warm_start(initial, local_solver, monkeypatch):
+    monkeypatch.setattr(diff, "create_gurobi_env", local_solver)
+    graph = Graph((0, 1, 2), ((0, 1), (1, 2), (2, 0)))
+    result = balance_layers(graph, 1, 3, "diff", initial_assignment=initial)
+    assert set(result.node_to_layer) == {0, 1, 2}

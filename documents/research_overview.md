@@ -13,7 +13,7 @@ IEEE PacificVis 2027 の Visualization Notes（VisNotes、短報）に投稿予�
 ## 提案手法
 
 1. **階層数と折返し辺数の探索**。階層方向の境界を通る元辺数を優先し、その最小値を達成する最小の階層数を探す。理論上の正当性は対象モデルと求解の確定状態に依存する。 [定式化](torus_formulation.md) · [探索の正当性](layer_count_search_correctness.md)
-2. **階層割当とダミー挿入**。階層数と折返し辺の総数を固定し、既定の `diff_square` で周期スパンの二乗和を抑える。長辺はダミー頂点を挿入して単位スパンの線分に分割する。
+2. **階層割当とダミー挿入**。階層数と折返し辺の総数を固定し、Step 1 の探索解を warm start として渡した上で既定の `diff` で周期スパンの総和を抑える。長辺はダミー頂点を挿入して単位スパンの線分に分割する。
 3. **交差削減**。円形重心で初期層順を作り、既定の global sifting で元頂点と長辺のダミー列をブロックとして動かす。層順と層内方向の巻き数を改善するヒューリスティックである。 [現行実装の説明](../src/torus_layout/README.md)
 4. **境界と座標**。既定の `joint` で切れ目と層間の共通整数巻き補正を選び、分割なしブロック BK で座標を割り当てる。分割なし BK の層順制約が循環する場合、条件を満たせば `legacy` の切れ目を試す。 [境界処理](torus_seam_optimization.md) · [座標割当](torus_coordinate_assignment.md) · [工程順と切替条件](../src/torus_layout/pipeline.py)
 

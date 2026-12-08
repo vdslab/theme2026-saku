@@ -36,4 +36,5 @@ def find_minimum_configuration(
     return LayerSearchResult(
         best_layers, best.torus_count, perf_counter() - started,
         solver_time=solver_time, solver_status=best.status,
+        initial_assignment=best.assignment,
     )
