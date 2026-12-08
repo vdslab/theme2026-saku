@@ -34,16 +34,27 @@ PYTHONPATH=src ./theme2026-saku/bin/python -m pytest experiments/tests -q
 Gurobiを利用するテストでは、小規模問題をローカル環境で求解する既存fixtureを利用する。
 アプリケーションの `.env` やライセンス設定は変更しない。
 
-## 実験コードと放射型描画の型検査
+## Python の整形と型検査
 
-リポジトリルートを VS Code で開くと、Pylance はルートの `pyrightconfig.json` を使います。
-Pyright CLI から同じ設定で `experiments/`、`src/radial_layout/` とそれぞれのテストを検査するには、リポジトリルートで以下を実行します。
+初回はリポジトリの仮想環境に開発用ツールを導入します。
 
 ```sh
-pyright --pythonpath ./theme2026-saku/bin/python
+./theme2026-saku/bin/python -m pip install ruff pyright
 ```
 
-トーラス実装の strict 検査には [専用の設定](../src/torus_layout/README.md#型検査) を使います。
+リポジトリルートから実行します。
+
+```sh
+./scripts/format_python.sh --check
+./scripts/format_python.sh
+./scripts/check_types.sh
+```
+
+`format_python.sh` は Git が追跡する `.py` と `.pyi` を Ruff で整形します。`output/` に保存した実験コードも対象です。`--check` を付けると対象ファイルを変更せず、整形が必要なファイルを報告します。
+
+`check_types.sh` は同じ対象を Pyright の basic モードで検査し、続けて [トーラス実装専用の strict 設定](../src/torus_layout/README.md#型検査) で検査します。どちらかでエラーが見つかると終了コードは非ゼロになります。
+
+VS Code でリポジトリルートを開くと、Pylance はルートの `pyrightconfig.json` を使います。スクリプトは Git が追跡するファイルを明示的に渡すため、ルート設定の `include` より広い範囲を一度に検査できます。
 
 ## コミット前の確認
 
