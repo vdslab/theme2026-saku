@@ -1,0 +1,14 @@
+expanded_minus_bk bends 20 -10.5 14 3 3
+expanded_minus_bk mean_long_edge_turn_deg 20 -19.645180600307285 16 2 2
+expanded_minus_bk p90_long_edge_peak_deg 20 -14.177480892662025 15 4 1
+expanded_minus_bk sharp_bends 20 -9.0 15 3 2
+expanded_minus_bk total_edge_length 20 46.49303650246718 2 2 16
+expanded_minus_bk fundamental_area 20 57.5 0 2 18
+expanded_minus_bk geometric_crossings 20 0.0 0 20 0
+block_minus_expanded bends 20 -11.0 18 2 0
+block_minus_expanded mean_long_edge_turn_deg 20 -16.339163039687584 18 2 0
+block_minus_expanded p90_long_edge_peak_deg 20 -2.4505275542581586 16 3 1
+block_minus_expanded sharp_bends 20 -5.5 16 3 1
+block_minus_expanded total_edge_length 20 -1.759339402876563 11 2 7
+block_minus_expanded fundamental_area 20 0.0 0 20 0
+block_minus_expanded geometric_crossings 20 0.0 0 20 0

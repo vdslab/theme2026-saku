@@ -1,0 +1,111 @@
+view,scope,inputs,bk_ok,block_ok,bk_statuses,block_statuses,quality_pairs,fewer_bends,fewer_bends_but_more_turn,both_fewer_bends_and_less_total_turn,both_with_peak_nonincreasing,both_with_area_at_most_20pct_more,both_with_area_at_most_50pct_more,both_with_area_at_most_100pct_more,both_with_no_area_increase
+fixed,generated,285,285,285,"{""ok"": 285}","{""ok"": 285}",285,271,4,267,245,37,140,257,10
+fixed,generated/max_dummy_chain=0–1,7,7,7,"{""ok"": 7}","{""ok"": 7}",7,0,0,0,0,0,0,0,0
+fixed,generated/max_dummy_chain=2–4,27,27,27,"{""ok"": 27}","{""ok"": 27}",27,21,0,21,20,10,15,19,2
+fixed,generated/max_dummy_chain=5+,251,251,251,"{""ok"": 251}","{""ok"": 251}",251,250,4,246,225,27,125,238,8
+fixed,generated/n=12,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,4,1,3,3,2,3,3,0
+fixed,generated/n=20,150,150,150,"{""ok"": 150}","{""ok"": 150}",150,141,2,139,122,30,95,138,8
+fixed,generated/n=50,130,130,130,"{""ok"": 130}","{""ok"": 130}",130,126,1,125,120,5,42,116,2
+fixed,generated/planted_cycle,55,55,55,"{""ok"": 55}","{""ok"": 55}",55,55,1,54,51,7,22,53,2
+fixed,generated/random,56,56,56,"{""ok"": 56}","{""ok"": 56}",56,55,1,54,49,5,25,53,2
+fixed,generated/scc_chain,59,59,59,"{""ok"": 59}","{""ok"": 59}",59,58,0,58,56,7,37,58,0
+fixed,generated/ws_random,56,56,56,"{""ok"": 56}","{""ok"": 56}",56,54,1,53,48,10,36,53,1
+fixed,generated/ws_ring,59,59,59,"{""ok"": 59}","{""ok"": 59}",59,49,1,48,41,8,20,40,5
+fixed,large,9,9,9,"{""ok"": 9}","{""ok"": 9}",9,6,0,6,5,0,3,6,0
+fixed,large/max_dummy_chain=0–1,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,0,0,0,0,0,0,0,0
+fixed,large/max_dummy_chain=5+,6,6,6,"{""ok"": 6}","{""ok"": 6}",6,6,0,6,5,0,3,6,0
+fixed,large/n=100,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,5,0,5,5,0,2,5,0
+fixed,large/n=200,2,2,2,"{""ok"": 2}","{""ok"": 2}",2,1,0,1,0,0,1,1,0
+fixed,large/n=350,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,0,0,0,0,0,0,0,0
+fixed,large/n=500,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,0,0,0,0,0,0,0,0
+fixed,large/planted_cycle,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,0,1,0
+fixed,large/random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,1,1,0
+fixed,large/scc_chain,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,0,1,0
+fixed,large/ws_random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,1,1,0
+fixed,large/ws_ring,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,2,0,2,1,0,1,2,0
+fixed,public,11,11,11,"{""ok"": 11}","{""ok"": 11}",11,11,1,10,10,1,6,10,0
+fixed,public/UKfaculty,4,4,4,"{""ok"": 4}","{""ok"": 4}",4,4,0,4,4,0,2,4,0
+fixed,public/macaque,4,4,4,"{""ok"": 4}","{""ok"": 4}",4,4,1,3,3,0,1,3,0
+fixed,public/max_dummy_chain=2–4,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+fixed,public/max_dummy_chain=5+,8,8,8,"{""ok"": 8}","{""ok"": 8}",8,8,1,7,7,0,3,7,0
+fixed,public/n=14,8,8,8,"{""ok"": 8}","{""ok"": 8}",8,8,1,7,7,0,3,7,0
+fixed,public/n=18,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+fixed,public/sampson,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+joint,generated,285,285,269,"{""ok"": 285}","{""block_order_cycle"": 16, ""ok"": 269}",269,255,2,253,233,37,134,244,10
+joint,generated/max_dummy_chain=0–1,7,7,7,"{""ok"": 7}","{""ok"": 7}",7,0,0,0,0,0,0,0,0
+joint,generated/max_dummy_chain=2–4,27,27,27,"{""ok"": 27}","{""ok"": 27}",27,21,0,21,20,10,15,19,2
+joint,generated/max_dummy_chain=5+,251,251,235,"{""ok"": 251}","{""block_order_cycle"": 16, ""ok"": 235}",235,234,2,232,213,27,119,225,8
+joint,generated/n=12,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,4,1,3,3,2,3,3,0
+joint,generated/n=20,150,150,141,"{""ok"": 150}","{""block_order_cycle"": 9, ""ok"": 141}",141,132,1,131,116,30,91,130,8
+joint,generated/n=50,130,130,123,"{""ok"": 130}","{""block_order_cycle"": 7, ""ok"": 123}",123,119,0,119,114,5,40,111,2
+joint,generated/planted_cycle,55,55,53,"{""ok"": 55}","{""block_order_cycle"": 2, ""ok"": 53}",53,53,1,52,49,7,22,51,2
+joint,generated/random,56,56,51,"{""ok"": 56}","{""block_order_cycle"": 5, ""ok"": 51}",51,50,1,49,45,5,24,49,2
+joint,generated/scc_chain,59,59,54,"{""ok"": 59}","{""block_order_cycle"": 5, ""ok"": 54}",54,53,0,53,52,7,33,53,0
+joint,generated/ws_random,56,56,55,"{""ok"": 56}","{""block_order_cycle"": 1, ""ok"": 55}",55,53,0,53,48,10,36,53,1
+joint,generated/ws_ring,59,59,56,"{""ok"": 59}","{""block_order_cycle"": 3, ""ok"": 56}",56,46,0,46,39,8,19,38,5
+joint,large,9,9,7,"{""ok"": 9}","{""block_order_cycle"": 2, ""ok"": 7}",7,4,0,4,4,0,2,4,0
+joint,large/max_dummy_chain=0–1,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,0,0,0,0,0,0,0,0
+joint,large/max_dummy_chain=5+,6,6,4,"{""ok"": 6}","{""block_order_cycle"": 2, ""ok"": 4}",4,4,0,4,4,0,2,4,0
+joint,large/n=100,5,5,4,"{""ok"": 5}","{""block_order_cycle"": 1, ""ok"": 4}",4,4,0,4,4,0,2,4,0
+joint,large/n=200,2,2,1,"{""ok"": 2}","{""block_order_cycle"": 1, ""ok"": 1}",1,0,0,0,0,0,0,0,0
+joint,large/n=350,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,0,0,0,0,0,0,0,0
+joint,large/n=500,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,0,0,0,0,0,0,0,0
+joint,large/planted_cycle,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,0,1,0
+joint,large/random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,1,1,0
+joint,large/scc_chain,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,0,1,0
+joint,large/ws_random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,1,1,0
+joint,large/ws_ring,5,5,3,"{""ok"": 5}","{""block_order_cycle"": 2, ""ok"": 3}",3,0,0,0,0,0,0,0,0
+joint,public,11,11,11,"{""ok"": 11}","{""ok"": 11}",11,11,1,10,10,1,6,10,0
+joint,public/UKfaculty,4,4,4,"{""ok"": 4}","{""ok"": 4}",4,4,0,4,4,0,2,4,0
+joint,public/macaque,4,4,4,"{""ok"": 4}","{""ok"": 4}",4,4,1,3,3,0,1,3,0
+joint,public/max_dummy_chain=2–4,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+joint,public/max_dummy_chain=5+,8,8,8,"{""ok"": 8}","{""ok"": 8}",8,8,1,7,7,0,3,7,0
+joint,public/n=14,8,8,8,"{""ok"": 8}","{""ok"": 8}",8,8,1,7,7,0,3,7,0
+joint,public/n=18,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+joint,public/sampson,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+pipeline,generated,285,285,285,"{""ok"": 285}","{""ok"": 285}",285,271,3,268,248,37,140,257,10
+pipeline,generated/max_dummy_chain=0–1,7,7,7,"{""ok"": 7}","{""ok"": 7}",7,0,0,0,0,0,0,0,0
+pipeline,generated/max_dummy_chain=2–4,27,27,27,"{""ok"": 27}","{""ok"": 27}",27,21,0,21,20,10,15,19,2
+pipeline,generated/max_dummy_chain=5+,251,251,251,"{""ok"": 251}","{""ok"": 251}",251,250,3,247,228,27,125,238,8
+pipeline,generated/n=12,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,4,1,3,3,2,3,3,0
+pipeline,generated/n=20,150,150,150,"{""ok"": 150}","{""ok"": 150}",150,141,1,140,125,30,95,138,8
+pipeline,generated/n=50,130,130,130,"{""ok"": 130}","{""ok"": 130}",130,126,1,125,120,5,42,116,2
+pipeline,generated/planted_cycle,55,55,55,"{""ok"": 55}","{""ok"": 55}",55,55,1,54,51,7,22,53,2
+pipeline,generated/random,56,56,56,"{""ok"": 56}","{""ok"": 56}",56,55,1,54,50,5,25,53,2
+pipeline,generated/scc_chain,59,59,59,"{""ok"": 59}","{""ok"": 59}",59,58,0,58,57,7,37,58,0
+pipeline,generated/ws_random,56,56,56,"{""ok"": 56}","{""ok"": 56}",56,54,1,53,48,10,36,53,1
+pipeline,generated/ws_ring,59,59,59,"{""ok"": 59}","{""ok"": 59}",59,49,0,49,42,8,20,40,5
+pipeline,large,9,9,9,"{""ok"": 9}","{""ok"": 9}",9,6,0,6,6,0,3,6,0
+pipeline,large/max_dummy_chain=0–1,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,0,0,0,0,0,0,0,0
+pipeline,large/max_dummy_chain=5+,6,6,6,"{""ok"": 6}","{""ok"": 6}",6,6,0,6,6,0,3,6,0
+pipeline,large/n=100,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,5,0,5,5,0,2,5,0
+pipeline,large/n=200,2,2,2,"{""ok"": 2}","{""ok"": 2}",2,1,0,1,1,0,1,1,0
+pipeline,large/n=350,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,0,0,0,0,0,0,0,0
+pipeline,large/n=500,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,0,0,0,0,0,0,0,0
+pipeline,large/planted_cycle,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,0,1,0
+pipeline,large/random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,1,1,0
+pipeline,large/scc_chain,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,0,1,0
+pipeline,large/ws_random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,0,1,1,0
+pipeline,large/ws_ring,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,2,0,2,2,0,1,2,0
+pipeline,public,11,11,11,"{""ok"": 11}","{""ok"": 11}",11,11,1,10,10,1,6,10,0
+pipeline,public/UKfaculty,4,4,4,"{""ok"": 4}","{""ok"": 4}",4,4,0,4,4,0,2,4,0
+pipeline,public/macaque,4,4,4,"{""ok"": 4}","{""ok"": 4}",4,4,1,3,3,0,1,3,0
+pipeline,public/max_dummy_chain=2–4,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+pipeline,public/max_dummy_chain=5+,8,8,8,"{""ok"": 8}","{""ok"": 8}",8,8,1,7,7,0,3,7,0
+pipeline,public/n=14,8,8,8,"{""ok"": 8}","{""ok"": 8}",8,8,1,7,7,0,3,7,0
+pipeline,public/n=18,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+pipeline,public/sampson,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,1,3,3,0
+split,generated,16,16,16,"{""ok"": 16}","{""ok"": 16}",16,15,1,14,13,14,14,14,14
+split,generated/max_dummy_chain=5+,16,16,16,"{""ok"": 16}","{""ok"": 16}",16,15,1,14,13,14,14,14,14
+split,generated/n=20,9,9,9,"{""ok"": 9}","{""ok"": 9}",9,8,0,8,8,8,8,8,8
+split,generated/n=50,7,7,7,"{""ok"": 7}","{""ok"": 7}",7,7,1,6,5,6,6,6,6
+split,generated/planted_cycle,2,2,2,"{""ok"": 2}","{""ok"": 2}",2,2,0,2,2,2,2,2,2
+split,generated/random,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,5,0,5,4,5,5,5,5
+split,generated/scc_chain,5,5,5,"{""ok"": 5}","{""ok"": 5}",5,4,0,4,4,4,4,4,4
+split,generated/ws_random,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,1,0,0,0,0,0,0
+split,generated/ws_ring,3,3,3,"{""ok"": 3}","{""ok"": 3}",3,3,0,3,3,3,3,3,3
+split,large,2,2,2,"{""ok"": 2}","{""ok"": 2}",2,2,0,2,2,2,2,2,2
+split,large/max_dummy_chain=5+,2,2,2,"{""ok"": 2}","{""ok"": 2}",2,2,0,2,2,2,2,2,2
+split,large/n=100,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,1,1,1,1
+split,large/n=200,1,1,1,"{""ok"": 1}","{""ok"": 1}",1,1,0,1,1,1,1,1,1
+split,large/ws_ring,2,2,2,"{""ok"": 2}","{""ok"": 2}",2,2,0,2,2,2,2,2,2
