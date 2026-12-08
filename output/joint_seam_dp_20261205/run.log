@@ -1,0 +1,148 @@
+Oracle: 80 independent checks and 2 explicit examples
+ws-12-17-ring {'unwind': ('ok', 0, 2), 'greedy': ('ok', 0, 2), 'greedy8': ('ok', 0, 2), 'joint': ('ok', None, 2)}
+ws-12-17-random {'greedy': ('ok', 4, 6), 'greedy8': ('ok', 0, 2), 'joint': ('ok', None, 2), 'unwind': ('ok', 8, 10)}
+ws-12-17-dag {'greedy8': ('ok', 0, 3), 'joint': ('ok', None, 3), 'unwind': ('ok', 2, 5), 'greedy': ('ok', 0, 3)}
+ws-12-42-ring {'joint': ('ok', None, 4), 'unwind': ('ok', 5, 9), 'greedy': ('ok', 0, 4), 'greedy8': ('ok', 0, 4)}
+ws-12-42-random {'unwind': ('ok', 13, 16), 'greedy': ('ok', 2, 5), 'greedy8': ('ok', 1, 4), 'joint': ('ok', None, 3)}
+ws-12-42-dag {'greedy': ('ok', 0, 2), 'greedy8': ('ok', 0, 2), 'joint': ('ok', None, 2), 'unwind': ('ok', 4, 6)}
+ws-18-17-ring {'greedy8': ('ok', 0, 5), 'joint': ('ok', None, 5), 'unwind': ('ok', 5, 10), 'greedy': ('ok', 0, 5)}
+ws-18-17-random {'joint': ('ok', None, 3), 'unwind': ('ok', 8, 11), 'greedy': ('ok', 0, 3), 'greedy8': ('ok', 0, 3)}
+ws-18-17-dag {'unwind': ('ok', 4, 6), 'greedy': ('ok', 2, 4), 'greedy8': ('ok', 2, 4), 'joint': ('ok', None, 2)}
+ws-18-42-ring {'greedy': ('ok', 2, 6), 'greedy8': ('ok', 1, 5), 'joint': ('ok', None, 4), 'unwind': ('ok', 11, 15)}
+ws-18-42-random {'greedy8': ('ok', 0, 4), 'joint': ('ok', None, 4), 'unwind': ('ok', 7, 11), 'greedy': ('ok', 5, 9)}
+ws-18-42-dag {'joint': ('ok', None, 3), 'unwind': ('ok', 8, 11), 'greedy': ('ok', 1, 4), 'greedy8': ('ok', 0, 3)}
+ws-24-17-ring {'unwind': ('ok', 10, 14), 'greedy': ('ok', 4, 8), 'greedy8': ('ok', 0, 4), 'joint': ('ok', None, 4)}
+ws-24-17-random {'greedy': ('ok', 2, 5), 'greedy8': ('ok', 2, 5), 'joint': ('ok', None, 3), 'unwind': ('ok', 14, 17)}
+ws-24-17-dag {'greedy8': ('ok', 0, 3), 'joint': ('ok', None, 3), 'unwind': ('ok', 6, 9), 'greedy': ('ok', 0, 3)}
+ws-24-42-ring {'joint': ('ok', None, 3), 'unwind': ('ok', 12, 15), 'greedy': ('ok', 7, 10), 'greedy8': ('ok', 0, 3)}
+ws-24-42-random {'unwind': ('ok', 14, 18), 'greedy': ('ok', 7, 11), 'greedy8': ('ok', 2, 6), 'joint': ('ok', None, 4)}
+ws-24-42-dag {'greedy': ('ok', 3, 6), 'greedy8': ('ok', 0, 3), 'joint': ('ok', None, 3), 'unwind': ('ok', 11, 14)}
+ws-30-42-ring {'greedy8': ('ok', 4, 8), 'joint': ('ok', None, 4), 'unwind': ('ok', 14, 18), 'greedy': ('ok', 4, 8)}
+sampson-time-1 {'joint': ('ok', None, 7), 'unwind': ('ok', 20, 27), 'greedy': ('ok', 8, 15), 'greedy8': ('ok', 0, 7)}
+sampson-time-2 {'unwind': ('ok', 19, 22), 'greedy': ('ok', 8, 11), 'greedy8': ('ok', 6, 9), 'joint': ('ok', None, 3)}
+sampson-time-3 {'greedy': ('ok', 7, 9), 'greedy8': ('ok', 7, 9), 'joint': ('ok', None, 2), 'unwind': ('ok', 18, 20)}
+UKfaculty-induced-0 {'greedy8': ('ok', 14, 34), 'joint': ('ok', None, 20), 'unwind': ('ok', 41, 61), 'greedy': ('ok', 14, 34)}
+UKfaculty-induced-1 {'joint': ('ok', None, 19), 'unwind': ('ok', 36, 55), 'greedy': ('ok', 21, 40), 'greedy8': ('ok', 21, 40)}
+UKfaculty-induced-2 {'unwind': ('ok', 32, 37), 'greedy': ('ok', 13, 18), 'greedy8': ('ok', 0, 5), 'joint': ('ok', None, 5)}
+UKfaculty-induced-3 {'greedy': ('ok', 16, 32), 'greedy8': ('ok', 0, 16), 'joint': ('ok', None, 16), 'unwind': ('ok', 45, 61)}
+macaque-induced-0 {'greedy8': ('ok', 3, 35), 'joint': ('ok', None, 32), 'unwind': ('ok', 34, 66), 'greedy': ('ok', 3, 35)}
+macaque-induced-1 {'joint': ('ok', None, 24), 'unwind': ('ok', 18, 42), 'greedy': ('ok', 13, 37), 'greedy8': ('ok', 13, 37)}
+macaque-induced-2 {'unwind': ('ok', 24, 55), 'greedy': ('ok', 7, 38), 'greedy8': ('ok', 7, 38), 'joint': ('ok', None, 31)}
+macaque-induced-3 {'greedy': ('ok', 24, 42), 'greedy8': ('ok', 4, 22), 'joint': ('ok', None, 18), 'unwind': ('ok', 24, 42)}
+explore-random-20-2-0 {'greedy8': ('ok', 3, 8), 'joint': ('ok', None, 5), 'unwind': ('ok', 5, 10), 'greedy': ('ok', 4, 9)}
+explore-scc_chain-20-2-0 {'joint': ('ok', None, 6), 'unwind': ('ok', 19, 25), 'greedy': ('ok', 13, 19), 'greedy8': ('ok', 13, 19)}
+explore-planted_cycle-20-2-0 {'unwind': ('ok', 18, 20), 'greedy': ('ok', 9, 11), 'greedy8': ('ok', 6, 8), 'joint': ('ok', None, 2)}
+explore-ws_ring-20-2-0 {'greedy': ('ok', 0, 6), 'greedy8': ('ok', 0, 6), 'joint': ('ok', None, 6), 'unwind': ('ok', 4, 10)}
+explore-ws_random-20-2-0 {'greedy8': ('ok', 0, 4), 'joint': ('ok', None, 4), 'unwind': ('ok', 12, 16), 'greedy': ('ok', 8, 12)}
+explore-random-20-4-0 {'joint': ('ok', None, 9), 'unwind': ('ok', 37, 46), 'greedy': ('ok', 25, 34), 'greedy8': ('ok', 8, 17)}
+explore-scc_chain-20-4-0 {'unwind': ('ok', 21, 38), 'greedy': ('ok', 12, 29), 'greedy8': ('ok', 12, 29), 'joint': ('ok', None, 17)}
+explore-planted_cycle-20-4-0 {'greedy': ('ok', 25, 35), 'greedy8': ('ok', 25, 35), 'joint': ('ok', None, 10), 'unwind': ('ok', 48, 58)}
+explore-ws_ring-20-4-0 {'greedy8': ('ok', 6, 25), 'joint': ('ok', None, 19), 'unwind': ('ok', 42, 61), 'greedy': ('ok', 26, 45)}
+explore-ws_random-20-4-0 {'joint': ('ok', None, 7), 'unwind': ('ok', 26, 33), 'greedy': ('ok', 16, 23), 'greedy8': ('ok', 6, 13)}
+explore-random-20-2-1 {'unwind': ('ok', 18, 19), 'greedy': ('ok', 6, 7), 'greedy8': ('ok', 6, 7), 'joint': ('ok', None, 1)}
+explore-scc_chain-20-2-1 {'greedy': ('ok', 9, 12), 'greedy8': ('ok', 2, 5), 'joint': ('ok', None, 3), 'unwind': ('ok', 13, 16)}
+explore-planted_cycle-20-2-1 {'greedy8': ('ok', 4, 7), 'joint': ('ok', None, 3), 'unwind': ('ok', 13, 16), 'greedy': ('ok', 7, 10)}
+explore-ws_ring-20-2-1 {'joint': ('ok', None, 4), 'unwind': ('ok', 4, 8), 'greedy': ('ok', 1, 5), 'greedy8': ('ok', 1, 5)}
+explore-ws_random-20-2-1 {'unwind': ('ok', 8, 12), 'greedy': ('ok', 1, 5), 'greedy8': ('ok', 0, 4), 'joint': ('ok', None, 4)}
+explore-random-20-4-1 {'greedy': ('ok', 15, 29), 'greedy8': ('ok', 15, 29), 'joint': ('ok', None, 14), 'unwind': ('ok', 22, 36)}
+explore-scc_chain-20-4-1 {'greedy8': ('ok', 11, 22), 'joint': ('ok', None, 11), 'unwind': ('ok', 18, 29), 'greedy': ('ok', 11, 22)}
+explore-planted_cycle-20-4-1 {'joint': ('block_order_cycle', None, 14), 'unwind': ('ok', 23, 37), 'greedy': ('ok', 20, 34), 'greedy8': ('ok', 20, 34)}
+explore-ws_ring-20-4-1 {'unwind': ('ok', 31, 50), 'greedy': ('ok', 13, 32), 'greedy8': ('ok', 6, 25), 'joint': ('ok', None, 19)}
+explore-ws_random-20-4-1 {'greedy': ('ok', 18, 37), 'greedy8': ('ok', 18, 37), 'joint': ('ok', None, 19), 'unwind': ('ok', 32, 51)}
+explore-random-20-2-2 {'greedy8': ('ok', 1, 4), 'joint': ('ok', None, 3), 'unwind': ('ok', 16, 19), 'greedy': ('ok', 7, 10)}
+explore-scc_chain-20-2-2 {'joint': ('ok', None, 4), 'unwind': ('ok', 16, 20), 'greedy': ('ok', 9, 13), 'greedy8': ('ok', 4, 8)}
+explore-planted_cycle-20-2-2 {'unwind': ('ok', 10, 13), 'greedy': ('ok', 8, 11), 'greedy8': ('ok', 1, 4), 'joint': ('ok', None, 3)}
+explore-ws_ring-20-2-2 {'greedy': ('ok', 0, 4), 'greedy8': ('ok', 0, 4), 'joint': ('ok', None, 4), 'unwind': ('ok', 2, 6)}
+explore-ws_random-20-2-2 {'greedy8': ('ok', 0, 3), 'joint': ('ok', None, 3), 'unwind': ('ok', 11, 14), 'greedy': ('ok', 4, 7)}
+explore-random-20-4-2 {'joint': ('ok', None, 11), 'unwind': ('ok', 35, 46), 'greedy': ('ok', 17, 28), 'greedy8': ('ok', 17, 28)}
+explore-scc_chain-20-4-2 {'unwind': ('ok', 32, 43), 'greedy': ('ok', 13, 24), 'greedy8': ('ok', 13, 24), 'joint': ('ok', None, 11)}
+explore-planted_cycle-20-4-2 {'greedy': ('ok', 9, 23), 'greedy8': ('ok', 9, 23), 'joint': ('ok', None, 14), 'unwind': ('ok', 21, 35)}
+explore-ws_ring-20-4-2 {'greedy8': ('ok', 16, 31), 'joint': ('ok', None, 15), 'unwind': ('ok', 39, 54), 'greedy': ('ok', 16, 31)}
+Resuming with 8 workers for shared preparation only; all measured variants remain sequential.
+Prepared explore-ws_ring-50-2-0 in 0.00s: ok
+Prepared explore-ws_random-50-2-0 in 4.81s: ok
+Prepared explore-planted_cycle-50-2-0 in 5.34s: ok
+Prepared explore-ws_random-20-4-2 in 5.90s: ok
+Prepared explore-scc_chain-50-2-0 in 5.95s: ok
+Prepared explore-random-50-2-0 in 7.10s: ok
+Prepared explore-ws_ring-50-4-0 in 2.31s: ok
+Prepared explore-ws_ring-50-2-1 in 0.17s: ok
+Prepared explore-planted_cycle-50-2-1 in 4.74s: ok
+Prepared explore-random-50-2-1 in 6.03s: ok
+Prepared explore-ws_random-50-2-1 in 4.96s: ok
+Prepared explore-scc_chain-50-2-1 in 6.49s: ok
+Prepared explore-ws_ring-50-4-1 in 6.21s: ok
+Prepared explore-random-50-2-2 in 3.63s: ok
+Prepared explore-scc_chain-50-2-2 in 3.74s: ok
+Prepared explore-planted_cycle-50-2-2 in 6.71s: ok
+Prepared explore-ws_ring-50-2-2 in 0.15s: ok
+Prepared explore-ws_random-50-2-2 in 6.34s: ok
+Prepared explore-ws_random-50-4-1 in 77.50s: ok
+Prepared explore-ws_random-50-4-0 in 85.71s: ok
+Prepared explore-ws_ring-50-4-2 in 13.94s: ok
+Prepared explore-random-50-4-0 in 115.12s: ok
+Prepared explore-planted_cycle-50-4-0 in 125.39s: ok
+Prepared explore-scc_chain-50-4-0 in 127.15s: ok
+Prepared explore-scc_chain-50-4-1 in 129.61s: ok
+Prepared explore-planted_cycle-50-4-1 in 133.74s: ok
+Prepared explore-scc_chain-50-4-2 in 116.28s: ok
+Prepared explore-ws_random-50-4-2 in 81.88s: ok
+Prepared explore-random-50-4-3 in 95.15s: ok
+Prepared explore-planted_cycle-50-4-4 in 99.74s: ok
+Prepared explore-random-50-4-4 in 123.70s: ok
+explore-ws_random-20-4-2 {'joint': ('ok', None, 6), 'unwind': ('ok', 30, 36), 'greedy': ('ok', 23, 29), 'greedy8': ('ok', 23, 29)}
+explore-random-50-2-0 {'unwind': ('ok', 46, 49), 'greedy': ('ok', 25, 28), 'greedy8': ('ok', 4, 7), 'joint': ('ok', None, 3)}
+explore-scc_chain-50-2-0 {'greedy': ('ok', 25, 32), 'greedy8': ('ok', 25, 32), 'joint': ('ok', None, 7), 'unwind': ('ok', 40, 47)}
+explore-planted_cycle-50-2-0 {'greedy8': ('ok', 12, 23), 'joint': ('ok', None, 11), 'unwind': ('ok', 21, 32), 'greedy': ('ok', 12, 23)}
+explore-ws_ring-50-2-0 {'joint': ('ok', None, 9), 'unwind': ('ok', 5, 14), 'greedy': ('ok', 0, 9), 'greedy8': ('ok', 0, 9)}
+explore-ws_random-50-2-0 {'unwind': ('ok', 4, 7), 'greedy': ('ok', 2, 5), 'greedy8': ('ok', 0, 3), 'joint': ('ok', None, 3)}
+explore-random-50-4-0 {'greedy': ('ok', 39, 71), 'greedy8': ('ok', 39, 71), 'joint': ('ok', None, 32), 'unwind': ('ok', 52, 84)}
+explore-scc_chain-50-4-0 {'greedy8': ('ok', 64, 83), 'joint': ('ok', None, 19), 'unwind': ('ok', 65, 84), 'greedy': ('ok', 64, 83)}
+explore-planted_cycle-50-4-0 {'joint': ('ok', None, 34), 'unwind': ('ok', 61, 95), 'greedy': ('ok', 40, 74), 'greedy8': ('ok', 40, 74)}
+explore-ws_ring-50-4-0 {'unwind': ('ok', 96, 147), 'greedy': ('ok', 50, 101), 'greedy8': ('ok', 20, 71), 'joint': ('ok', None, 51)}
+explore-ws_random-50-4-0 {'greedy': ('ok', 14, 24), 'greedy8': ('ok', 14, 24), 'joint': ('ok', None, 10), 'unwind': ('ok', 24, 34)}
+explore-random-50-2-1 {'greedy8': ('ok', 16, 31), 'joint': ('block_order_cycle', None, 15), 'unwind': ('ok', 18, 33), 'greedy': ('ok', 16, 31)}
+explore-scc_chain-50-2-1 {'joint': ('ok', None, 14), 'unwind': ('ok', 36, 50), 'greedy': ('ok', 22, 36), 'greedy8': ('ok', 22, 36)}
+explore-planted_cycle-50-2-1 {'unwind': ('ok', 30, 39), 'greedy': ('ok', 18, 27), 'greedy8': ('ok', 0, 9), 'joint': ('ok', None, 9)}
+explore-ws_ring-50-2-1 {'greedy': ('ok', 8, 14), 'greedy8': ('ok', 8, 14), 'joint': ('ok', None, 6), 'unwind': ('ok', 16, 22)}
+explore-ws_random-50-2-1 {'greedy8': ('ok', 8, 12), 'joint': ('ok', None, 4), 'unwind': ('ok', 12, 16), 'greedy': ('ok', 8, 12)}
+explore-scc_chain-50-4-1 {'joint': ('ok', None, 22), 'unwind': ('ok', 66, 88), 'greedy': ('ok', 44, 66), 'greedy8': ('ok', 44, 66)}
+explore-planted_cycle-50-4-1 {'unwind': ('ok', 97, 119), 'greedy': ('ok', 82, 104), 'greedy8': ('ok', 82, 104), 'joint': ('ok', None, 22)}
+explore-ws_ring-50-4-1 {'greedy': ('ok', 62, 84), 'greedy8': ('ok', 62, 84), 'joint': ('ok', None, 22), 'unwind': ('ok', 115, 137)}
+explore-ws_random-50-4-1 {'greedy8': ('ok', 10, 18), 'joint': ('ok', None, 8), 'unwind': ('ok', 19, 27), 'greedy': ('ok', 10, 18)}
+explore-random-50-2-2 {'joint': ('ok', None, 10), 'unwind': ('ok', 24, 34), 'greedy': ('ok', 16, 26), 'greedy8': ('ok', 10, 20)}
+explore-scc_chain-50-2-2 {'unwind': ('ok', 32, 45), 'greedy': ('ok', 11, 24), 'greedy8': ('ok', 11, 24), 'joint': ('ok', None, 13)}
+explore-planted_cycle-50-2-2 {'greedy': ('ok', 20, 27), 'greedy8': ('ok', 20, 27), 'joint': ('ok', None, 7), 'unwind': ('ok', 27, 34)}
+explore-ws_ring-50-2-2 {'greedy8': ('ok', 5, 9), 'joint': ('ok', None, 4), 'unwind': ('ok', 16, 20), 'greedy': ('ok', 5, 9)}
+explore-ws_random-50-2-2 {'joint': ('block_order_cycle', None, 4), 'unwind': ('ok', 24, 28), 'greedy': ('ok', 13, 17), 'greedy8': ('block_order_cycle', 5, 9)}
+explore-scc_chain-50-4-2 {'unwind': ('ok', 39, 65), 'greedy': ('ok', 31, 57), 'greedy8': ('ok', 31, 57), 'joint': ('ok', None, 26)}
+explore-ws_ring-50-4-2 {'greedy': ('ok', 85, 91), 'greedy8': ('ok', 85, 91), 'joint': ('ok', None, 6), 'unwind': ('ok', 129, 135)}
+explore-ws_random-50-4-2 {'greedy8': ('ok', 34, 59), 'joint': ('ok', None, 25), 'unwind': ('ok', 43, 68), 'greedy': ('ok', 34, 59)}
+explore-random-50-4-3 {'joint': ('ok', None, 31), 'unwind': ('ok', 54, 85), 'greedy': ('ok', 43, 74), 'greedy8': ('ok', 43, 74)}
+explore-random-50-4-4 {'unwind': ('ok', 93, 119), 'greedy': ('ok', 71, 97), 'greedy8': ('ok', 71, 97), 'joint': ('ok', None, 26)}
+explore-planted_cycle-50-4-4 {'greedy': ('ok', 61, 93), 'greedy8': ('ok', 61, 93), 'joint': ('ok', None, 32), 'unwind': ('ok', 84, 116)}
+stress-8-0 {'unwind': 12, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-8-1 {'greedy': 2, 'greedy8': 2, 'joint': None, 'unwind': 9}
+stress-8-2 {'greedy8': 0, 'joint': None, 'unwind': 6, 'greedy': 0}
+stress-8-3 {'joint': None, 'unwind': 10, 'greedy': 0, 'greedy8': 0}
+stress-8-4 {'unwind': 7, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-16-0 {'unwind': 13, 'greedy': 2, 'greedy8': 0, 'joint': None}
+stress-16-1 {'greedy': 0, 'greedy8': 0, 'joint': None, 'unwind': 12}
+stress-16-2 {'greedy8': 0, 'joint': None, 'unwind': 9, 'greedy': 0}
+stress-16-3 {'joint': None, 'unwind': 11, 'greedy': 0, 'greedy8': 0}
+stress-16-4 {'unwind': 8, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-32-0 {'unwind': 20, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-32-1 {'greedy': 2, 'greedy8': 0, 'joint': None, 'unwind': 17}
+stress-32-2 {'greedy8': 0, 'joint': None, 'unwind': 15, 'greedy': 0}
+stress-32-3 {'joint': None, 'unwind': 16, 'greedy': 0, 'greedy8': 0}
+stress-32-4 {'unwind': 19, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-64-0 {'unwind': 28, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-64-1 {'greedy': 0, 'greedy8': 0, 'joint': None, 'unwind': 34}
+stress-64-2 {'greedy8': 0, 'joint': None, 'unwind': 26, 'greedy': 0}
+stress-64-3 {'joint': None, 'unwind': 31, 'greedy': 0, 'greedy8': 0}
+stress-64-4 {'unwind': 31, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-128-0 {'unwind': 62, 'greedy': 0, 'greedy8': 0, 'joint': None}
+stress-128-1 {'greedy': 0, 'greedy8': 0, 'joint': None, 'unwind': 63}
+stress-128-2 {'greedy8': 0, 'joint': None, 'unwind': 57, 'greedy': 0}
+stress-128-3 {'joint': None, 'unwind': 50, 'greedy': 0, 'greedy8': 0}
+stress-128-4 {'unwind': 62, 'greedy': 0, 'greedy8': 0, 'joint': None}
