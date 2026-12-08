@@ -45,14 +45,14 @@ Gurobiを利用するテストでは、小規模問題をローカル環境で�
 リポジトリルートから実行します。
 
 ```sh
-./scripts/format_python.sh --check
-./scripts/format_python.sh
-./scripts/check_types.sh
+make format-check
+make format
+make typecheck
 ```
 
-`format_python.sh` は Git が追跡する `.py` と `.pyi` を Ruff で整形します。`output/` に保存した実験コードも対象です。`--check` を付けると対象ファイルを変更せず、整形が必要なファイルを報告します。
+`make format` は Git が追跡する `.py` と `.pyi` を Ruff で整形します。`output/` に保存した実験コードも対象です。`make format-check` は対象ファイルを変更せず、整形が必要なファイルを報告します。
 
-`check_types.sh` は同じ対象を Pyright の basic モードで検査し、続けて [トーラス実装専用の strict 設定](../src/torus_layout/README.md#型検査) で検査します。どちらかでエラーが見つかると終了コードは非ゼロになります。
+`make typecheck` は同じ対象を Pyright の basic モードで検査し、続けて [トーラス実装専用の strict 設定](../src/torus_layout/README.md#型検査) で検査します。どちらかでエラーが見つかると終了コードは非ゼロになります。`make help` でコマンド一覧を表示できます。
 
 VS Code でリポジトリルートを開くと、Pylance はルートの `pyrightconfig.json` を使います。スクリプトは Git が追跡するファイルを明示的に渡すため、ルート設定の `include` より広い範囲を一度に検査できます。
 
