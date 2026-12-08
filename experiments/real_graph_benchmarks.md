@@ -29,3 +29,16 @@ export PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl
 - `scores.csv` は全実行ケースの入力・提案手法・dot 指標。境界の `edges` は元辺、`segments` は分割線分、`events` は通過回数。
 - `cases/` は同じ ID で照合できる両方の PNG と求解トレース。dot の頂点ラベルの接頭辞 `n` はトーラスの数値ラベルに対応する。トーラス図の薄い灰色は隣接タイル。
 - `settings.json` は実行の上限、版、ライセンス。Gurobi の 2 は OPTIMAL、3 は INFEASIBLE。層数探索では実行不能な層数を試す。
+
+## 2026-12-08 更新：新既定仕様（`diff`＋warm start）での4手法比較（83件）
+
+- **比較対象**: 上記の公開実グラフ 82 件に TfL ロンドン地下鉄停車順グラフ（`tfl-circle-hammersmith-city-outbound`、47頂点・47辺）を加えた計 **83件**（閉路あり 44件・DAG 39件）に対し、新既定の `torus`（`diff`＋warm start、Global Sifting 5R、`joint`、分割なし Block BK）、`cylinder`（`torus` と同一階層で上下巻き数 0 固定）、`dot`、`radial` の4手法を逐次実行で比較する。
+- **計算予算**: Gurobi 13.0.0 WLS、1スレッド、Seed 0、MIPGap 0、1モデル 10秒、ケース上限 120秒。
+- **出力先**: `output/real_graph_benchmarks_20261208/`。
+
+```sh
+PYTHONHASHSEED=0 PYTHONPATH=src:experiments MPLBACKEND=Agg MPLCONFIGDIR=/tmp/torus-layout-mpl \
+  ./theme2026-saku/bin/python experiments/run_real_graph_four_methods.py \
+  --cache /private/tmp/saku-real-sources \
+  --output output/real_graph_benchmarks_20261208
+```

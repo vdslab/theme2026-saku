@@ -1,0 +1,9 @@
+category,method,total,ok,solver_optimal
+cyclic,torus,44,44,44
+cyclic,cylinder,44,44,44
+cyclic,dot,44,44,0
+cyclic,radial,44,44,0
+dag,torus,39,39,39
+dag,cylinder,39,39,39
+dag,dot,39,39,0
+dag,radial,39,39,0
