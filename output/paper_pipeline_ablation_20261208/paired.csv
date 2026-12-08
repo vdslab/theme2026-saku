@@ -1,0 +1,8 @@
+baseline,n_pairs,crossings_improved,median_crossing_diff,y_seam_improved,median_y_seam_diff,bends_improved,median_bend_diff,median_area_diff,median_dummies_diff,median_seconds_diff
+fixed_layers,40,22,-2.0,17,0.0,10,0.0,35.5,14.5,0.0361
+no_balance,40,29,-7.0,17,0.0,33,-6.0,-24.0,-27.0,0.0105
+diff_square,40,20,-0.5,14,0.0,29,-3.5,-9.5,-1.0,-0.0411
+no_warm_start,40,10,0.0,5,0.0,8,0.0,0.0,0.0,0.005
+no_sifting,40,40,-122.0,0,5.0,37,-5.0,-201.5,0.0,0.6462
+no_dp,40,0,0.0,40,-13.5,33,-3.0,-21.5,0.0,0.1677
+standard_bk,40,0,0.0,0,0.0,37,-11.5,55.0,0.0,0.6507
