@@ -121,11 +121,11 @@ def worker():
     dispatch(args, manifest, events)
 
 
-def write_csv(path, rows):
+def write_csv(path, rows, *, lineterminator="\r\n"):
     fields = list(dict.fromkeys(key for row in rows for key in row))
     with path.open("w", encoding="utf-8", newline="") as file:
         if fields:
-            writer = csv.DictWriter(file, fields)
+            writer = csv.DictWriter(file, fields, lineterminator=lineterminator)
             writer.writeheader()
             writer.writerows(rows)
 

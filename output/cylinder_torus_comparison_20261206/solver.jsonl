@@ -1,0 +1,16 @@
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.005688208038918674, "objective": 1.0, "bound": 1.0, "candidate_layers": 47}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.004623165936209261, "objective": 2.0, "bound": 2.0, "candidate_layers": 24}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.004729833919554949, "objective": 1.0, "bound": 1.0, "candidate_layers": 36}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.00475145794916898, "objective": 1.0, "bound": 1.0, "candidate_layers": 30}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.004741874989122152, "objective": 1.0, "bound": 1.0, "candidate_layers": 27}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.00463462492916733, "objective": 2.0, "bound": 2.0, "candidate_layers": 25}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 2, "seconds": 0.005021958029828966, "objective": 2.0, "bound": 2.0, "candidate_layers": 26}
+{"case": "tfl-circle-hammersmith-city-outbound", "name": "Torus_Balance_DiffSquare", "status": 2, "solutions": 2, "seconds": 0.006385041051544249, "objective": 47.0, "bound": 47.0}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 10, "seconds": 0.3875704590464011, "objective": 33.0, "bound": 33.0, "candidate_layers": 50}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 4, "seconds": 0.4000039999373257, "objective": 33.0, "bound": 33.0, "candidate_layers": 25}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 9, "solutions": 10, "seconds": 60.011972291977145, "objective": 39.0, "bound": 37.0, "candidate_layers": 12}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 10, "seconds": 5.418829542002641, "objective": 35.0, "bound": 35.0, "candidate_layers": 18}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 9, "seconds": 0.9143747079651803, "objective": 33.0, "bound": 33.0, "candidate_layers": 21}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 6, "seconds": 2.4623625420499593, "objective": 34.0, "bound": 34.0, "candidate_layers": 19}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Minimize_Torus_Edges", "status": 2, "solutions": 10, "seconds": 0.8308657500892878, "objective": 34.0, "bound": 34.0, "candidate_layers": 20}
+{"case": "confirm-scc_chain-50-4-100", "name": "Torus_Balance_DiffSquare", "status": 9, "solutions": 0, "seconds": 60.01417429198045, "bound": 6620.0}
