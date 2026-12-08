@@ -11,4 +11,4 @@ if ! "$project_python" -c 'import ruff'; then
 fi
 
 git ls-files -z -- '*.py' '*.pyi' |
-    xargs -0 "$project_python" -m ruff format --target-version py313 "$@" --
+    xargs -0 "$project_python" -m ruff format "$@" --
