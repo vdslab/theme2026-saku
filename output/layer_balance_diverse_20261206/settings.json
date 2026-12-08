@@ -1,0 +1,36 @@
+{
+  "jobs": 2,
+  "search_seconds": 2,
+  "allocation_seconds": 3,
+  "layout_seconds": 8,
+  "smoke": false,
+  "local_license": false,
+  "license": "WLS",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.0",
+  "networkx": "3.6.1",
+  "solver_seed": 0,
+  "solver_threads": 1,
+  "pythonhashseed": "0",
+  "warm_start": "shared search assignment",
+  "pipeline": {
+    "balance_method": "diff_square",
+    "rounds": 5,
+    "coordinate_method": "brandes_koepf_blocks_unsplit",
+    "coordinate_bend_weight": 0.0,
+    "optimize_seams": true,
+    "unwind_levels": true,
+    "sifting_method": "global",
+    "algo2": false,
+    "seam_method": "joint"
+  },
+  "source_sha256": "fcf966c5eb0c4d3316def6df15e3391bdf9b6261bee9b7c0ea151aa9e11144d7",
+  "experiment_sha256": "373087cd9f53e369406981398d461e6fa46af9dd219b5711e58a942492e83313",
+  "revision": "c9f60bc76cd0fa13224d0fb6273dbfbab44f1b26",
+  "summary_script_sha256": "fc1fab320154dc8934e7914ee162ec565ed33cbaefe437714b02559377c3c422"
+}
