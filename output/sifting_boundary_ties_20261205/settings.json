@@ -1,0 +1,22 @@
+{
+  "base_revision": "c9f60bc76cd0fa13224d0fb6273dbfbab44f1b26",
+  "script_sha256": "fd2f1b35601796068c87370885f986ebd729e980c51e385e84e331a8fb22c3ff",
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "workers": 6,
+  "starts": 16,
+  "rounds": 5,
+  "start_seconds": 15,
+  "refine_seconds": 6,
+  "draw_seconds": 10,
+  "coordinate_method": "brandes_koepf_blocks_unsplit",
+  "sifting_options": {
+    "sparse_candidates": true,
+    "integer_scoring": true,
+    "cache_strip_scores": true,
+    "incremental_orders": true,
+    "incremental_scores": true
+  },
+  "solver": null,
+  "smoke": false
+}
