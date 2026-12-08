@@ -4,7 +4,12 @@ from collections import defaultdict
 
 from ..models import Node, Edge, Layers, Winding
 from .lib.types import OrientedEdge
-from .lib.embedding import copy_order, edges_by_directed_strip, map_node_layers, oriented_pair_embedding
+from .lib.embedding import (
+    copy_order,
+    edges_by_directed_strip,
+    map_node_layers,
+    oriented_pair_embedding,
+)
 from .lib.crossings import (
     CrossingWeights,
     crossings_between_edge_sets,
@@ -16,8 +21,13 @@ from .lib.crossings import (
 
 
 def run_radial_sifting(
-    order: Layers, psi: Winding, layers: list[int], edges: list[Edge], rounds: int,
-    *, dummy_nodes: set[Node] | None = None,
+    order: Layers,
+    psi: Winding,
+    layers: list[int],
+    edges: list[Edge],
+    rounds: int,
+    *,
+    dummy_nodes: set[Node] | None = None,
 ) -> None:
     """Apply one-sided radial sifting to each directed strip in cyclic order."""
     strips = edges_by_directed_strip(order, layers, edges)
@@ -26,7 +36,12 @@ def run_radial_sifting(
         if segments and len(order[free]) > 1:
             for _ in range(rounds):
                 sift_two_layer_pair(
-                    fixed, free, order, psi, segments, dummy_nodes=dummy_nodes,
+                    fixed,
+                    free,
+                    order,
+                    psi,
+                    segments,
+                    dummy_nodes=dummy_nodes,
                     type2_only=True,
                 )
 
@@ -50,9 +65,11 @@ def run_sifting_with_global_guard(
     for u, v in edges:
         if u in node_layers and v in node_layers:
             local_edges[frozenset((node_layers[u], node_layers[v]))].append((u, v))
-    scores = {pair: pair_crossings(order, psi, *pair, segments)
-              for pair, segments in strips.items()}
-    affected = defaultdict(list)
+    scores = {
+        pair: pair_crossings(order, psi, *pair, segments)
+        for pair, segments in strips.items()
+    }
+    affected: dict[int, list[tuple[int, int]]] = defaultdict(list)
     for (fixed, free), segments in strips.items():
         if segments:
             affected[fixed].append((fixed, free))
@@ -102,7 +119,9 @@ def sift_two_layer_pair(
     )
     if not pair_edges:
         return
-    edge_weights = sifting_edge_weights(pair_edges, dummy_nodes, len(pair_edges), type2_only=type2_only)
+    edge_weights = sifting_edge_weights(
+        pair_edges, dummy_nodes, len(pair_edges), type2_only=type2_only
+    )
     current_crossings = pair_crossings(
         order,
         oriented_psi,
@@ -111,7 +130,7 @@ def sift_two_layer_pair(
         pair_edges,
         edge_weights=edge_weights,
     )
-    by_target = defaultdict(list)
+    by_target: dict[Node, list[OrientedEdge]] = defaultdict(list)
     for edge in pair_edges:
         by_target[edge[1]].append(edge)
     for node in list(order[free_layer]):

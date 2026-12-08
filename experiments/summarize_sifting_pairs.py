@@ -6,7 +6,14 @@ import csv
 from pathlib import Path
 from statistics import median
 
-METRICS = ("crossings", "geometric_crossings", "type2", "bends", "y_seam_events", "seconds")
+METRICS = (
+    "crossings",
+    "geometric_crossings",
+    "type2",
+    "bends",
+    "y_seam_events",
+    "seconds",
+)
 
 
 def summarize(rows):
@@ -19,13 +26,21 @@ def summarize(rows):
         pairs = [
             (methods["global"], methods["radial"])
             for methods in inputs.values()
-            if all(methods.get(method, {}).get("status") == "ok" for method in ("global", "radial"))
+            if all(
+                methods.get(method, {}).get("status") == "ok"
+                for method in ("global", "radial")
+            )
         ]
         for metric in METRICS:
-            differences = [float(left[metric]) - float(right[metric]) for left, right in pairs]
+            differences = [
+                float(left[metric]) - float(right[metric]) for left, right in pairs
+            ]
             yield {
-                "scope": scope, "metric": metric, "attempted": len(inputs),
-                "paired": len(pairs), "fewer": sum(delta < 0 for delta in differences),
+                "scope": scope,
+                "metric": metric,
+                "attempted": len(inputs),
+                "paired": len(pairs),
+                "fewer": sum(delta < 0 for delta in differences),
                 "tied": sum(delta == 0 for delta in differences),
                 "more": sum(delta > 0 for delta in differences),
                 "median_delta": median(differences) if differences else None,

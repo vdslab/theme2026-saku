@@ -83,7 +83,10 @@ def _prepare_pair(
         value += delta
         initial.append(value)
     return _Pair(
-        source_size, target_size, tuple(segments), tuple(initial),
+        source_size,
+        target_size,
+        tuple(segments),
+        tuple(initial),
         tuple(tuple(group) for group in events),
     )
 
@@ -123,10 +126,12 @@ def count_seam_segments(graph: SubdividedGraph, crossing: CrossingResult) -> int
 
 
 def seam_score(
-    graph: SubdividedGraph, crossing: CrossingResult, prioritize_internal: bool,
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    prioritize_internal: bool,
 ) -> tuple[int, int]:
     """Compare internal seam segments first when requested, then all segments."""
-    dummy = graph.dummy_nodes if prioritize_internal else set()
+    dummy: set[Node] = graph.dummy_nodes if prioritize_internal else set()
     total = internal = 0
     for u, v in graph.graph.edges:
         if crossing.winding_numbers.get((u, v), 0) != 0:
@@ -136,7 +141,10 @@ def seam_score(
 
 
 def _pairs(
-    graph: SubdividedGraph, crossing: CrossingResult, layers: list[int], internal_penalty: int,
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    layers: list[int],
+    internal_penalty: int,
 ) -> list[_Pair]:
     location: dict[Node, tuple[int, int]] = {
         node: (index, position)
@@ -144,7 +152,7 @@ def _pairs(
         for position, node in enumerate(crossing.order[layer])
     }
     groups: list[list[tuple[int, int, int, int]]] = [[] for _ in layers]
-    dummy = graph.dummy_nodes if internal_penalty else set()
+    dummy: set[Node] = graph.dummy_nodes if internal_penalty else set()
     count = len(layers)
     for edge in graph.graph.edges:
         u, v = edge
@@ -163,7 +171,9 @@ def _pairs(
         elif source == (target + 1) % count:
             groups[target].append((q, p, -winding, weight))
         else:
-            raise ValueError("seam optimization requires edges between cyclic adjacent layers")
+            raise ValueError(
+                "seam optimization requires edges between cyclic adjacent layers"
+            )
     sizes = [max(1, len(crossing.order[layer])) for layer in layers]
     return [
         _prepare_pair(sizes[index], sizes[(index + 1) % count], segments)
@@ -172,7 +182,10 @@ def _pairs(
 
 
 def optimize_seam(
-    graph: SubdividedGraph, crossing: CrossingResult, *, prioritize_internal: bool = False,
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    *,
+    prioritize_internal: bool = False,
 ) -> CrossingResult:
     """Minimize seam segments over all gap combinations without mutating inputs.
 
@@ -188,7 +201,9 @@ def optimize_seam(
     if len(layers) < 2 or not graph.graph.edges:
         return crossing
     # A small start layer reduces the number of independent cyclic DP passes.
-    start = min(range(len(layers)), key=lambda i: max(1, len(crossing.order[layers[i]])))
+    start = min(
+        range(len(layers)), key=lambda i: max(1, len(crossing.order[layers[i]]))
+    )
     layers = layers[start:] + layers[:start]
     # A single internal crossing costs more than every possible change in the
     # total count, so the scalar DP has the same ordering as the two counts.

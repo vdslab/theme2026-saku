@@ -1,12 +1,14 @@
 """Certificates for wrap-count bounds without a full-size integer model."""
 
 from random import Random
+from collections.abc import Iterable
+from typing import cast, overload
 
 import networkx as nx
 
 from layout_common.cycle_removal import remove_cycles
 from layout_common.dag import longest_path_layers
-from torus_layout.models import LayerAssignmentResult
+from torus_layout.models import Graph, LayerAssignmentResult, Node
 
 
 def pack_cycles(graph, seeds=(0, 1, 2)):
@@ -29,7 +31,9 @@ def pack_cycles(graph, seeds=(0, 1, 2)):
     used = set()
     original = set(graph.edges)
     for cycle in best:
-        if any(v != next_u for (_, v), (next_u, _) in zip(cycle, cycle[1:] + cycle[:1])):
+        if any(
+            v != next_u for (_, v), (next_u, _) in zip(cycle, cycle[1:] + cycle[:1])
+        ):
             raise AssertionError("Packing contains a non-cycle")
         if len(set(cycle)) != len(cycle) or not set(cycle) <= original - used:
             raise AssertionError("Packing has missing or overlapping arcs")
@@ -37,22 +41,42 @@ def pack_cycles(graph, seeds=(0, 1, 2)):
     return best
 
 
-def feasible_wrap_assignment(graph, seeds=(0, 1, 2, 3, 4)):
+type WrapAssignment = tuple[tuple[int, int], LayerAssignmentResult]
+
+
+@overload
+def feasible_wrap_assignment(graph: Graph) -> WrapAssignment: ...
+
+
+@overload
+def feasible_wrap_assignment(
+    graph: Graph, seeds: Iterable[int]
+) -> WrapAssignment | None: ...
+
+
+def feasible_wrap_assignment(
+    graph: Graph, seeds: Iterable[int] = (0, 1, 2, 3, 4)
+) -> WrapAssignment | None:
     best = None
     for seed in seeds:
         order = Random(seed).sample(graph.nodes, len(graph.nodes))
         result = remove_cycles(order, graph.edges)
-        ranks = longest_path_layers(graph.nodes, result.edges)
+        ranks = cast(dict[Node, int], longest_path_layers(graph.nodes, result.edges))
         flags = {edge: edge in result.reversed_edges for edge in graph.edges}
-        if any(flags[u, v] != (ranks[u] > ranks[v]) or ranks[u] == ranks[v] for u, v in graph.edges):
-            raise AssertionError("Feasible order does not realize the reported wrap set")
+        if any(
+            flags[u, v] != (ranks[u] > ranks[v]) or ranks[u] == ranks[v]
+            for u, v in graph.edges
+        ):
+            raise AssertionError(
+                "Feasible order does not realize the reported wrap set"
+            )
         key = len(result.reversed_edges), max(ranks.values()) + 1
         if best is None or key < best[0]:
             best = key, LayerAssignmentResult(ranks, flags, 0)
     return best
 
 
-def improve_wrap_assignment(graph, assignment, sweeps=4):
+def improve_wrap_assignment(graph: Graph, assignment, sweeps=4):
     """Strict single-vertex insertion descent in a feasible ordering."""
     order = sorted(graph.nodes, key=assignment.node_to_layer.__getitem__)
     successors = {node: set() for node in order}
@@ -65,7 +89,7 @@ def improve_wrap_assignment(graph, assignment, sweeps=4):
         changed = False
         for node in tuple(order):
             position = order.index(node)
-            rest = order[:position] + order[position + 1:]
+            rest = order[:position] + order[position + 1 :]
             # At the left end, only incoming arcs are backward.
             score = len(predecessors[node])
             current = score
@@ -85,7 +109,8 @@ def improve_wrap_assignment(graph, assignment, sweeps=4):
     positions = {node: i for i, node in enumerate(order)}
     flags = {(u, v): positions[u] > positions[v] for u, v in graph.edges}
     forward = [(v, u) if flags[u, v] else (u, v) for u, v in graph.edges]
-    return LayerAssignmentResult(assign_layers(graph.nodes, forward), flags, 0)
+    ranks = cast(dict[Node, int], longest_path_layers(graph.nodes, forward))
+    return LayerAssignmentResult(ranks, flags, 0)
 
 
 def pack_short_return_cycles(graph, flags, seeds=(0, 1, 2)):

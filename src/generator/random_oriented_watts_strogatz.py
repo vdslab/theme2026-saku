@@ -49,4 +49,3 @@ def _resolve_neighbor_count(size: int, neighbor_count: int | None) -> int:
     if neighbor_count % 2:
         raise ValueError("neighbor_count must be even")
     return neighbor_count
-

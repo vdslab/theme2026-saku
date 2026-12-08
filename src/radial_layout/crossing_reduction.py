@@ -15,7 +15,12 @@ from .dummy_insertion import is_dummy_node, validate_proper_hierarchy
 
 Node: TypeAlias = Hashable
 Edge: TypeAlias = tuple[Node, Node]
-CROSSING_METHODS = ("global-sifting", "sifting", "cartesian-barycenter", "cartesian-median")
+CROSSING_METHODS = (
+    "global-sifting",
+    "sifting",
+    "cartesian-barycenter",
+    "cartesian-median",
+)
 
 
 @dataclass(frozen=True)
@@ -26,7 +31,7 @@ class RadialEmbedding:
 
 
 def reduce_crossings(
-    layers: dict[int, Iterable[Node]],
+    layers: Mapping[int, Iterable[Node]],
     edges: Iterable[Edge],
     *,
     rounds: int = constants.DEFAULT_ROUNDS,
@@ -51,9 +56,15 @@ def reduce_crossings(
     spokes = ()
     if exclude_center_spokes and order and len(order[min(order)]) == 1:
         spokes = tuple(boundaries.pop(min(order), ()))
-    swept_edges = edge_list if not spokes else tuple(edge for band in boundaries.values() for edge in band)
-    inner_boundaries = {layer: [edge for edge in boundary if _is_inner(edge)]
-                        for layer, boundary in boundaries.items()}
+    swept_edges = (
+        edge_list
+        if not spokes
+        else tuple(edge for band in boundaries.values() for edge in band)
+    )
+    inner_boundaries = {
+        layer: [edge for edge in boundary if _is_inner(edge)]
+        for layer, boundary in boundaries.items()
+    }
     if initial_winding is not None and (
         initial_winding.keys() - set(edge_list)
         or any(not isinstance(offset, int) for offset in initial_winding.values())
@@ -63,15 +74,21 @@ def reduce_crossings(
         method = "sifting"
 
     def score_boundary(layer, layer_order, offsets):
-        positions = {node: index for level in (layer, layer + 1)
-                     for index, node in enumerate(layer_order[level])}
+        positions = {
+            node: index
+            for level in (layer, layer + 1)
+            for index, node in enumerate(layer_order[level])
+        }
         return (
             _count_boundary(inner_boundaries[layer], positions, offsets),
             _count_boundary(boundaries[layer], positions, offsets),
         )
 
     def total_score(scores):
-        return (sum(inner for inner, _ in scores.values()), sum(total for _, total in scores.values()))
+        return (
+            sum(inner for inner, _ in scores.values()),
+            sum(total for _, total in scores.values()),
+        )
 
     if method == "global-sifting":
         seed = reduce_crossings(
@@ -83,7 +100,9 @@ def reduce_crossings(
         )
         best = _copy_order(seed.order)
         best_winding = seed.winding.copy()
-        scores = {layer: score_boundary(layer, best, best_winding) for layer in boundaries}
+        scores = {
+            layer: score_boundary(layer, best, best_winding) for layer in boundaries
+        }
         best_score = total_score(scores)
         if best_score[0] == 0 and best_score[1] > 0:
             _global_radial_sifting(best, swept_edges, best_winding, rounds=rounds)
@@ -95,21 +114,30 @@ def reduce_crossings(
                     best_winding[edge] = 0
             else:
                 balance_level_rotation(
-                    best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
+                    best,
+                    best_winding,
+                    layer + 1,
+                    boundary,
+                    boundaries.get(layer + 1, ()),
                     angle_difference=angle_difference,
                 )
         frozen = {layer: tuple(nodes) for layer, nodes in best.items()}
         final_crossings = count_crossings(frozen, edge_list, best_winding)
         return RadialEmbedding(frozen, best_winding, final_crossings)
 
-    winding = {edge: 0 if initial_winding is None else initial_winding.get(edge, 0) for edge in edge_list}
+    winding = {
+        edge: 0 if initial_winding is None else initial_winding.get(edge, 0)
+        for edge in edge_list
+    }
     winding.update(dict.fromkeys(spokes, 0))
     if method != "sifting" and initial_winding is None:
         winding.update(assign_winding_numbers(order, swept_edges))
 
     def sweep_boundary(fixed, free, boundary, offsets):
         if method == "sifting":
-            _sift_boundary(fixed, free, boundary, offsets, inner_weight=len(swept_edges))
+            _sift_boundary(
+                fixed, free, boundary, offsets, inner_weight=len(swept_edges)
+            )
         else:
             _cartesian_boundary(fixed, free, boundary, offsets, method)
 
@@ -124,11 +152,13 @@ def reduce_crossings(
     best_score = total_score(scores)
     best_scores = scores.copy()
     restart_order = (
-        _copy_order(order) if method == "sifting" and initial_winding is None and len(order) > 2 else None
+        _copy_order(order)
+        if method == "sifting" and initial_winding is None and len(order) > 2
+        else None
     )
     for round_index in range(rounds):
         before_round = best_score
-        for downward in ((True,) if len(order) == 2 else (True, False)):
+        for downward in (True,) if len(order) == 2 else (True, False):
             dirty = set()
             levels = sorted(boundaries, reverse=not downward)
             for layer in levels:
@@ -136,15 +166,26 @@ def reduce_crossings(
                 previous_order = tuple(order[free_layer])
                 previous_winding = [winding[edge] for edge in boundaries[layer]]
                 if downward:
-                    sweep_boundary(order[layer], order[layer + 1], boundaries[layer], winding)
+                    sweep_boundary(
+                        order[layer], order[layer + 1], boundaries[layer], winding
+                    )
                 else:
                     reversed_edges = [(v, u) for u, v in boundaries[layer]]
-                    reversed_winding = {(v, u): -winding[u, v] for u, v in boundaries[layer]}
-                    sweep_boundary(order[layer + 1], order[layer], reversed_edges, reversed_winding)
-                    winding.update({(v, u): -offset for (u, v), offset in reversed_winding.items()})
+                    reversed_winding = {
+                        (v, u): -winding[u, v] for u, v in boundaries[layer]
+                    }
+                    sweep_boundary(
+                        order[layer + 1], order[layer], reversed_edges, reversed_winding
+                    )
+                    winding.update(
+                        {(v, u): -offset for (u, v), offset in reversed_winding.items()}
+                    )
                 if tuple(order[free_layer]) != previous_order:
                     dirty.update((free_layer - 1, free_layer))
-                if any(winding[edge] != old for edge, old in zip(boundaries[layer], previous_winding)):
+                if any(
+                    winding[edge] != old
+                    for edge, old in zip(boundaries[layer], previous_winding)
+                ):
                     dirty.add(layer)
             if method != "sifting":
                 winding.update(assign_winding_numbers(order, swept_edges))
@@ -153,7 +194,11 @@ def reduce_crossings(
                 scores[layer] = score_boundary(layer, order, winding)
             current = total_score(scores)
             if current < best_score:
-                best, best_winding, best_score = _copy_order(order), winding.copy(), current
+                best, best_winding, best_score = (
+                    _copy_order(order),
+                    winding.copy(),
+                    current,
+                )
                 best_scores = scores.copy()
         if best_score == (0, 0):
             break
@@ -165,18 +210,32 @@ def reduce_crossings(
             # once, keeping the same preference for noncrossing inner chains.
             for seed_method in ("cartesian-barycenter", "cartesian-median"):
                 seed = reduce_crossings(
-                    restart_order, edge_list, rounds=rounds, method=seed_method,
+                    restart_order,
+                    edge_list,
+                    rounds=rounds,
+                    method=seed_method,
                     exclude_center_spokes=exclude_center_spokes,
                 )
-                seed_scores = {layer: score_boundary(layer, seed.order, seed.winding) for layer in boundaries}
+                seed_scores = {
+                    layer: score_boundary(layer, seed.order, seed.winding)
+                    for layer in boundaries
+                }
                 seed_score = total_score(seed_scores)
                 if seed_score < best_score:
                     best = _copy_order(seed.order)
-                    best_winding, best_score, best_scores = seed.winding, seed_score, seed_scores
+                    best_winding, best_score, best_scores = (
+                        seed.winding,
+                        seed_score,
+                        seed_scores,
+                    )
             restart_order = None
             if best_score == before_round:
                 break
-        order, winding, scores = _copy_order(best), best_winding.copy(), best_scores.copy()
+        order, winding, scores = (
+            _copy_order(best),
+            best_winding.copy(),
+            best_scores.copy(),
+        )
 
     # Apply the two-level postprocessing along the hierarchy, inner to outer.
     if method == "sifting":
@@ -186,7 +245,11 @@ def reduce_crossings(
                     best_winding[edge] = 0
             else:
                 balance_level_rotation(
-                    best, best_winding, layer + 1, boundary, boundaries.get(layer + 1, ()),
+                    best,
+                    best_winding,
+                    layer + 1,
+                    boundary,
+                    boundaries.get(layer + 1, ()),
                     angle_difference=angle_difference,
                 )
 
@@ -202,7 +265,9 @@ def _order_dummy_chains(order, inner_boundaries):
     for boundary in inner_boundaries.values():
         for u, v in boundary:
             if u in successors or v in predecessors:
-                raise ValueError("inner segments must form vertex-disjoint dummy chains")
+                raise ValueError(
+                    "inner segments must form vertex-disjoint dummy chains"
+                )
             successors.add(u)
             predecessors[v] = u
 
@@ -211,10 +276,19 @@ def _order_dummy_chains(order, inner_boundaries):
         for node in nodes:
             if is_dummy_node(node):
                 chain_order[node] = (
-                    chain_order[predecessors[node]] if node in predecessors else len(chain_order)
+                    chain_order[predecessors[node]]
+                    if node in predecessors
+                    else len(chain_order)
                 )
-        dummies = iter(sorted((node for node in nodes if node in chain_order), key=chain_order.__getitem__))
-        order[layer] = [next(dummies) if node in chain_order else node for node in nodes]
+        dummies = iter(
+            sorted(
+                (node for node in nodes if node in chain_order),
+                key=chain_order.__getitem__,
+            )
+        )
+        order[layer] = [
+            next(dummies) if node in chain_order else node for node in nodes
+        ]
 
 
 def rotate_level(order, winding, layer, steps, incoming, outgoing):
@@ -232,7 +306,9 @@ def rotate_level(order, winding, layer, steps, incoming, outgoing):
         winding[edge] += turns + (edge[0] in moved)
 
 
-def balance_level_rotation(order, winding, level, incoming, outgoing, *, angle_difference="geometric"):
+def balance_level_rotation(
+    order, winding, level, incoming, outgoing, *, angle_difference="geometric"
+):
     """Balance a band using Algorithm 2 or the signed span in Eq. (4)."""
     fixed, free = order[level - 1], order[level]
     fixed_pos = {node: i for i, node in enumerate(fixed)}
@@ -242,8 +318,11 @@ def balance_level_rotation(order, winding, level, incoming, outgoing, *, angle_d
     # A clockwise rotation by k slots subtracts k / len(free) from each
     # signed span in Eq. (4). Round the mean to the nearest such rotation.
     sign = 1 if angle_difference == "geometric" else -1
-    span = sum(sign * (Fraction(free_pos[v], len(free)) - Fraction(fixed_pos[u], len(fixed)))
-               + winding[u, v] for u, v in incoming)
+    span = sum(
+        sign * (Fraction(free_pos[v], len(free)) - Fraction(fixed_pos[u], len(fixed)))
+        + winding[u, v]
+        for u, v in incoming
+    )
     rotation = floor(span * len(free) / len(incoming) + Fraction(1, 2))
     rotate_level(order, winding, level, rotation, incoming, outgoing)
 
@@ -307,10 +386,14 @@ def _sift_boundary(fixed, free, edges, winding, *, inner_weight=None):
                 best_offsets = [winding[edge] for edge in moving]
             if position + 1 < len(free):
                 successor = free[position + 1]
-                change -= sum(crossings(a, b) for a in moving for b in incident[successor])
+                change -= sum(
+                    crossings(a, b) for a in moving for b in incident[successor]
+                )
                 free[position], free[position + 1] = successor, node
                 moving_pos[successor], moving_pos[node] = position, position + 1
-                change += sum(crossings(a, b) for a in moving for b in incident[successor])
+                change += sum(
+                    crossings(a, b) for a in moving for b in incident[successor]
+                )
 
         free.remove(node)
         free.insert(best_position, node)
@@ -345,7 +428,7 @@ def _cartesian_boundary(fixed, free, edges, winding, method):
 
 
 def assign_winding_numbers(
-    order: dict[int, Iterable[Node]], edges: Iterable[Edge]
+    order: Mapping[int, Iterable[Node]], edges: Iterable[Edge]
 ) -> dict[Edge, int]:
     """Choose the shortest angular route (-1, 0, or +1) for each segment."""
 
@@ -362,16 +445,24 @@ def assign_winding_numbers(
         target_layer, target_index, target_count = locations[target]
         if target_layer != source_layer + 1:
             raise ValueError("winding assignment requires a proper hierarchy")
-        twice_difference = 2 * (target_index * source_count - source_index * target_count)
+        twice_difference = 2 * (
+            target_index * source_count - source_index * target_count
+        )
         denominator = source_count * target_count
-        winding[edge] = -1 if twice_difference > denominator else 1 if twice_difference < -denominator else 0
+        winding[edge] = (
+            -1
+            if twice_difference > denominator
+            else 1
+            if twice_difference < -denominator
+            else 0
+        )
     return winding
 
 
 def count_crossings(
-    order: dict[int, Iterable[Node]],
+    order: Mapping[int, Iterable[Node]],
     edges: Iterable[Edge],
-    winding: dict[Edge, int] | None = None,
+    winding: Mapping[Edge, int] | None = None,
 ) -> int:
     """Count radial crossings, with zero offsets for an initial order."""
 
@@ -380,24 +471,31 @@ def count_crossings(
     node_layers = validate_proper_hierarchy(normalized, edge_list)
     if winding is None:
         winding = dict.fromkeys(edge_list, 0)
-    positions = {node: index for nodes in normalized.values() for index, node in enumerate(nodes)}
+    positions = {
+        node: index for nodes in normalized.values() for index, node in enumerate(nodes)
+    }
     by_boundary: dict[int, list[Edge]] = defaultdict(list)
     for edge in edge_list:
         by_boundary[node_layers[edge[0]]].append(edge)
 
-    return sum(_count_boundary(edges, positions, winding) for edges in by_boundary.values())
+    return sum(
+        _count_boundary(edges, positions, winding) for edges in by_boundary.values()
+    )
 
 
 def _count_boundary(edges, positions, winding):
-    return sum(_pair_crossings(first, second, positions, winding)
-               for index, first in enumerate(edges) for second in edges[index + 1:])
+    return sum(
+        _pair_crossings(first, second, positions, winding)
+        for index, first in enumerate(edges)
+        for second in edges[index + 1 :]
+    )
 
 
 def _pair_crossings(
     first: Edge,
     second: Edge,
     positions: dict[Node, int],
-    winding: dict[Edge, int],
+    winding: Mapping[Edge, int],
 ) -> int:
     source_sign = _sign(positions[second[0]] - positions[first[0]])
     target_sign = _sign(positions[second[1]] - positions[first[1]])
@@ -406,8 +504,16 @@ def _pair_crossings(
 
 
 def _crossings_from_signs(source_sign: int, target_sign: int, delta: int) -> int:
-    return max(0, (abs(2 * delta + target_sign - source_sign)
-                   + abs(source_sign) + abs(target_sign) - 2) // 2)
+    return max(
+        0,
+        (
+            abs(2 * delta + target_sign - source_sign)
+            + abs(source_sign)
+            + abs(target_sign)
+            - 2
+        )
+        // 2,
+    )
 
 
 def tighten_band_windings(
@@ -447,12 +553,20 @@ def tighten_band_windings(
             best_w = w
             best_span = span_of(u, v, w)
             best_dx = 0
-            cur_x = sum(_pair_crossings(edge, other, pos, winding) for other in edge_list if other != edge)
+            cur_x = sum(
+                _pair_crossings(edge, other, pos, winding)
+                for other in edge_list
+                if other != edge
+            )
             for dw in (-1, 1):
                 cand_w = w + dw
                 span1 = span_of(u, v, cand_w)
                 winding[edge] = cand_w
-                cand_x = sum(_pair_crossings(edge, other, pos, winding) for other in edge_list if other != edge)
+                cand_x = sum(
+                    _pair_crossings(edge, other, pos, winding)
+                    for other in edge_list
+                    if other != edge
+                )
                 dx = cand_x - cur_x
                 if (allow_crossing_reduction and dx < best_dx) or (
                     dx == best_dx and span1 < best_span - 1e-9
@@ -512,8 +626,12 @@ def _global_radial_sifting(
                 work_winding[edge] -= common
         wraps = {edge[1] for edge in inner if work_winding[edge] == 1}
         if wraps:
-            steps = max(i + 1 for i, node in enumerate(work_order[level]) if node in wraps)
-            rotate_level(work_order, work_winding, level, steps, bands[level - 1], bands[level])
+            steps = max(
+                i + 1 for i, node in enumerate(work_order[level]) if node in wraps
+            )
+            rotate_level(
+                work_order, work_winding, level, steps, bands[level - 1], bands[level]
+            )
 
     blocks: list[tuple[Node, ...]] = []
     seen: set[Node] = set()
@@ -538,7 +656,9 @@ def _global_radial_sifting(
     if len(blocks) <= 1:
         return
 
-    node_to_block = {node: index for index, block in enumerate(blocks) for node in block}
+    node_to_block = {
+        node: index for index, block in enumerate(blocks) for node in block
+    }
     precedence = nx.DiGraph()
     precedence.add_nodes_from(range(len(blocks)))
     for level, nodes in sorted(work_order.items()):
@@ -586,7 +706,9 @@ def _global_radial_sifting(
                 block_out[bu].append((level, edge))
                 block_in[bv].append((level, edge))
 
-    pos = {node: index for nodes in work_order.values() for index, node in enumerate(nodes)}
+    pos = {
+        node: index for nodes in work_order.values() for index, node in enumerate(nodes)
+    }
 
     def swap_blocks(b1: int, b2: int) -> int:
         shared = block_layer_node[b1].keys() & block_layer_node[b2].keys()
@@ -640,14 +762,20 @@ def _global_radial_sifting(
         rank_in_order = {bi: index for index, bi in enumerate(block_order)}
         sift_list = sorted(
             range(len(blocks)),
-            key=lambda bi: (-(len(block_in[bi]) + len(block_out[bi])), rank_in_order[bi]),
+            key=lambda bi: (
+                -(len(block_in[bi]) + len(block_out[bi])),
+                rank_in_order[bi],
+            ),
         )
         for bi in sift_list:
             inc_in = block_in[bi]
             inc_out = block_out[bi]
             if not inc_in and not inc_out:
                 continue
-            if len(blocks[bi]) == 1 and len(work_order[node_layers[blocks[bi][0]]]) == 1:
+            if (
+                len(blocks[bi]) == 1
+                and len(work_order[node_layers[blocks[bi][0]]]) == 1
+            ):
                 continue
             inc_in_sorted = sorted(inc_in, key=lambda item: pos[item[1][0]])
             inc_out_sorted = sorted(inc_out, key=lambda item: pos[item[1][1]])
@@ -655,7 +783,9 @@ def _global_radial_sifting(
             out_layer = node_layers[blocks[bi][-1]]
 
             orig_idx = block_order.index(bi)
-            orig_w = {edge: work_winding[edge] for _, edge in inc_in_sorted + inc_out_sorted}
+            orig_w = {
+                edge: work_winding[edge] for _, edge in inc_in_sorted + inc_out_sorted
+            }
             best_idx = orig_idx
             best_w = orig_w.copy()
             best_delta = 0
@@ -664,14 +794,30 @@ def _global_radial_sifting(
             cur_delta = move_block(bi, orig_idx, 0)
             for level, edge in inc_in_sorted:
                 band = bands[level]
-                cur_delta -= sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                cur_delta -= sum(
+                    _pair_crossings(edge, o, pos, work_winding)
+                    for o in band
+                    if o != edge
+                )
                 work_winding[edge] = 1
-                cur_delta += sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                cur_delta += sum(
+                    _pair_crossings(edge, o, pos, work_winding)
+                    for o in band
+                    if o != edge
+                )
             for level, edge in inc_out_sorted:
                 band = bands[level]
-                cur_delta -= sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                cur_delta -= sum(
+                    _pair_crossings(edge, o, pos, work_winding)
+                    for o in band
+                    if o != edge
+                )
                 work_winding[edge] = -1
-                cur_delta += sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                cur_delta += sum(
+                    _pair_crossings(edge, o, pos, work_winding)
+                    for o in band
+                    if o != edge
+                )
 
             part_in = 0
             part_out = 0
@@ -681,9 +827,17 @@ def _global_radial_sifting(
                     while part_in < 2 * len(inc_in_sorted):
                         level, edge = inc_in_sorted[part_in % len(inc_in_sorted)]
                         band = bands[level]
-                        before = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        before = sum(
+                            _pair_crossings(edge, o, pos, work_winding)
+                            for o in band
+                            if o != edge
+                        )
                         work_winding[edge] -= 1
-                        after = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        after = sum(
+                            _pair_crossings(edge, o, pos, work_winding)
+                            for o in band
+                            if o != edge
+                        )
                         if after > before:
                             work_winding[edge] += 1
                             break
@@ -693,21 +847,37 @@ def _global_radial_sifting(
                     while part_out < 2 * len(inc_out_sorted):
                         level, edge = inc_out_sorted[part_out % len(inc_out_sorted)]
                         band = bands[level]
-                        before = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        before = sum(
+                            _pair_crossings(edge, o, pos, work_winding)
+                            for o in band
+                            if o != edge
+                        )
                         work_winding[edge] += 1
-                        after = sum(_pair_crossings(edge, o, pos, work_winding) for o in band if o != edge)
+                        after = sum(
+                            _pair_crossings(edge, o, pos, work_winding)
+                            for o in band
+                            if o != edge
+                        )
                         if after > before:
                             work_winding[edge] -= 1
                             break
                         cur_delta += after - before
                         part_out += 1
 
-                cur_abs_w = sum(abs(work_winding[edge]) for _, edge in inc_in_sorted + inc_out_sorted)
-                if cur_delta < best_delta or (cur_delta == best_delta and cur_abs_w < best_abs_w):
+                cur_abs_w = sum(
+                    abs(work_winding[edge])
+                    for _, edge in inc_in_sorted + inc_out_sorted
+                )
+                if cur_delta < best_delta or (
+                    cur_delta == best_delta and cur_abs_w < best_abs_w
+                ):
                     best_delta = cur_delta
                     best_idx = idx
                     best_abs_w = cur_abs_w
-                    best_w = {edge: work_winding[edge] for _, edge in inc_in_sorted + inc_out_sorted}
+                    best_w = {
+                        edge: work_winding[edge]
+                        for _, edge in inc_in_sorted + inc_out_sorted
+                    }
 
                 if idx + 1 < n_blocks:
                     other = block_order[idx + 1]
@@ -737,7 +907,7 @@ def _global_radial_sifting(
         winding.update(work_winding)
 
 
-def _copy_order(order: dict[int, list[Node]]) -> dict[int, list[Node]]:
+def _copy_order(order: Mapping[int, Iterable[Node]]) -> dict[int, list[Node]]:
     return {layer: list(nodes) for layer, nodes in order.items()}
 
 

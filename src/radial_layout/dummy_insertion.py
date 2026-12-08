@@ -1,5 +1,6 @@
 """複数レイヤーにまたがる辺を分割し、階層を正規化する。"""
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Hashable, Iterable, TypeAlias
 
@@ -79,7 +80,7 @@ def insert_dummy_nodes(
 
 
 def validate_proper_hierarchy(
-    layers: dict[int, list[Node] | tuple[Node, ...]], edges: tuple[Edge, ...]
+    layers: Mapping[int, Sequence[Node]], edges: tuple[Edge, ...]
 ) -> dict[Node, int]:
     """Validate a proper hierarchy and return each vertex’s level."""
     node_to_layer: dict[Node, int] = {}

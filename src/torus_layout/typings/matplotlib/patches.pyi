@@ -17,7 +17,7 @@ class FancyArrowPatch:
         capstyle: str,
         joinstyle: str,
         zorder: float,
-        clip_on: bool
+        clip_on: bool,
     ) -> None: ...
 
 class Rectangle:
@@ -31,5 +31,5 @@ class Rectangle:
         edgecolor: str,
         linewidth: float,
         zorder: float,
-        clip_on: bool
+        clip_on: bool,
     ) -> None: ...

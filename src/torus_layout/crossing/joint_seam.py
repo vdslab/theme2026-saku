@@ -21,11 +21,16 @@ class _Segment(NamedTuple):
 
 
 def _pair_costs(
-    graph: SubdividedGraph, crossing: CrossingResult, layers: list[int],
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    layers: list[int],
 ) -> tuple[list[int], list[list[_Segment]], list[list[list[_Cost]]]]:
     sizes = [max(1, len(crossing.order[layer])) for layer in layers]
-    location = {u: (i, rank) for i, layer in enumerate(layers)
-                for rank, u in enumerate(crossing.order[layer])}
+    location = {
+        u: (i, rank)
+        for i, layer in enumerate(layers)
+        for rank, u in enumerate(crossing.order[layer])
+    }
     strips: list[list[_Segment]] = [[] for _ in layers]
     dummy = graph.dummy_nodes
     for edge in graph.graph.edges:
@@ -33,12 +38,16 @@ def _pair_costs(
         i, p = location[u]
         j, q = location[v]
         if i == j or (j - i) % len(layers) not in (1, len(layers) - 1):
-            raise ValueError("joint optimization requires cyclic adjacent-layer segments")
+            raise ValueError(
+                "joint optimization requires cyclic adjacent-layer segments"
+            )
         winding = crossing.winding_numbers.get(edge, 0)
         direction = 1
         if j != (i + 1) % len(layers) or (len(layers) == 2 and i == 1):
             i, p, q, winding, direction = j, q, p, -winding, -1
-        strips[i].append(_Segment(p, q, winding, u in dummy and v in dummy, edge, direction))
+        strips[i].append(
+            _Segment(p, q, winding, u in dummy and v in dummy, edge, direction)
+        )
 
     tables = [
         _strip_costs(strip, sizes[i], sizes[(i + 1) % len(layers)])
@@ -48,7 +57,11 @@ def _pair_costs(
 
 
 def _adjust_frequency(
-    counts: Counter[int], frequency_sizes: Counter[int], value: int, delta: int, maximum: int,
+    counts: Counter[int],
+    frequency_sizes: Counter[int],
+    value: int,
+    delta: int,
+    maximum: int,
 ) -> int:
     """Update the mode frequency when a single count changes by one."""
     old = counts[value]
@@ -65,17 +78,19 @@ def _adjust_frequency(
 
 
 def _strip_costs(
-    strip: list[_Segment], source_size: int, target_size: int,
+    strip: list[_Segment],
+    source_size: int,
+    target_size: int,
 ) -> list[list[_Cost]]:
     # Sweep the target cut. Only segments ending at the crossed rank change.
-    events = [[] for _ in range(target_size)]
+    events: list[list[tuple[int, int, bool]]] = [[] for _ in range(target_size)]
     for p, q, winding, internal, _, _ in strip:
         events[q].append((p, winding, internal))
 
-    table = []
+    table: list[list[_Cost]] = []
     for a in range(source_size):
-        counts = Counter()
-        internal_counts = Counter()
+        counts: Counter[int] = Counter()
+        internal_counts: Counter[int] = Counter()
         for p, _, winding, internal, _, _ in strip:
             value = winding + (p < a)
             counts[value] += 1
@@ -83,7 +98,7 @@ def _strip_costs(
                 internal_counts[value] += 1
         frequency_sizes = Counter(counts.values())
         maximum = max(counts.values(), default=0)
-        row = []
+        row: list[_Cost] = []
         for b, group in enumerate(events):
             if not internal_counts:
                 row.append(len(strip) - maximum)
@@ -97,7 +112,9 @@ def _strip_costs(
             for p, winding, internal in group:
                 value = winding + (p < a)
                 maximum = _adjust_frequency(counts, frequency_sizes, value, -1, maximum)
-                maximum = _adjust_frequency(counts, frequency_sizes, value - 1, 1, maximum)
+                maximum = _adjust_frequency(
+                    counts, frequency_sizes, value - 1, 1, maximum
+                )
                 if internal:
                     internal_counts[value] -= 1
                     if not internal_counts[value]:
@@ -107,7 +124,9 @@ def _strip_costs(
     return table
 
 
-def optimize_joint_seam(graph: SubdividedGraph, crossing: CrossingResult) -> CrossingResult | None:
+def optimize_joint_seam(
+    graph: SubdividedGraph, crossing: CrossingResult
+) -> CrossingResult | None:
     """Minimize all seam segments while requiring zero dummy-to-dummy seams.
 
     Each adjacent layer pair may apply an independent common integer turn.
@@ -119,14 +138,16 @@ def optimize_joint_seam(graph: SubdividedGraph, crossing: CrossingResult) -> Cro
     layers = sorted(crossing.order)
     if len(layers) < 2:
         return crossing if seam_score(graph, crossing, True)[0] == 0 else None
-    start_layer = min(range(len(layers)), key=lambda i: max(1, len(crossing.order[layers[i]])))
+    start_layer = min(
+        range(len(layers)), key=lambda i: max(1, len(crossing.order[layers[i]]))
+    )
     layers = layers[start_layer:] + layers[:start_layer]
     sizes, strips, tables = _pair_costs(graph, crossing, layers)
     best = inf
     best_gaps: list[int] | None = None
     for start in range(sizes[0]):
         values = list(tables[0][start])
-        parents = []
+        parents: list[list[int]] = []
         for table, size in zip(tables[1:-1], sizes[2:]):
             next_values, previous = [inf] * size, [0] * size
             for a, (value, row) in enumerate(zip(values, table)):
@@ -162,7 +183,9 @@ def optimize_joint_seam(graph: SubdividedGraph, crossing: CrossingResult) -> Cro
         counts = Counter(value for value, _, _, _ in adjusted)
         required = next((value for value, internal, _, _ in adjusted if internal), None)
         if required is None:
-            required = min(counts, key=lambda value: (-counts[value], abs(value), value), default=0)
+            required = min(
+                counts, key=lambda value: (-counts[value], abs(value), value), default=0
+            )
         for value, _, edge, direction in adjusted:
             winding[edge] = direction * (value - required)
     return CrossingResult(order, winding)

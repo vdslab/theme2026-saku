@@ -56,12 +56,15 @@ def generate(family, n, density, seed):
     else:
         if family in ("scc_chain", "cycle"):
             size = max(2, n // 10) if family == "scc_chain" else n
-            blocks = [nodes[i:i + size] for i in range(0, n, size)]
+            blocks = [nodes[i : i + size] for i in range(0, n, size)]
             if len(blocks[-1]) == 1:
                 blocks[-2].extend(blocks.pop())
             block_index = {u: i for i, block in enumerate(blocks) for u in block}
-            edges = [(u, block[(i + 1) % len(block)]) for block in blocks
-                     for i, u in enumerate(block)]
+            edges = [
+                (u, block[(i + 1) % len(block)])
+                for block in blocks
+                for i, u in enumerate(block)
+            ]
             edges += [(left[-1], right[0]) for left, right in zip(blocks, blocks[1:])]
             allowed = lambda u, v: block_index[u] <= block_index[v]
         else:
@@ -70,15 +73,22 @@ def generate(family, n, density, seed):
                 edges = [(u, v) if rng.randrange(2) else (v, u) for u, v in edges]
             allowed = lambda u, v: family == "random" or u < v
         present = set(edges)
-        candidates = [(u, v) for u, v in permutations(nodes, 2)
-                      if (u, v) not in present and allowed(u, v)]
+        candidates = [
+            (u, v)
+            for u, v in permutations(nodes, 2)
+            if (u, v) not in present and allowed(u, v)
+        ]
         edges += rng.sample(candidates, m - len(edges))
     labels = nodes.copy()
     rng.shuffle(labels)
     relabeled = [(labels[u], labels[v]) for u, v in edges]
     rng.shuffle(relabeled)
-    return Case(f"{family}-{n}-{density}-{seed}", family, seed,
-                Graph(tuple(nodes), tuple(relabeled)))
+    return Case(
+        f"{family}-{n}-{density}-{seed}",
+        family,
+        seed,
+        Graph(tuple(nodes), tuple(relabeled)),
+    )
 
 
 def proper_cases(profile):
@@ -91,10 +101,17 @@ def proper_cases(profile):
         edges = []
         for left, right in zip(layers, layers[1:] + layers[:1]):
             edges.extend(zip(left, right))
-            edges.extend((u, v) for u, v in product(left, right)
-                         if (u, v) not in edges and rng.random() < probability)
-        yield Case(f"proper-3-{width}-{probability}-{seed}", "proper", seed,
-                   Graph(tuple(range(n)), tuple(edges)))
+            edges.extend(
+                (u, v)
+                for u, v in product(left, right)
+                if (u, v) not in edges and rng.random() < probability
+            )
+        yield Case(
+            f"proper-3-{width}-{probability}-{seed}",
+            "proper",
+            seed,
+            Graph(tuple(range(n)), tuple(edges)),
+        )
 
 
 def generated_cases(group, profile, *, sizes=None, densities=None, seed_count=None):
@@ -104,14 +121,20 @@ def generated_cases(group, profile, *, sizes=None, densities=None, seed_count=No
         return
     if group == "oracles":
         yield from proper_cases(profile)
-        sizes, seeds = ((6,), range(1)) if profile == "quick" else ((8, 12, 20), range(10))
+        sizes, seeds = (
+            ((6,), range(1)) if profile == "quick" else ((8, 12, 20), range(10))
+        )
         for family, n, seed in product(("dag", "random", "cycle"), sizes, seeds):
             yield generate(family, n, 2, seed)
         return
     if profile == "quick":
         default_sizes, default_densities, default_seeds = (10,), (2,), 1
     elif group == "scaling":
-        default_sizes, default_densities, default_seeds = (50, 100, 200, 500, 1000), (2, 4), 10
+        default_sizes, default_densities, default_seeds = (
+            (50, 100, 200, 500, 1000),
+            (2, 4),
+            10,
+        )
     else:
         default_sizes, default_densities, default_seeds = (50, 100, 200), (2, 4), 20
     sizes = sizes or default_sizes
@@ -125,18 +148,27 @@ def public_cases(directory: Path, family: str):
     rng = Random(20261119)
     bins = {bounds: [] for bounds in BINS}
     audit = []
-    for path in sorted(p for p in directory.rglob("*")
-                       if p.suffix.lower() in {".graphml", ".xml"} and p.is_file()):
+    for path in sorted(
+        p
+        for p in directory.rglob("*")
+        if p.suffix.lower() in {".graphml", ".xml"} and p.is_file()
+    ):
         relative = path.relative_to(directory).as_posix()
         raw = path.read_bytes()
         digest = sha256(raw).hexdigest()
-        row = {"source": relative, "family": family, "sha256": digest}
+        row: dict[str, str | int | bool] = {
+            "source": relative,
+            "family": family,
+            "sha256": digest,
+        }
         audit.append(row)
         try:
             root = ElementTree.fromstring(raw)
             legacy = root.find("graph") if root.tag == "graphml" else None
             if legacy is not None and "edgedefault" not in legacy.attrib:
-                legacy.set("edgedefault", "undirected" if family == "rome" else "directed")
+                legacy.set(
+                    "edgedefault", "undirected" if family == "rome" else "directed"
+                )
                 row["legacy_direction_from_catalog"] = True
                 graph = nx.parse_graphml(ElementTree.tostring(root, encoding="unicode"))
             else:
@@ -167,11 +199,19 @@ def public_cases(directory: Path, family: str):
         seed = int(sha256(relative.encode()).hexdigest()[:8], 16)
         if family == "rome":
             orient = Random(seed)
-            edges = [(u, v) if orient.randrange(2) else (v, u)
-                     for u, v in sorted(tuple(sorted(edge)) for edge in edges)]
+            edges = [
+                (u, v) if orient.randrange(2) else (v, u)
+                for u, v in sorted(tuple(sorted(edge)) for edge in edges)
+            ]
         row["status"] = "eligible"
-        case = Case(f"{family}-{relative}", family, seed,
-                    Graph(tuple(range(n)), tuple(sorted(edges))), digest, relative)
+        case = Case(
+            f"{family}-{relative}",
+            family,
+            seed,
+            Graph(tuple(range(n)), tuple(sorted(edges))),
+            digest,
+            relative,
+        )
         bins[bounds].append((case, row))
     selected = []
     for candidates in bins.values():

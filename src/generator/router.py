@@ -22,7 +22,7 @@ def generate_graph(
     n: int,
     *,
     seed: int | None = None,
-    **parameters,
+    **parameters: object,
 ) -> SeededGraph:
     """手法固有の引数を転送し、常に (頂点, 有向辺, シード) を返す。
 

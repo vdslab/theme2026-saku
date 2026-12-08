@@ -37,8 +37,17 @@ def main():
                     assert result.solver_status == gp.GRB.OPTIMAL
                     assert metrics["assignment_violations"] == 0
                     assert metrics["span_square_sum"] == expected
-                    print(json.dumps({"seed": seed, "layers": layers, "wraps": wraps,
-                                      "edges": graph.edges, "objective": expected}))
+                    print(
+                        json.dumps(
+                            {
+                                "seed": seed,
+                                "layers": layers,
+                                "wraps": wraps,
+                                "edges": graph.edges,
+                                "objective": expected,
+                            }
+                        )
+                    )
 
 
 if __name__ == "__main__":

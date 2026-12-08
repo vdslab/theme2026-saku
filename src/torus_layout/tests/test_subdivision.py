@@ -1,13 +1,15 @@
 import copy
 import pytest
 from torus_layout import Graph
-from torus_layout.models import LayerAssignmentResult
+from torus_layout.models import LayerAssignmentResult, Layers, Node
 from torus_layout.reporting import boundary_metrics
 from torus_layout.subdivision import insert_dummy_nodes
 from pathlib import Path
 import json
 
-EXPECTED = json.loads((Path(__file__).parent / "fixtures/subdivision_cases.json").read_text())
+EXPECTED = json.loads(
+    (Path(__file__).parent / "fixtures/subdivision_cases.json").read_text()
+)
 
 CASES = [
     ((0, 1, 2), ((0, 2), (2, 0)), {0: [0], 1: [1], 2: [2]}, {(2, 0): True}),
@@ -30,8 +32,13 @@ def test_subdivision_matches_reference_cases(case):
     actual = insert_dummy_nodes(
         Graph(nodes, edges), assignment, layers=layers, w=weights
     )
-    value = [list(actual.graph.nodes), list(actual.graph.edges), list(actual.layers.items()),
-             list(actual.torus_flags.items()), list(actual.weights.items())]
+    value = [
+        list(actual.graph.nodes),
+        list(actual.graph.edges),
+        list(actual.layers.items()),
+        list(actual.torus_flags.items()),
+        list(actual.weights.items()),
+    ]
     assert json.loads(json.dumps(value)) == EXPECTED[case]
     assert actual.original_nodes == nodes
     assert (nodes, edges, layers, flags) == original
@@ -39,19 +46,25 @@ def test_subdivision_matches_reference_cases(case):
 
 def test_boundary_metrics_count_original_edge_occurrences_and_multiple_windings():
     graph = Graph((0, 1, 2, 3), ((0, 2), (0, 2), (3, 0)))
-    assignment = LayerAssignmentResult({node: node for node in graph.nodes}, {(3, 0): True}, 0)
+    assignment = LayerAssignmentResult(
+        dict(zip(graph.nodes, range(4))), {(3, 0): True}, 0
+    )
     subdivided = insert_dummy_nodes(graph, assignment)
     first, second, third = subdivided.graph.edges[:3]
 
     assert subdivided.segment_counts == (2, 2, 1)
     assert boundary_metrics(subdivided, {first: 2, second: -1, third: 1}) == {
-        "x_seam_edges": 1, "x_seam_segments": 1, "x_seam_events": 1,
-        "y_seam_edges": 2, "y_seam_segments": 3, "y_seam_events": 4,
+        "x_seam_edges": 1,
+        "x_seam_segments": 1,
+        "x_seam_events": 1,
+        "y_seam_edges": 2,
+        "y_seam_segments": 3,
+        "y_seam_events": 4,
     }
 
 
 def test_layer_index_avoids_repeated_membership_scans():
-    class CountingList(list):
+    class CountingList(list[Node]):
         membership_calls = 0
 
         def __contains__(self, item):
@@ -59,7 +72,7 @@ def test_layer_index_avoids_repeated_membership_scans():
             return super().__contains__(item)
 
     nodes = tuple(range(300))
-    layers = {
+    layers: Layers = {
         layer: CountingList(range(layer * 10, (layer + 1) * 10)) for layer in range(30)
     }
     edges = tuple((node, ((node // 10 + 1) % 30) * 10) for node in nodes)

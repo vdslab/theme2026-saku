@@ -24,10 +24,14 @@ GENERATORS = [
     ("mixed", generate_mixed_graph),
     ("watts_strogatz", generate_watts_strogatz_graph),
 ]
-SEEDED_GRAPHS = json.loads((Path(__file__).parent / "fixtures/seeded_graphs.json").read_text())
+SEEDED_GRAPHS = json.loads(
+    (Path(__file__).parent / "fixtures/seeded_graphs.json").read_text()
+)
 
 
-@pytest.mark.parametrize("case", SEEDED_GRAPHS, ids=lambda c: f"{c['kind']}-{c['n']}-{c['seed']}")
+@pytest.mark.parametrize(
+    "case", SEEDED_GRAPHS, ids=lambda c: f"{c['kind']}-{c['n']}-{c['seed']}"
+)
 def test_seeded_graphs_match_reference_inputs(case):
     expected = (case["nodes"], [tuple(edge) for edge in case["edges"]], case["seed"])
     assert generate_graph(case["kind"], case["n"], seed=case["seed"]) == expected
@@ -49,7 +53,11 @@ def test_seeded_graphs_match_reference_inputs(case):
 def test_router_forwards_method_specific_parameters(graph_type, parameters):
     direct = dict(GENERATORS)[graph_type]
     expected_vertices, expected_edges = direct(20, seed=42, **parameters)
-    assert generate_graph(graph_type, 20, seed=42, **parameters) == (expected_vertices, expected_edges, 42)
+    assert generate_graph(graph_type, 20, seed=42, **parameters) == (
+        expected_vertices,
+        expected_edges,
+        42,
+    )
 
 
 @pytest.mark.parametrize("graph_type", [name for name, _ in GENERATORS])
@@ -59,14 +67,16 @@ def test_returned_seed_reproduces_graph(graph_type, seed):
     assert isinstance(used_seed, int)
     if seed is not None:
         assert used_seed == seed
-    assert generate_graph(graph_type, 20, seed=used_seed) == (vertices, edges, used_seed)
+    assert generate_graph(graph_type, 20, seed=used_seed) == (
+        vertices,
+        edges,
+        used_seed,
+    )
 
 
 @pytest.mark.parametrize("graph_type,new_generator", GENERATORS)
 @pytest.mark.parametrize("seed", [None, 42])
-def test_generation_preserves_global_random_state(
-    graph_type, new_generator, seed
-):
+def test_generation_preserves_global_random_state(graph_type, new_generator, seed):
     state = random.getstate()
     new_generator(20, seed=seed)
     generate_graph(graph_type, 20, seed=seed)

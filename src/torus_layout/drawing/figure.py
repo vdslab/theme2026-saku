@@ -12,23 +12,39 @@ from .models import DrawingData, DrawingOptions
 from .preparation import prepare_drawing
 from .geometry import fit_marker_margins, paper_figure_size
 from .artists import (
-    DUMMY_NODE_OUTLINE_WIDTH, NODE_OUTLINE_WIDTH, draw_edges, draw_nodes, draw_legend,
+    DUMMY_NODE_OUTLINE_WIDTH,
+    NODE_OUTLINE_WIDTH,
+    draw_edges,
+    draw_nodes,
+    draw_legend,
 )
 
 
 def _inset_nodes(
-    fig: Figure, ax: Axes, data: DrawingData, options: DrawingOptions,
+    fig: Figure,
+    ax: Axes,
+    data: DrawingData,
+    options: DrawingOptions,
 ) -> tuple[DrawingData, float, float]:
     # Scatter sizes are in points squared. Include half the outline and the
     # border painted over the raster tile, with room for crop rounding.
     border = 2 * 72 / options.dpi if options.tile_surroundings else 0.35
     groups = [
-        (data.original_nodes, (sqrt(options.node_size) + NODE_OUTLINE_WIDTH) / 2 + border),
-        (data.dummy_nodes, (sqrt(options.dummy_node_size) + DUMMY_NODE_OUTLINE_WIDTH) / 2
-         + border if options.draw_dummy_nodes else 0.0),
+        (
+            data.original_nodes,
+            (sqrt(options.node_size) + NODE_OUTLINE_WIDTH) / 2 + border,
+        ),
+        (
+            data.dummy_nodes,
+            (sqrt(options.dummy_node_size) + DUMMY_NODE_OUTLINE_WIDTH) / 2 + border
+            if options.draw_dummy_nodes
+            else 0.0,
+        ),
     ]
-    groups = [([node for node in nodes if node in data.positions], radius)
-              for nodes, radius in groups]
+    groups = [
+        ([node for node in nodes if node in data.positions], radius)
+        for nodes, radius in groups
+    ]
     groups = [(nodes, radius) for nodes, radius in groups if nodes]
     if not groups or not any(radius for _, radius in groups):
         return data, 1.0, 0.0
@@ -42,12 +58,12 @@ def _inset_nodes(
         fig.canvas.draw()
         axes_inches = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
 
-    transforms = []
+    transforms: list[tuple[float, float]] = []
     for axis, lower, upper, inches in (
         (0, data.x_min, data.x_max, axes_inches.width),
         (1, data.y_min, data.y_max, axes_inches.height),
     ):
-        ranges = []
+        ranges: list[tuple[float, float, float]] = []
         for nodes, radius in groups:
             centers = [data.positions[node][axis] for node in nodes]
             margin = max(radius / (72 * inches), 1e-10) * (upper - lower)
@@ -114,7 +130,9 @@ def create_figure(
         figsize = paper_figure_size(
             num_layers, max_layer_size, show_legend and (not tile_surroundings)
         )
-    fig, ax = plt.subplots(figsize=figsize, layout="none" if tile_surroundings else "constrained")
+    fig, ax = plt.subplots(
+        figsize=figsize, layout="none" if tile_surroundings else "constrained"
+    )
     if tile_surroundings:
         ax.set_position((0, 0, 1, 1))
     ax.set_facecolor("white")

@@ -6,9 +6,7 @@ from .lib.types import Graph
 from .lib.validation import validate_node_count, validate_probability
 
 
-def generate_dag(
-    n: int, edge_prob: float = 0.3, seed: int | None = None
-) -> Graph:
+def generate_dag(n: int, edge_prob: float = 0.3, seed: int | None = None) -> Graph:
     """小さい番号から大きい番号へ確率的に辺を追加する。
 
     非連結なら隣接番号を結ぶ鎖の不足辺を追加する。すべての辺で

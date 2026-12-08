@@ -24,7 +24,10 @@ def apply_warm_start(
         return
     if not all(edge in flags for edge in edges):
         return
-    if torus_count is not None and sum(1 for edge in edges if flags[edge]) != torus_count:
+    if (
+        torus_count is not None
+        and sum(1 for edge in edges if flags[edge]) != torus_count
+    ):
         return
     for u, v in edges:
         t_val = 1 if flags[u, v] else 0

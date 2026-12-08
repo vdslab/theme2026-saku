@@ -73,7 +73,13 @@ def _run(args: argparse.Namespace) -> None:
         report_pipeline(result)
         comparison = compare_seams(result, config, enabled=args.compare_seams)
     save_outputs(
-        args, graph, config, result, comparison, parameters, used_seed,
+        args,
+        graph,
+        config,
+        result,
+        comparison,
+        parameters,
+        used_seed,
         computation_seconds,
     )
 

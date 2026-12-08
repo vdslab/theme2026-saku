@@ -3,7 +3,13 @@ import pytest
 from torus_layout import Graph
 from generator import generate_graph
 from torus_layout.crossing.seam import seam_score
-from torus_layout.models import LayerAssignmentResult, LayerSearchResult, PipelineConfig
+from torus_layout.models import (
+    Flags,
+    LayerAssignmentResult,
+    LayerSearchResult,
+    Node,
+    PipelineConfig,
+)
 from torus_layout.pipeline import run_pipeline
 from torus_layout.reporting import report_pipeline
 from torus_layout.layering.balance import diff, diff_square, qp
@@ -32,6 +38,7 @@ def test_pipeline_preserves_graph_and_builds_complete_layout(
     assert set(actual.coordinates.positions) == set(actual.subdivided.graph.nodes)
     ranks = actual.assignment.node_to_layer
     height = actual.search.layer_count
+    assert height is not None
     for u, v in edges:
         span = ranks[v] - ranks[u] + height * actual.assignment.torus_flags[u, v]
         assert 1 <= span < height
@@ -53,8 +60,8 @@ def test_joint_seam_uses_zero_internal_legacy_cut_if_unsplit_order_cycles(monkey
 
     nodes, edges, _ = generate_graph("random", 12, seed=3, edge_prob=0.16)
     graph = Graph(tuple(nodes), tuple(edges))
-    ranks = dict(zip(nodes, (0, 1, 4, 3, 3, 6, 1, 5, 3, 2, 1, 2)))
-    flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
+    ranks: dict[Node, int] = dict(zip(nodes, (0, 1, 4, 3, 3, 6, 1, 5, 3, 2, 1, 2)))
+    flags: Flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
     assigned = LayerAssignmentResult(ranks, flags, 0)
     search = LayerSearchResult(7, sum(flags.values()), 0)
     monkeypatch.setattr(pipeline, "assign_layers", lambda *_: (search, assigned))

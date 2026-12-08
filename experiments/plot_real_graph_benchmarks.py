@@ -33,10 +33,14 @@ def image_panel(path, *, context):
     if context:
         width, height = graphic.size
         # The renderer gives the center tile half the image in each direction.
-        graphic = graphic.crop((width // 6, height // 6, width - width // 6, height - height // 6))
+        graphic = graphic.crop(
+            (width // 6, height // 6, width - width // 6, height - height // 6)
+        )
     ratio = min(670 / graphic.width, 420 / graphic.height)
-    return graphic.resize((round(graphic.width * ratio), round(graphic.height * ratio)),
-                          Image.Resampling.LANCZOS)
+    return graphic.resize(
+        (round(graphic.width * ratio), round(graphic.height * ratio)),
+        Image.Resampling.LANCZOS,
+    )
 
 
 def comparison(output, name, cases, report):
@@ -57,8 +61,12 @@ def comparison(output, name, cases, report):
     draw = ImageDraw.Draw(canvas)
     top = 20
     for row, title, torus, dot, height in panels:
-        draw.text((22, top), f"{title}   {row['n']} nodes / {row['m']} arcs", font=feature,
-                  fill="#101828")
+        draw.text(
+            (22, top),
+            f"{title}   {row['n']} nodes / {row['m']} arcs",
+            font=feature,
+            fill="#101828",
+        )
         captions = (
             f"Torus  |  {row['torus_geometric_crossings']} crossings"
             f" · {row['torus_x_seam_edges']}/{row['torus_y_seam_edges']} x/y seam arcs",
@@ -67,12 +75,19 @@ def comparison(output, name, cases, report):
         )
         for x, graphic, caption in zip((22, 735), (torus, dot), captions, strict=True):
             draw.text((x, top + 40), caption, font=font, fill="#344054")
-            canvas.paste(graphic, (x + (680 - graphic.width) // 2,
-                                   top + 71 + (height - graphic.height) // 2))
+            canvas.paste(
+                graphic,
+                (
+                    x + (680 - graphic.width) // 2,
+                    top + 71 + (height - graphic.height) // 2,
+                ),
+            )
         top += height + 92
         draw.line((22, top, 1418, top), fill="#e4e7ec", width=1)
         top += 22
-    ImageOps.expand(canvas, border=1, fill="#e4e7ec").save(output / f"{name}.png", optimize=True)
+    ImageOps.expand(canvas, border=1, fill="#e4e7ec").save(
+        output / f"{name}.png", optimize=True
+    )
 
 
 def main():

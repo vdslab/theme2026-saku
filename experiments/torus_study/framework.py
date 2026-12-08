@@ -9,11 +9,12 @@ from pathlib import Path
 import resource
 import subprocess
 import sys
+from typing import Any, Literal, overload
 from unittest.mock import patch
 
 from torus_layout import pipeline
 from torus_layout.layering import router
-from torus_layout.models import PipelineConfig
+from torus_layout.models import Graph, PipelineConfig, PipelineResult
 from layout_common.cycle_removal import remove_cycles
 from layout_common.hierarchy import insert_dummy_nodes
 from radial_layout import coordinate_assignment as radial_coordinates
@@ -21,8 +22,14 @@ from radial_layout import crossing_reduction as radial_crossing
 from radial_layout.layer_assignment import assign_layers as assign_radial_layers
 from radial_layout.drawing import _sample_chain, _sampling_steps
 
-from .geometry import crossing_metrics, planar_route, route_metrics, torus_routes
-from .stages import assignment_metrics, attempt_time, initialize, sift, subdivision_metrics
+from .geometry import Route, crossing_metrics, planar_route, route_metrics, torus_routes
+from .stages import (
+    assignment_metrics,
+    attempt_time,
+    initialize,
+    sift,
+    subdivision_metrics,
+)
 
 
 def measured_torus(graph, config=None):
@@ -40,7 +47,12 @@ def measured_torus(graph, config=None):
         return patch.object(owner, name, wrapper)
 
     with ExitStack() as stack:
-        for name in ("assign_layers", "insert_dummy_nodes", "reduce_crossings", "assign_coordinates"):
+        for name in (
+            "assign_layers",
+            "insert_dummy_nodes",
+            "reduce_crossings",
+            "assign_coordinates",
+        ):
             stack.enter_context(timed(pipeline, name))
         for name in ("find_minimum_configuration", "balance_layers"):
             stack.enter_context(timed(router, name))
@@ -48,8 +60,59 @@ def measured_torus(graph, config=None):
     return result, {**timings, "layout_seconds": elapsed}
 
 
-def torus(graph, config=None, *, scaling=False, drawing=False):
-    result, metrics = measured_torus(graph, config)
+type TorusMetrics = dict[str, Any]
+type TorusRoutes = tuple[list[Route], tuple[float, float, int, float]]
+
+
+@overload
+def torus(
+    graph: Graph,
+    config: PipelineConfig | None = None,
+    *,
+    scaling: Literal[True],
+    drawing: bool = False,
+) -> tuple[TorusMetrics, PipelineResult | None]: ...
+
+
+@overload
+def torus(
+    graph: Graph,
+    config: PipelineConfig | None = None,
+    *,
+    scaling: bool = False,
+    drawing: Literal[True],
+) -> tuple[TorusMetrics, PipelineResult | None]: ...
+
+
+@overload
+def torus(
+    graph: Graph,
+    config: PipelineConfig | None = None,
+    *,
+    scaling: Literal[False] = False,
+    drawing: Literal[False] = False,
+) -> tuple[TorusMetrics, TorusRoutes | None]: ...
+
+
+@overload
+def torus(
+    graph: Graph,
+    config: PipelineConfig | None = None,
+    *,
+    scaling: bool = False,
+    drawing: bool = False,
+) -> tuple[TorusMetrics, PipelineResult | TorusRoutes | None]: ...
+
+
+def torus(
+    graph: Graph,
+    config: PipelineConfig | None = None,
+    *,
+    scaling: bool = False,
+    drawing: bool = False,
+) -> tuple[TorusMetrics, PipelineResult | TorusRoutes | None]:
+    result, timings = measured_torus(graph, config)
+    metrics: TorusMetrics = timings
     if result is None:
         return {**metrics, "status": "no_solution"}, None
     # The pipeline includes both attempts when it falls back to the legacy cut.
@@ -58,25 +121,39 @@ def torus(graph, config=None, *, scaling=False, drawing=False):
         assign_coordinates_seconds=result.coordinate_time,
         seam_method_used=result.seam_method_used,
     )
-    metrics.update(assignment_metrics(graph, result.assignment, result.search.layer_count,
-                                      result.search.torus_count))
+    metrics.update(
+        assignment_metrics(
+            graph,
+            result.assignment,
+            result.search.layer_count,
+            result.search.torus_count,
+        )
+    )
     paths, subs = subdivision_metrics(graph, result.subdivided)
     metrics.update(subs)
     if metrics["assignment_violations"] or metrics["unit_span_violations"]:
         return {**metrics, "status": "invalid_layout"}, None
     if scaling:
         return metrics, result
-    routes, bounds = torus_routes(paths, result.subdivided, result.crossing, result.coordinates)
-    metrics["reverse_direction_edges"] = sum(
-        any(b[0] < a[0] for a, b in zip(route.points, route.points[1:])) for route in routes
+    routes, bounds = torus_routes(
+        paths, result.subdivided, result.crossing, result.coordinates
     )
-    return {**metrics, **completed_metrics(routes, bounds)}, (result if drawing else (routes, bounds))
+    metrics["reverse_direction_edges"] = sum(
+        any(b[0] < a[0] for a, b in zip(route.points, route.points[1:]))
+        for route in routes
+    )
+    return {**metrics, **completed_metrics(routes, bounds)}, (
+        result if drawing else (routes, bounds)
+    )
 
 
 def completed_metrics(routes, bounds=None, *, bends=True, geometry=True):
     metrics = route_metrics(routes, bounds, bends=bends, geometry=geometry)
     if bounds is None:
-        width, height = metrics["centerline_bbox_width"], metrics["centerline_bbox_height"]
+        width, height = (
+            metrics["centerline_bbox_width"],
+            metrics["centerline_bbox_height"],
+        )
     else:
         width, height = bounds[2:]
     diagonal = hypot(width, height)
@@ -88,7 +165,9 @@ def completed_metrics(routes, bounds=None, *, bends=True, geometry=True):
 
 
 def radial_drawing_metrics(centerlines, multiplicities, chains, coordinates):
-    metrics = crossing_metrics(centerlines.values(), None, multiplicities=multiplicities)
+    metrics = crossing_metrics(
+        centerlines.values(), None, multiplicities=multiplicities
+    )
     bends = 0
     max_bends = 0
     max_span = 0.0
@@ -102,13 +181,20 @@ def radial_drawing_metrics(centerlines, multiplicities, chains, coordinates):
             # Tangent angles relative to the outward radial direction at
             # either end, from the derivative of the spiral in Eq. (4).
             slope = span / (outer - inner)
-            if previous_tangent is not None and abs(atan(inner * slope) - previous_tangent) > radians(1):
+            if previous_tangent is not None and abs(
+                atan(inner * slope) - previous_tangent
+            ) > radians(1):
                 edge_bends += 1
             previous_tangent = atan(outer * slope)
             max_span = max(max_span, abs(span) / tau)
         bends += edge_bends * multiplicities[edge]
         max_bends = max(max_bends, edge_bends)
-    return {**metrics, "bends": bends, "max_bends_per_edge": max_bends, "max_segment_turns": max_span}
+    return {
+        **metrics,
+        "bends": bends,
+        "max_bends_per_edge": max_bends,
+        "max_segment_turns": max_span,
+    }
 
 
 def radial_baseline(graph):
@@ -121,10 +207,15 @@ def radial_baseline(graph):
         positions = radial_coordinates.assign_coordinates(embedding)
         return acyclic, layout_edges, proper, embedding, positions
 
-    (acyclic, layout_edges, proper, embedding, positions), elapsed = attempt_time(layout)
+    (acyclic, layout_edges, proper, embedding, positions), elapsed = attempt_time(
+        layout
+    )
     sampling_steps = _sampling_steps(positions.polar, positions.winding)
     centerlines = {
-        edge: planar_route(edge, _sample_chain(chain, positions.polar, positions.winding, sampling_steps))
+        edge: planar_route(
+            edge,
+            _sample_chain(chain, positions.polar, positions.winding, sampling_steps),
+        )
         for edge, chain in proper.chains.items()
     }
     multiplicities = Counter()
@@ -141,8 +232,10 @@ def radial_baseline(graph):
         "layout_input_nodes": len(acyclic.nodes),
         "layout_input_edges": len(layout_edges),
         "combinatorial_crossings": embedding.crossings,
-        "layout_seconds": elapsed, "layers": len(proper.layers),
-        "dummy_nodes": len(proper.dummy_nodes), "proper_edges": len(proper.edges),
+        "layout_seconds": elapsed,
+        "layers": len(proper.layers),
+        "dummy_nodes": len(proper.dummy_nodes),
+        "proper_edges": len(proper.edges),
         "reverse_direction_edges": len(acyclic.reversed_edges),
         **completed_metrics(routes, bends=False, geometry=False),
         **radial_drawing_metrics(centerlines, multiplicities, proper.chains, positions),
@@ -165,12 +258,20 @@ def graphviz(graph, executable, timeout, *, engine="dot", measure_geometry=True)
     source += "".join(f"{ids[u]};\n" for u in graph.nodes)
     source += "".join(f"{ids[u]} -> {ids[v]};\n" for u, v in graph.edges) + "}\n"
     proc, elapsed = attempt_time(
-        subprocess.run, [executable, *flags], input=source, encoding="utf-8",
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout, check=True,
+        subprocess.run,
+        [executable, *flags],
+        input=source,
+        encoding="utf-8",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=timeout,
+        check=True,
     )
     parsed = json.loads(proc.stdout)
-    nodes = {obj["_gvid"]: (labels[obj["name"]], tuple(map(float, obj["pos"].split(","))))
-             for obj in parsed.get("objects", [])}
+    nodes = {
+        obj["_gvid"]: (labels[obj["name"]], tuple(map(float, obj["pos"].split(","))))
+        for obj in parsed.get("objects", [])
+    }
     if {label for label, _ in nodes.values()} != set(graph.nodes):
         raise ValueError("Graphviz changed vertex set")
     routes = []
@@ -196,12 +297,16 @@ def graphviz(graph, executable, timeout, *, engine="dot", measure_geometry=True)
             points.append(control[0])
             corners.extend(control[::3])
             for i in range(0, len(control) - 1, 3):
-                a, b, c, d = control[i:i+4]
+                a, b, c, d = control[i : i + 4]
                 for step in range(1, 17):
                     t = step / 16
                     s = 1 - t
-                    points.append(tuple(s**3*w + 3*s*s*t*x + 3*s*t*t*y + t**3*z
-                                        for w, x, y, z in zip(a, b, c, d)))
+                    points.append(
+                        tuple(
+                            s**3 * w + 3 * s * s * t * x + 3 * s * t * t * y + t**3 * z
+                            for w, x, y, z in zip(a, b, c, d)
+                        )
+                    )
         points.append(end)
         corners.append(end)
         routes.append(planar_route((u, v), points, corners))
@@ -210,8 +315,13 @@ def graphviz(graph, executable, timeout, *, engine="dot", measure_geometry=True)
     direction = {}
     if engine == "dot":
         direction = {"reverse_direction_edges": reverse, "same_rank_edges": same_rank}
-    metrics = {"layout_seconds": elapsed, "tool": "graphviz", "engine": engine,
-               "tool_options": " ".join(flags), **direction}
+    metrics = {
+        "layout_seconds": elapsed,
+        "tool": "graphviz",
+        "engine": engine,
+        "tool_options": " ".join(flags),
+        **direction,
+    }
     if measure_geometry:
         metrics.update(completed_metrics(routes))
     return metrics, (routes, None)
@@ -219,24 +329,39 @@ def graphviz(graph, executable, timeout, *, engine="dot", measure_geometry=True)
 
 def elk_layered(graph, node_executable, package_dir, timeout):
     ids = {node: f"n{index}" for index, node in enumerate(graph.nodes)}
-    options = {"elk.algorithm": "layered", "elk.direction": "RIGHT",
-               "elk.edgeRouting": "POLYLINE", "elk.layered.layering.strategy": "NETWORK_SIMPLEX"}
+    options = {
+        "elk.algorithm": "layered",
+        "elk.direction": "RIGHT",
+        "elk.edgeRouting": "POLYLINE",
+        "elk.layered.layering.strategy": "NETWORK_SIMPLEX",
+    }
     payload = {
         "id": "graph",
         "layoutOptions": options,
-        "children": [{"id": label, "width": 54, "height": 36} for label in ids.values()],
-        "edges": [{"id": f"e{i}", "sources": [ids[u]], "targets": [ids[v]]}
-                  for i, (u, v) in enumerate(graph.edges)],
+        "children": [
+            {"id": label, "width": 54, "height": 36} for label in ids.values()
+        ],
+        "edges": [
+            {"id": f"e{i}", "sources": [ids[u]], "targets": [ids[v]]}
+            for i, (u, v) in enumerate(graph.edges)
+        ],
     }
     bridge = Path(__file__).with_name("elk_layout.cjs")
     proc, elapsed = attempt_time(
-        subprocess.run, [node_executable, str(bridge), package_dir],
-        input=json.dumps(payload), encoding="utf-8", stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, timeout=timeout, check=True,
+        subprocess.run,
+        [node_executable, str(bridge), package_dir],
+        input=json.dumps(payload),
+        encoding="utf-8",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=timeout,
+        check=True,
     )
     layout = json.loads(proc.stdout)
-    positions = {item["id"]: (item["x"] + item["width"] / 2, -(item["y"] + item["height"] / 2))
-                 for item in layout.get("children", [])}
+    positions = {
+        item["id"]: (item["x"] + item["width"] / 2, -(item["y"] + item["height"] / 2))
+        for item in layout.get("children", [])
+    }
     if positions.keys() != set(ids.values()):
         raise ValueError("ELK changed vertex set")
     edges = {item["id"]: item for item in layout.get("edges", [])}
@@ -248,16 +373,27 @@ def elk_layered(graph, node_executable, package_dir, timeout):
         edge = edges[f"e{i}"]
         if edge["sources"] != [ids[u]] or edge["targets"] != [ids[v]]:
             raise ValueError("ELK changed edge endpoints")
-        section, = edge["sections"]
-        points = [section["startPoint"], *section.get("bendPoints", []), section["endPoint"]]
+        (section,) = edge["sections"]
+        points = [
+            section["startPoint"],
+            *section.get("bendPoints", []),
+            section["endPoint"],
+        ]
         start, end = positions[ids[u]], positions[ids[v]]
         reverse += end[0] < start[0]
         same_rank += end[0] == start[0]
-        routes.append(planar_route((u, v), [start, *((p["x"], -p["y"]) for p in points), end]))
-    return {"layout_seconds": elapsed, "tool": "elkjs", "engine": "layered",
-            "tool_options": json.dumps(options, sort_keys=True),
-            "reverse_direction_edges": reverse, "same_rank_edges": same_rank,
-            **completed_metrics(routes)}, (routes, None)
+        routes.append(
+            planar_route((u, v), [start, *((p["x"], -p["y"]) for p in points), end])
+        )
+    return {
+        "layout_seconds": elapsed,
+        "tool": "elkjs",
+        "engine": "layered",
+        "tool_options": json.dumps(options, sort_keys=True),
+        "reverse_direction_edges": reverse,
+        "same_rank_edges": same_rank,
+        **completed_metrics(routes),
+    }, (routes, None)
 
 
 def framework_study(graph, run, args):
@@ -280,11 +416,16 @@ def framework_study(graph, run, args):
         "cylindrical_reference": cylindrical_reference,
     }
     if args.variant in ("twopi", "circo", "sfdp"):
-        evaluate = lambda: graphviz(graph, args.graphviz, args.comparison_seconds, engine=args.variant)
+        evaluate = lambda: graphviz(
+            graph, args.graphviz, args.comparison_seconds, engine=args.variant
+        )
     elif args.variant == "elk":
-        evaluate = lambda: elk_layered(graph, args.node, args.elkjs, args.comparison_seconds)
+        evaluate = lambda: elk_layered(
+            graph, args.node, args.elkjs, args.comparison_seconds
+        )
     else:
         evaluate = variants[args.variant]
+
     def with_memory():
         metrics, layout = evaluate()
         # Each framework variant gets a fresh worker. External tools run in its child.
@@ -307,4 +448,5 @@ def scaling_study(graph, run):
         metrics, layout = torus(graph, scaling=True)
         metrics["peak_process_mib"] = peak_mib(resource.RUSAGE_SELF)
         return metrics, layout
+
     run("scaling", "torus", "torus", evaluate)

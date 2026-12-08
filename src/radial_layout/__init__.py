@@ -13,9 +13,17 @@ from .layer_assignment import assign_layers
 from .random_graph import generate_watts_strogatz_digraph
 
 __all__ = [
-    "CycleRemovalResult", "DummyNode", "ProperHierarchy", "RadialCoordinates",
-    "RadialEmbedding", "assign_coordinates", "assign_layers",
-    "assign_winding_numbers", "count_crossings", "generate_watts_strogatz_digraph",
-    "insert_dummy_nodes", "reduce_crossings", "remove_cycles",
+    "CycleRemovalResult",
+    "DummyNode",
+    "ProperHierarchy",
+    "RadialCoordinates",
+    "RadialEmbedding",
+    "assign_coordinates",
+    "assign_layers",
+    "assign_winding_numbers",
+    "count_crossings",
+    "generate_watts_strogatz_digraph",
+    "insert_dummy_nodes",
+    "reduce_crossings",
+    "remove_cycles",
 ]
-

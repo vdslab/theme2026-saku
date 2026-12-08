@@ -1,4 +1,9 @@
+from collections.abc import Sequence
+import numpy as np
+from numpy.typing import NDArray
+
 class Transform:
+    def transform(self, values: Sequence[Sequence[float]]) -> NDArray[np.float64]: ...
     def inverted(self) -> Transform: ...
 
 class Bbox:

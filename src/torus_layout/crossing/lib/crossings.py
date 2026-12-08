@@ -87,15 +87,24 @@ def crossings_involving_edges[E: EdgeLike](
 
 
 def sifting_edge_weights(
-    pair_edges: list[OrientedEdge], dummy_nodes: set[Node] | None, edge_count: int,
-    *, type2_only: bool = False,
+    pair_edges: list[OrientedEdge],
+    dummy_nodes: set[Node] | None,
+    edge_count: int,
+    *,
+    type2_only: bool = False,
 ) -> CrossingWeights[OrientedEdge]:
     """Weight inner–inner crossings by |E|, or use the legacy per-edge weights."""
     dummy_nodes = set() if dummy_nodes is None else set(dummy_nodes)
     inner_weight = max(1, edge_count)
     if type2_only:
-        inner = {edge for edge in pair_edges if edge[0] in dummy_nodes and edge[1] in dummy_nodes}
-        return lambda first, second: inner_weight if first in inner and second in inner else 1
+        inner = {
+            edge
+            for edge in pair_edges
+            if edge[0] in dummy_nodes and edge[1] in dummy_nodes
+        }
+        return lambda first, second: (
+            inner_weight if first in inner and second in inner else 1
+        )
     return {
         edge: inner_weight if edge[0] in dummy_nodes and edge[1] in dummy_nodes else 1
         for edge in pair_edges

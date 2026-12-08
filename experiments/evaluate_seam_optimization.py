@@ -28,11 +28,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nodes", type=int, nargs="+", default=[12, 25, 50])
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    parser.add_argument("--output", type=Path, default=Path("experiments/results/seam_optimization"))
-    parser.add_argument("--local-license", action="store_true",
-                        help="explicitly use local Gurobi license, as in solver tests")
-    parser.add_argument("--coordinate-method", choices=["torus_qp", "torus_lp", "brandes_koepf"],
-                        default="torus_qp")
+    parser.add_argument(
+        "--output", type=Path, default=Path("experiments/results/seam_optimization")
+    )
+    parser.add_argument(
+        "--local-license",
+        action="store_true",
+        help="explicitly use local Gurobi license, as in solver tests",
+    )
+    parser.add_argument(
+        "--coordinate-method",
+        choices=["torus_qp", "torus_lp", "brandes_koepf"],
+        default="torus_qp",
+    )
     args = parser.parse_args()
     with ExitStack() as stack:
         if args.local_license:
@@ -50,8 +58,13 @@ def main() -> None:
                 "torus_layout.layering.balance.qp",
                 "torus_layout.coordinates.optimization",
             ):
-                stack.enter_context(patch.object(importlib.import_module(name),
-                                                "create_gurobi_env", local_environment))
+                stack.enter_context(
+                    patch.object(
+                        importlib.import_module(name),
+                        "create_gurobi_env",
+                        local_environment,
+                    )
+                )
         evaluate(args)
 
 
@@ -59,11 +72,17 @@ def evaluate(args: argparse.Namespace) -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
     saved = False
-    config = PipelineConfig(rounds=3, optimize_seams=False, seam_method="legacy",
-                            coordinate_method=args.coordinate_method)
+    config = PipelineConfig(
+        rounds=3,
+        optimize_seams=False,
+        seam_method="legacy",
+        coordinate_method=args.coordinate_method,
+    )
     for n in args.nodes:
         for seed in args.seeds:
-            nodes, edges, used_seed = generate_graph("cyclic", n=n, num_cycles=2, edge_prob=0.01, seed=seed)
+            nodes, edges, used_seed = generate_graph(
+                "cyclic", n=n, num_cycles=2, edge_prob=0.01, seed=seed
+            )
             baseline = run_pipeline(Graph(tuple(nodes), tuple(edges)), config)
             if baseline is None:
                 raise RuntimeError(f"layer assignment failed: n={n}, seed={seed}")
@@ -75,18 +94,29 @@ def evaluate(args: argparse.Namespace) -> None:
             before_crossings = count_crossings(baseline.subdivided, baseline.crossing)
             after_crossings = count_crossings(baseline.subdivided, after)
             if after_count > before_count or after_crossings != before_crossings:
-                raise AssertionError("seam count increased or embedding crossings changed")
+                raise AssertionError(
+                    "seam count increased or embedding crossings changed"
+                )
             coordinates = assign_coordinates(
-                baseline.subdivided, after, method=config.coordinate_method,
+                baseline.subdivided,
+                after,
+                method=config.coordinate_method,
                 bend_weight=config.coordinate_bend_weight,
             )
             # Repeat the sequential boundary path end-to-end for the first improved case.
             if after_count < before_count and not saved:
-                integrated = run_pipeline(baseline.original_graph, replace(config, optimize_seams=True))
+                integrated = run_pipeline(
+                    baseline.original_graph, replace(config, optimize_seams=True)
+                )
                 if integrated is None:
                     raise AssertionError("integrated pipeline failed")
-                if count_seam_segments(integrated.subdivided, integrated.crossing) != after_count:
-                    raise AssertionError("integrated pipeline differs from postprocessing")
+                if (
+                    count_seam_segments(integrated.subdivided, integrated.crossing)
+                    != after_count
+                ):
+                    raise AssertionError(
+                        "integrated pipeline differs from postprocessing"
+                    )
                 saved = True
             if after_count < before_count:
                 options = DrawingOptions(dpi=120, tile_surroundings=True)
@@ -95,17 +125,25 @@ def evaluate(args: argparse.Namespace) -> None:
                     ("after", after, coordinates),
                 ):
                     draw_layout(
-                        baseline.subdivided, crossing, positions, options=options,
-                        save_path=args.output / f"n{n}_seed{seed}_{name}.png", show=False,
+                        baseline.subdivided,
+                        crossing,
+                        positions,
+                        options=options,
+                        save_path=args.output / f"n{n}_seed{seed}_{name}.png",
+                        show=False,
                     )
             row = {
-                "nodes": n, "seed": used_seed, "original_edges": len(edges),
+                "nodes": n,
+                "seed": used_seed,
+                "original_edges": len(edges),
                 "subdivided_nodes": len(baseline.subdivided.graph.nodes),
                 "segments": len(baseline.subdivided.graph.edges),
                 "layers": len(baseline.crossing.order),
                 "max_layer_size": max(map(len, baseline.crossing.order.values())),
-                "seams_before": before_count, "seams_after": after_count,
-                "crossings_before": before_crossings, "crossings_after": after_crossings,
+                "seams_before": before_count,
+                "seams_after": after_count,
+                "crossings_before": before_crossings,
+                "crossings_after": after_crossings,
                 "seam_seconds": elapsed,
             }
             rows.append(row)
@@ -118,13 +156,16 @@ def evaluate(args: argparse.Namespace) -> None:
     before = sum(row["seams_before"] for row in rows)
     after = sum(row["seams_after"] for row in rows)
     summary = {
-        "cases": len(rows), "improved_cases": sum(r["seams_after"] < r["seams_before"] for r in rows),
-        "seams_before": before, "seams_after": after,
+        "cases": len(rows),
+        "improved_cases": sum(r["seams_after"] < r["seams_before"] for r in rows),
+        "seams_before": before,
+        "seams_after": after,
         "reduction_fraction": (before - after) / before if before else 0,
         "all_crossings_preserved": True,
         "coordinate_method": config.coordinate_method,
         "unwind_levels": config.unwind_levels,
-        "rounds": config.rounds, "edge_probability": 0.01,
+        "rounds": config.rounds,
+        "edge_probability": 0.01,
         "license_mode": "local" if args.local_license else "application_env",
     }
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

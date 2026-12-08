@@ -32,6 +32,7 @@ class BalanceFunction(Protocol):
         initial_assignment: LayerAssignmentResult | None = None,
     ) -> LayerAssignmentResult: ...
 
+
 _METHODS: dict[str, BalanceFunction] = {
     "diff": optimize_diff,
     "diff_square": optimize_diff_square,

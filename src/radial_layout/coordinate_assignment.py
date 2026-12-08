@@ -1,6 +1,7 @@
 """Assign polar and Cartesian coordinates to a radial hierarchy."""
 
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
 import math
@@ -31,7 +32,7 @@ class RadialCoordinates:
 
 
 def assign_coordinates(
-    layers: dict[int, Iterable[Node]] | RadialEmbedding,
+    layers: Mapping[int, Iterable[Node]] | RadialEmbedding,
     *,
     inner_radius: float = constants.DEFAULT_INNER_RADIUS,
     layer_gap: float = constants.DEFAULT_LAYER_GAP,
@@ -66,7 +67,9 @@ def assign_coordinates(
     return RadialCoordinates(cartesian, polar, radii)
 
 
-def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, method: str) -> RadialCoordinates:
+def _draw_embedding(
+    embedding: RadialEmbedding, gap: float, start_angle: float, method: str
+) -> RadialCoordinates:
     """Unwind cut inner segments and transform the compacted strip (§5)."""
     if gap <= 0:
         raise ValueError("layer_gap must be positive")
@@ -84,7 +87,9 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
         if u in dummies and v in dummies:
             inner_by_level[level].append((u, v))
     if _has_crossing_inner_segments(order, inner_by_level, winding):
-        raise ValueError("Bachmaier coordinate assignment requires no crossing inner segments")
+        raise ValueError(
+            "Bachmaier coordinate assignment requires no crossing inner segments"
+        )
 
     first = min(order)
     at_center = len(order[first]) == 1
@@ -118,7 +123,14 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
                 boundaries.get(level + 1, ()),
             )
             if steps:
-                rotate_level(order, winding, level, steps, boundaries[level], boundaries[level + 1])
+                rotate_level(
+                    order,
+                    winding,
+                    level,
+                    steps,
+                    boundaries[level],
+                    boundaries[level + 1],
+                )
                 dirty_levels.add(level + 1)
             unwind(level)
         elif level in dirty_levels and boundaries[level]:
@@ -140,31 +152,54 @@ def _draw_embedding(embedding: RadialEmbedding, gap: float, start_angle: float, 
     radii = {
         level: gap * (level - first + (0 if at_center else 0.5)) for level in order
     }
-    remaining = {level: nodes for level, nodes in order.items() if not (at_center and level == first)}
+    remaining = {
+        level: nodes
+        for level, nodes in order.items()
+        if not (at_center and level == first)
+    }
     separation = {level: gap / radii[level] for level in remaining}
-    uncut_edges = tuple(edge for edge, offset in winding.items()
-                        if offset == 0 and (not at_center or node_layers[edge[0]] != first))
+    uncut_edges = tuple(
+        edge
+        for edge, offset in winding.items()
+        if offset == 0 and (not at_center or node_layers[edge[0]] != first)
+    )
     horizontal = assign_within_layer_coordinates(
         remaining,
         uncut_edges,
-        dummy_nodes=dummies.intersection(node for nodes in remaining.values() for node in nodes),
+        dummy_nodes=dummies.intersection(
+            node for nodes in remaining.values() for node in nodes
+        ),
         separation=separation,
         compact_globally=method == "brandes-koepf-overview",
     )
     origin = min(horizontal.values(), default=0.0)
     global_span = (
-        max(horizontal.values(), default=0.0) - origin + min(separation.values(), default=0.0)
+        max(horizontal.values(), default=0.0)
+        - origin
+        + min(separation.values(), default=0.0)
     )
     level_span = max(
-        (max(horizontal[node] for node in nodes) - min(horizontal[node] for node in nodes)
-         + separation[level] for level, nodes in remaining.items() if nodes),
+        (
+            max(horizontal[node] for node in nodes)
+            - min(horizontal[node] for node in nodes)
+            + separation[level]
+            for level, nodes in remaining.items()
+            if nodes
+        ),
         default=1.0,
     )
     period = max(global_span, level_span)
-    angles = {node: math.tau * (value - origin) / period for node, value in horizontal.items()}
-    polar = {node: (radii[level], start_angle + angles.get(node, 0.0)) for node, level in node_layers.items()}
-    cartesian = {node: (radius * math.cos(angle), radius * math.sin(angle))
-                 for node, (radius, angle) in polar.items()}
+    angles = {
+        node: math.tau * (value - origin) / period for node, value in horizontal.items()
+    }
+    polar = {
+        node: (radii[level], start_angle + angles.get(node, 0.0))
+        for node, level in node_layers.items()
+    }
+    cartesian = {
+        node: (radius * math.cos(angle), radius * math.sin(angle))
+        for node, (radius, angle) in polar.items()
+    }
     for level in sorted(order):
         if level == first or radii[level - 1] == 0 or not boundaries[level]:
             continue
@@ -203,10 +238,14 @@ def _select_valid_ray_rotation(
             continue
         cand_pos = {node: index for index, node in enumerate(cand_order)}
         in_abs_w = sum(abs(cand_in[edge]) for edge in band_edges)
-        out_abs_w = sum(abs(winding[edge] + (edge[0] in moved)) for edge in outgoing_edges)
+        out_abs_w = sum(
+            abs(winding[edge] + (edge[0] in moved)) for edge in outgoing_edges
+        )
         mean_abs_span = abs(
             sum(
-                Fraction(cand_pos[v], n_lvl) - Fraction(fixed_pos[u], n_fixed) + cand_in[u, v]
+                Fraction(cand_pos[v], n_lvl)
+                - Fraction(fixed_pos[u], n_fixed)
+                + cand_in[u, v]
                 for u, v in band_edges
             )
         )

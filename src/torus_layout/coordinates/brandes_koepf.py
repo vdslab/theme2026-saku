@@ -284,7 +284,6 @@ def balanced_coordinates(variants: list[dict[Node, float]]) -> dict[Node, float]
 
 
 class DisjointBlocks:
-
     def __init__(self, node_order: Layers) -> None:
         self.parent: dict[Node, Node] = {}
         self.layers: dict[Node, set[int]] = {}

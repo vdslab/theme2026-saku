@@ -1,6 +1,7 @@
 import math
 
 from torus_layout.coordinates.api import compute_positions
+from torus_layout.models import Edge, Flags, Layers, Winding
 
 
 def _assert_periodic_order(pos, order, period, min_gap=1.0):
@@ -19,12 +20,12 @@ def _assert_periodic_order(pos, order, period, min_gap=1.0):
 
 
 def test_brandes_koepf_coordinates_cover_all_nodes_and_preserve_order():
-    order = {
+    order: Layers = {
         0: [0, 1],
         1: [2, 3],
         2: [4, 5],
     }
-    edges = [(0, 2), (1, 3), (2, 4), (3, 5)]
+    edges: list[Edge] = [(0, 2), (1, 3), (2, 4), (3, 5)]
 
     pos = compute_positions(order, order, edges)
 
@@ -33,12 +34,12 @@ def test_brandes_koepf_coordinates_cover_all_nodes_and_preserve_order():
 
 
 def test_brandes_koepf_coordinates_accept_torus_winding_numbers():
-    order = {
+    order: Layers = {
         0: [0, 1],
         1: [2, 3],
     }
-    edges = [(0, 2), (1, 3), (0, 3)]
-    psi = {(0, 2): 0, (1, 3): 0, (0, 3): 1}
+    edges: list[Edge] = [(0, 2), (1, 3), (0, 3)]
+    psi: Winding = {(0, 2): 0, (1, 3): 0, (0, 3): 1}
 
     pos = compute_positions(
         order=order,
@@ -54,7 +55,7 @@ def test_brandes_koepf_coordinates_accept_torus_winding_numbers():
 
 
 def test_coordinates_stay_inside_periodic_domain_for_regression_case():
-    order = {
+    order: Layers = {
         0: [0, 1],
         1: [2, 3, 4, 5],
         2: [6, 7, 8, 9],
@@ -62,7 +63,7 @@ def test_coordinates_stay_inside_periodic_domain_for_regression_case():
         4: [13, 14, 15],
         5: [16, 17, 18, 19],
     }
-    edges = [
+    edges: list[Edge] = [
         (0, 5),
         (1, 2),
         (2, 6),
@@ -74,7 +75,7 @@ def test_coordinates_stay_inside_periodic_domain_for_regression_case():
         (14, 19),
         (18, 0),
     ]
-    t_val = {edge: edge == (18, 0) for edge in edges}
+    t_val: Flags = {edge: edge == (18, 0) for edge in edges}
 
     pos = compute_positions(
         order=order,
@@ -87,24 +88,20 @@ def test_coordinates_stay_inside_periodic_domain_for_regression_case():
 
 
 def test_four_direction_balancing_is_mirror_invariant():
-    order = {0: [0, 1, 2], 1: [3, 4, 5], 2: [6, 7, 8]}
+    order: Layers = {0: [0, 1, 2], 1: [3, 4, 5], 2: [6, 7, 8]}
     reversed_order = {layer: list(reversed(nodes)) for layer, nodes in order.items()}
-    edges = [(7, 0), (0, 3), (3, 7)]
-    t_val = {edge: edge == (7, 0) for edge in edges}
+    edges: list[Edge] = [(7, 0), (0, 3), (3, 7)]
+    t_val: Flags = {edge: edge == (7, 0) for edge in edges}
 
-    pos = compute_positions(
-        order, order, edges, t_val=t_val
-    )
-    mirrored_pos = compute_positions(
-        reversed_order, order, edges, t_val=t_val
-    )
+    pos = compute_positions(order, order, edges, t_val=t_val)
+    mirrored_pos = compute_positions(reversed_order, order, edges, t_val=t_val)
 
     for node in pos:
         assert abs(mirrored_pos[node][1] - (2.0 - pos[node][1])) < 1e-9
 
 
 def test_incomplete_order_is_completed_without_losing_nodes():
-    layer_dict = {0: [0, 1], 1: [2, 3]}
+    layer_dict: Layers = {0: [0, 1], 1: [2, 3]}
     pos = compute_positions(
         order={0: [1], 1: [3]},
         layer_dict=layer_dict,
@@ -115,18 +112,18 @@ def test_incomplete_order_is_completed_without_losing_nodes():
 
 
 def test_inner_dummy_segment_is_preferred_in_type_one_conflict():
-    order = {
+    order: Layers = {
         0: ["a", "dummy-1"],
         1: ["dummy-2", "b"],
         2: ["c", "d", "e"],
     }
-    edges = [("dummy-1", "dummy-2"), ("a", "b")]
+    edges: list[Edge] = [("dummy-1", "dummy-2"), ("a", "b")]
 
     pos = compute_positions(
         order=order,
         layer_dict=order,
         edges=edges,
-        original_nodes={"a", "b", "c", "d", "e"},
+        original_nodes=("a", "b", "c", "d", "e"),
     )
 
     assert pos["dummy-1"][1] == pos["dummy-2"][1]

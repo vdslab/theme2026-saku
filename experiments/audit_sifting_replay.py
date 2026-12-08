@@ -21,10 +21,19 @@ def audit(first, second):
     if manifest(first) != manifest(second):
         raise ValueError("input manifests differ")
     settings = [json.loads((p / "settings.json").read_text()) for p in (first, second)]
-    for key in ("source_sha256", "case_ids", "sifting_check_limits", "wall_seconds", "solver_seconds"):
+    for key in (
+        "source_sha256",
+        "case_ids",
+        "sifting_check_limits",
+        "wall_seconds",
+        "solver_seconds",
+    ):
         if settings[0][key] != settings[1][key]:
             raise ValueError(f"settings differ for {key}")
-    layouts = [records(p / "rows.jsonl", lambda row: (row["case"], row["variant"])) for p in (first, second)]
+    layouts = [
+        records(p / "rows.jsonl", lambda row: (row["case"], row["variant"]))
+        for p in (first, second)
+    ]
     if layouts[0].keys() != layouts[1].keys():
         raise ValueError("trial coverage differs")
     for case, variant in sorted(layouts[0]):
@@ -36,14 +45,21 @@ def audit(first, second):
         for key in ("sifting_stop_checks", "embedding_sha256", "crossings"):
             assert left[key] == right[key], (case, variant, key)
         assert left["sifting_stop_checks"] == left["sifting_check_limit"]
-        left_quality, right_quality = (rows[case, variant + "_geometry"] for rows in layouts)
+        left_quality, right_quality = (
+            rows[case, variant + "_geometry"] for rows in layouts
+        )
         assert left_quality["status"] == right_quality["status"] == "ok"
         for key in ("geometric_crossings", "bends", "either_seam_edges"):
             assert left_quality[key] == right_quality[key], (case, variant, key)
-        yield {"case": case, "variant": variant, "checks": left["sifting_stop_checks"],
-               "embedding_sha256": left["embedding_sha256"],
-               "geometric_crossings": left_quality["geometric_crossings"],
-               "bends": left_quality["bends"], "worker_counts": [s["jobs"] for s in settings]}
+        yield {
+            "case": case,
+            "variant": variant,
+            "checks": left["sifting_stop_checks"],
+            "embedding_sha256": left["embedding_sha256"],
+            "geometric_crossings": left_quality["geometric_crossings"],
+            "bends": left_quality["bends"],
+            "worker_counts": [s["jobs"] for s in settings],
+        }
 
 
 def main():

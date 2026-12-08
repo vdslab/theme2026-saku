@@ -19,7 +19,7 @@ def output_figure(
     *,
     options: DrawingOptions,
     save_path: str | PathLike[str] | None = None,
-    show: bool = constants.DEFAULT_SHOW_DRAWING
+    show: bool = constants.DEFAULT_SHOW_DRAWING,
 ) -> None:
     tile_surroundings = options.tile_surroundings
     if tile_surroundings:
@@ -50,17 +50,28 @@ def output_figure(
 def render_torus_context(fig: Figure, options: DrawingOptions) -> Image.Image:
     """Render the fundamental domain and its neighboring tiles."""
     fig.canvas.draw()
-    axes_bbox = fig.axes[0].get_window_extent().transformed(fig.dpi_scale_trans.inverted())
+    axes_bbox = (
+        fig.axes[0].get_window_extent().transformed(fig.dpi_scale_trans.inverted())
+    )
     fig.set_layout_engine(None)
     with BytesIO() as buffer:
-        fig.savefig(buffer, format="png", dpi=options.dpi, bbox_inches=axes_bbox,
-                    pad_inches=0, facecolor="white")
+        fig.savefig(
+            buffer,
+            format="png",
+            dpi=options.dpi,
+            bbox_inches=axes_bbox,
+            pad_inches=0,
+            facecolor="white",
+        )
         buffer.seek(0)
         with Image.open(buffer) as rendered:
             return create_torus_context_image(
-                rendered, opacity=options.surrounding_opacity,
-                gray_out=options.gray_out_surroundings, gap=options.tile_gap,
-                border_width=1, border_color=(0, 0, 0, 72),
+                rendered,
+                opacity=options.surrounding_opacity,
+                gray_out=options.gray_out_surroundings,
+                gap=options.tile_gap,
+                border_width=1,
+                border_color=(0, 0, 0, 72),
             )
 
 
@@ -83,7 +94,9 @@ def create_context_image(
 def show_image(image: Image.Image) -> None:
     """Fit a window to the image aspect ratio, with no subplot margins."""
     width, height = image.size
-    scale = min(constants.DISPLAY_MAX_WIDTH / width, constants.DISPLAY_MAX_HEIGHT / height)
+    scale = min(
+        constants.DISPLAY_MAX_WIDTH / width, constants.DISPLAY_MAX_HEIGHT / height
+    )
     figure = plt.figure(figsize=(width * scale, height * scale))
     try:
         manager = figure.canvas.manager
@@ -104,7 +117,7 @@ def draw_layout(
     *,
     options: DrawingOptions | None = None,
     save_path: str | PathLike[str] | None = None,
-    show: bool = constants.DEFAULT_SHOW_DRAWING
+    show: bool = constants.DEFAULT_SHOW_DRAWING,
 ) -> None:
     options = DrawingOptions() if options is None else options
     figure = create_figure(

@@ -1,6 +1,6 @@
 import pytest
 from torus_layout import Graph
-from torus_layout.models import CrossingResult, SubdividedGraph
+from torus_layout.models import CrossingResult, Layers, SubdividedGraph
 from torus_layout.coordinates import assign_coordinates
 
 
@@ -13,16 +13,24 @@ from torus_layout.coordinates import assign_coordinates
     ],
 )
 def test_block_coordinates_join_dummy_paths_when_straight_and_feasible(
-    middle_layers, winding, expected,
+    middle_layers,
+    winding,
+    expected,
 ):
-    order = {0: [4, 0], 1: middle_layers[0], 2: middle_layers[1], 3: [6, 1]}
+    order: Layers = {0: [4, 0], 1: middle_layers[0], 2: middle_layers[1], 3: [6, 1]}
     nodes = tuple(node for layer in order.values() for node in layer)
     edges = ((0, 2), (2, 3), (3, 1))
     graph = SubdividedGraph(
-        Graph(nodes, edges), order, {}, {}, tuple(node for node in nodes if node not in (2, 3)),
+        Graph(nodes, edges),
+        order,
+        {},
+        {},
+        tuple(node for node in nodes if node not in (2, 3)),
     )
     crossing = CrossingResult(order, {(2, 3): winding})
-    result = assign_coordinates(graph, crossing, method="brandes_koepf_blocks", min_gap=0.5)
+    result = assign_coordinates(
+        graph, crossing, method="brandes_koepf_blocks", min_gap=0.5
+    )
 
     assert result.period == 1.0
     assert (result.positions[2][1], result.positions[3][1]) == tuple(
@@ -42,7 +50,7 @@ def test_default_unsplit_blocks_expand_period_without_projection(monkeypatch):
         pytest.fail("block placement should enforce cyclic gaps directly")
 
     monkeypatch.setattr(api, "project_all_layers", unexpected_projection)
-    order = {0: [0], 1: [2, 4], 2: [5, 3], 3: [1]}
+    order: Layers = {0: [0], 1: [2, 4], 2: [5, 3], 3: [1]}
     nodes = (0, 1, 4, 5, 2, 3)
     edges = ((0, 2), (2, 3), (3, 1))
     graph = SubdividedGraph(Graph(nodes, edges), order, {}, {}, (0, 1, 4, 5))
