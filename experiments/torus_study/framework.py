@@ -9,11 +9,12 @@ from pathlib import Path
 import resource
 import subprocess
 import sys
+from typing import Any, Literal, overload
 from unittest.mock import patch
 
 from torus_layout import pipeline
 from torus_layout.layering import router
-from torus_layout.models import PipelineConfig
+from torus_layout.models import Graph, PipelineConfig, PipelineResult
 from layout_common.cycle_removal import remove_cycles
 from layout_common.hierarchy import insert_dummy_nodes
 from radial_layout import coordinate_assignment as radial_coordinates
@@ -21,7 +22,7 @@ from radial_layout import crossing_reduction as radial_crossing
 from radial_layout.layer_assignment import assign_layers as assign_radial_layers
 from radial_layout.drawing import _sample_chain, _sampling_steps
 
-from .geometry import crossing_metrics, planar_route, route_metrics, torus_routes
+from .geometry import Route, crossing_metrics, planar_route, route_metrics, torus_routes
 from .stages import assignment_metrics, attempt_time, initialize, sift, subdivision_metrics
 
 
@@ -48,8 +49,34 @@ def measured_torus(graph, config=None):
     return result, {**timings, "layout_seconds": elapsed}
 
 
-def torus(graph, config=None, *, scaling=False, drawing=False):
-    result, metrics = measured_torus(graph, config)
+type TorusMetrics = dict[str, Any]
+type TorusRoutes = tuple[list[Route], tuple[float, float, int, float]]
+
+
+@overload
+def torus(graph: Graph, config: PipelineConfig | None = None, *,
+          scaling: Literal[True], drawing: bool = False) -> tuple[TorusMetrics, PipelineResult | None]: ...
+
+
+@overload
+def torus(graph: Graph, config: PipelineConfig | None = None, *,
+          scaling: bool = False, drawing: Literal[True]) -> tuple[TorusMetrics, PipelineResult | None]: ...
+
+
+@overload
+def torus(graph: Graph, config: PipelineConfig | None = None, *,
+          scaling: Literal[False] = False, drawing: Literal[False] = False) -> tuple[TorusMetrics, TorusRoutes | None]: ...
+
+
+@overload
+def torus(graph: Graph, config: PipelineConfig | None = None, *,
+          scaling: bool = False, drawing: bool = False) -> tuple[TorusMetrics, PipelineResult | TorusRoutes | None]: ...
+
+
+def torus(graph: Graph, config: PipelineConfig | None = None, *,
+          scaling: bool = False, drawing: bool = False) -> tuple[TorusMetrics, PipelineResult | TorusRoutes | None]:
+    result, timings = measured_torus(graph, config)
+    metrics: TorusMetrics = timings
     if result is None:
         return {**metrics, "status": "no_solution"}, None
     # The pipeline includes both attempts when it falls back to the legacy cut.

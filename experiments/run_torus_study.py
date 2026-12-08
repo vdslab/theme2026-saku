@@ -180,7 +180,7 @@ def child_rows(args, case, index):
     rows, workers = [], {}
     for variant in variants:
         path = args.output / "workers" / f"{index:05}-{variant or args.group}.jsonl"
-        baseline = FRAMEWORK_VARIANTS.get(variant, variant)
+        baseline = FRAMEWORK_VARIANTS.get(variant, variant) if variant is not None else None
         variant_settings = {**settings, "variant": variant, "baseline": baseline}
         measurements, status, seconds = worker_rows(args, case, variant_settings, path)
         if not measurements and variant is not None:

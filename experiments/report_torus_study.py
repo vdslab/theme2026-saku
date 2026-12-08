@@ -201,7 +201,7 @@ def difference_chart(root, name, items, axis_label):
         avg = mean(diff)
         low, high = bootstrap(diff, 2000)
         color = TEAL if avg <= 0 else ORANGE
-        if low is not None:
+        if low is not None and high is not None:
             ax.hlines(index, low, high, linewidth=2, color=color, zorder=3)
         ax.scatter(avg, index, color=color, s=43, edgecolor="white", linewidth=.5, zorder=4)
     ax.set_yticks(range(len(items)), [f"{text} (n={len(sample)})" for text, sample in items])

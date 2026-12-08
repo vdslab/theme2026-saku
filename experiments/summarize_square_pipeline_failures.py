@@ -24,9 +24,9 @@ def main():
         row = json.loads(line)
         cases.setdefault(row["case"], {})[row["variant"]] = row
 
-    fields = ("case", "family", "nodes", "edges", "allocation", "stage", "status")
+    fields: tuple[str, ...] = ("case", "family", "nodes", "edges", "allocation", "stage", "status")
     with args.rows.with_name("terminal_stages.csv").open("x", encoding="utf-8", newline="") as target:
-        writer = csv.DictWriter(target, fieldnames=fields)
+        writer: csv.DictWriter[str] = csv.DictWriter(target, fieldnames=fields)
         writer.writeheader()
         for case, variants in cases.items():
             setup = variants["setup_configuration"]

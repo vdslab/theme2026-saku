@@ -26,7 +26,7 @@ class RadialEmbedding:
 
 
 def reduce_crossings(
-    layers: dict[int, Iterable[Node]],
+    layers: Mapping[int, Iterable[Node]],
     edges: Iterable[Edge],
     *,
     rounds: int = constants.DEFAULT_ROUNDS,
@@ -345,7 +345,7 @@ def _cartesian_boundary(fixed, free, edges, winding, method):
 
 
 def assign_winding_numbers(
-    order: dict[int, Iterable[Node]], edges: Iterable[Edge]
+    order: Mapping[int, Iterable[Node]], edges: Iterable[Edge]
 ) -> dict[Edge, int]:
     """Choose the shortest angular route (-1, 0, or +1) for each segment."""
 
@@ -369,7 +369,7 @@ def assign_winding_numbers(
 
 
 def count_crossings(
-    order: dict[int, Iterable[Node]],
+    order: Mapping[int, Iterable[Node]],
     edges: Iterable[Edge],
     winding: dict[Edge, int] | None = None,
 ) -> int:

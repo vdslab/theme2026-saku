@@ -130,7 +130,7 @@ def public_cases(directory: Path, family: str):
         relative = path.relative_to(directory).as_posix()
         raw = path.read_bytes()
         digest = sha256(raw).hexdigest()
-        row = {"source": relative, "family": family, "sha256": digest}
+        row: dict[str, str | int | bool] = {"source": relative, "family": family, "sha256": digest}
         audit.append(row)
         try:
             root = ElementTree.fromstring(raw)

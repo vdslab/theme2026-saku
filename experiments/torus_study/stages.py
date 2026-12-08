@@ -1,15 +1,18 @@
 """Experiments built on the current torus implementation and two repository baselines."""
 
 from collections import Counter
+from collections.abc import Callable
 from contextlib import contextmanager
 from itertools import permutations, product
 from math import ceil, dist, sqrt
 from statistics import pvariance
 from time import perf_counter
+from typing import cast
 from unittest.mock import patch
 
 import gurobipy as gp
 from matplotlib import pyplot as plt
+from matplotlib.axes import Axes
 from PIL import Image
 
 from torus_layout import constants
@@ -36,7 +39,7 @@ from torus_layout.layering import balance_layers, find_minimum_configuration
 from torus_layout.layering import search as search_module
 from torus_layout.layering.minimize_wraps import minimize_torus_edges, solve_fixed_layers
 from torus_layout.layering.lib.solver import use_local_license
-from torus_layout.models import CoordinateResult, CrossingResult, LayerAssignmentResult
+from torus_layout.models import CoordinateResult, CrossingResult, Edge, LayerAssignmentResult
 from torus_layout.pipeline import run_pipeline
 from torus_layout.subdivision import insert_dummy_nodes
 
@@ -89,7 +92,7 @@ def record_solver(args, trace):
         yield
 
 
-def attempt_time(fn, *args, **kwargs):
+def attempt_time[**P, T](fn: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> tuple[T, float]:
     started = perf_counter()
     value = fn(*args, **kwargs)
     return value, perf_counter() - started
@@ -672,7 +675,9 @@ def drawing_study(case, run, image_dir):
 
             edge = (0, 1)
             # Call the artist path used by actual figures to exercise all branches.
-            groups = [[] for _ in range(6)]
+            groups: tuple[list[Edge], list[Edge], list[Edge], list[Edge], list[Edge], list[Edge]] = (
+                [], [], [], [], [], [],
+            )
             group = {(0, 0): 5, (1, 0): 0, (0, 1): 1, (0, -1): 2,
                      (1, 1): 3, (1, -1): 4}[horizontal, (vertical > 0) - (vertical < 0)]
             groups[group].append(edge)
@@ -684,7 +689,8 @@ def drawing_study(case, run, image_dir):
                 calls.append((start, end, arrow))
 
             with patch.object(artists, "add_edge_patch", collect):
-                artists.draw_edges(None, data, DrawingOptions())
+                # The patched add_edge_patch does not use the axes.
+                artists.draw_edges(cast(Axes, None), data, DrawingOptions())
             breaks = sum(
                 dist(tuple(x % 4 for x in end), tuple(x % 4 for x in start)) > 1e-7
                 for (_, end, _), (start, _, _) in zip(calls, calls[1:])

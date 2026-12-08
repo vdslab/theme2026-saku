@@ -60,10 +60,11 @@ def profile(manifest, limit, modes):
             reference = outcome
         assert reference == outcome and checks == limit
         stats = Stats(profiler)
+        entries = stats.stats  # pyright: ignore[reportAttributeAccessIssue]
         detail = [
             {"file": Path(key[0]).name, "line": key[1], "function": key[2],
              "calls": values[1], "self_seconds": values[2], "cumulative_seconds": values[3]}
-            for key, values in sorted(stats.stats.items(), key=lambda entry: -entry[1][3])
+            for key, values in sorted(entries.items(), key=lambda entry: -entry[1][3])
         ]
         yield {"case": manifest["id"], "mode": mode, "checks": checks,
                "segments": len(proper.graph.edges), "wall_seconds": elapsed,

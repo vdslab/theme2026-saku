@@ -6,6 +6,8 @@ from pathlib import Path
 
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.layout_engine import ConstrainedLayoutEngine
+from typing import cast
 
 
 def main():
@@ -45,7 +47,8 @@ def main():
                for _, name, color, _ in variants]
     fig.legend(handles=handles, loc="outside upper center", ncols=2, frameon=False)
     fig.text(.5, .012, "Open triangles indicate the 10-second cutoff.", ha="center", fontsize=8)
-    fig.get_layout_engine().set(rect=(0, .055, 1, .945))
+    engine = cast(ConstrainedLayoutEngine, fig.get_layout_engine())
+    engine.set(rect=(0, .055, 1, .945))
     fig.savefig(args.output)
     fig.savefig(args.output.with_suffix(".png"), dpi=160)
 

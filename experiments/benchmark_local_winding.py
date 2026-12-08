@@ -3,21 +3,29 @@
 import argparse
 import json
 from random import Random
+from typing import TypedDict
 from statistics import median
 from time import perf_counter
 
 from torus_layout.crossing.global_sifting import _strip_score
+from torus_layout.models import Edge, Layers, Winding
+
+
+class SiftingOptions(TypedDict, total=False):
+    sparse_candidates: bool
+    integer_scoring: bool
+    cache_strip_scores: bool
 
 
 def benchmark_strips(vector=False):
     for width in (24, 64, 128):
         rng = Random(width)
-        left, right = list(range(width)), list(range(width, 2 * width))
-        order = {0: left, 1: right}
-        variable = {(u, right[0]) for u in left[:4]}
+        order: Layers = {0: list(range(width)), 1: list(range(width, 2 * width))}
+        left, right = order[0], order[1]
+        variable: set[Edge] = {(u, right[0]) for u in left[:4]}
         possible = [(u, v) for u in left for v in right[1:]]
         segments = sorted(variable) + rng.sample(possible, 2 * width)
-        winding = {edge: rng.choice((-1, 0, 1)) for edge in segments}
+        winding: Winding = {edge: rng.choice((-1, 0, 1)) for edge in segments}
         winding.update({(-u - 1, -u - 2): 0 for u in range(8000)})
         args = order, winding, (0, 1), segments, variable
         options = {"baseline": {}, "local": {"local_winding": True},
@@ -68,10 +76,13 @@ def check_fixed_ranks(vector=False):
         layers = sorted(sub.layers)
         initial = initial_orders(sub.layers, layers, list(sub.graph.edges))[0]
         outcomes = []
-        configs = ({}, {"sparse_candidates": True, "integer_scoring": True})
+        configs: tuple[SiftingOptions, ...] = ({}, {"sparse_candidates": True, "integer_scoring": True})
         if vector:
             from torus_study.vector_sifting import vector_parting_costs
-            configs += ({"sparse_candidates": True, "integer_scoring": True, "cache_strip_scores": True},)
+            vector_options: SiftingOptions = {
+                "sparse_candidates": True, "integer_scoring": True, "cache_strip_scores": True,
+            }
+            configs += (vector_options,)
         for index, settings in enumerate(configs):
             context = nullcontext() if index != 2 else patch.object(
                 global_sifting, "_strip_score",

@@ -10,7 +10,7 @@ from random import Random
 from torus_layout.crossing import count_crossings
 from torus_layout.crossing.global_sifting import sift_blocks
 from torus_layout.crossing.initialization import initial_orders
-from torus_layout.models import CrossingResult, Graph, LayerAssignmentResult
+from torus_layout.models import CrossingResult, Flags, Graph, LayerAssignmentResult, Node
 from torus_layout.subdivision import insert_dummy_nodes
 
 
@@ -66,8 +66,8 @@ def trial(width, strip_size, seed, *, restarts=False):
         for i, group in enumerate(groups)
     ]
     edges = tuple(edge for strip in strips for edge in strip)
-    ranks = {u: u // width for u in nodes}
-    flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
+    ranks: dict[Node, int] = {u: u // width for u in nodes}
+    flags: Flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
     sub = insert_dummy_nodes(Graph(nodes, edges), LayerAssignmentResult(ranks, flags, 0))
     initial = initial_orders(sub.layers, sorted(sub.layers), list(sub.graph.edges))[0]
     history = {}

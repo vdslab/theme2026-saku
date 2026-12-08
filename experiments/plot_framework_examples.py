@@ -110,7 +110,8 @@ def main():
                     image = torus_panel(layout.subdivided, layout.crossing, layout.coordinates)
                     show_panel(ax, image, f"{title}\n{crossings} crossings  |  {layers} layers")
                 else:
-                    draw(ax, title, *layout, crossings, layers)
+                    routes, bounds = layout
+                    draw(ax, title, routes, bounds, crossings, layers)
             fig.savefig(args.output / f"{case.id}.png", dpi=175, facecolor="white")
             plt.close(fig)
             print(f"{case.id}: all three drawings match recorded crossing counts")

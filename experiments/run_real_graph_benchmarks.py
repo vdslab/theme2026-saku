@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
@@ -15,6 +16,7 @@ from xml.etree import ElementTree as ET
 from time import perf_counter
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from typing import Any
 from urllib.parse import quote
 from zipfile import ZipFile
 
@@ -91,7 +93,7 @@ def load_netz_csv(raw):
         return graph
 
 
-def sources(cache):
+def sources(cache) -> Iterator[tuple[str, str, str, str, bytes | None, Any, Any]]:
     with ZipFile(cache / "aquanet.zip") as archive:
         revision = archive.comment.decode()
         for member in sorted(archive.namelist()):
@@ -135,10 +137,10 @@ def sources(cache):
                 yield item["family"], item["name"], item["url"], path.name, None, status, tags
 
 
-def prepare(cache):
+def prepare(cache) -> Iterator[dict[str, Any]]:
     for family, name, url, member, raw, parse, kind in sources(cache):
         slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
-        row = dict(id=f"{family}-{slug}", name=name, family=family, kind=kind,
+        row: dict[str, Any] = dict(id=f"{family}-{slug}", name=name, family=family, kind=kind,
                    source=url, source_file=member)
         if raw is None:
             row.update(kind=kind["kind"], source_n=kind["n"], source_m=kind["m"], screen=parse)

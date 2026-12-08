@@ -13,6 +13,7 @@ import signal
 from statistics import median
 from subprocess import run
 from time import perf_counter
+from typing import Any, cast
 from unittest.mock import patch
 
 from gurobipy import GRB, GurobiError, gurobi
@@ -23,7 +24,7 @@ from torus_layout import pipeline
 from torus_layout.crossing import count_crossings, global_sifting
 from torus_layout.layering import search as layer_search
 from torus_layout.layering.balance import diff_square
-from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig
+from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig, PipelineResult
 from torus_study.framework import graphviz
 from torus_study.geometry import route_metrics, torus_routes
 from torus_study.stages import assignment_metrics, coordinate_metrics, record_solver, subdivision_metrics
@@ -148,8 +149,8 @@ def decode_assignment(graph, stored):
     return (search, assigned), metrics
 
 
-def method_metrics(routes, bounds, witness):
-    result = route_metrics(routes, bounds)
+def method_metrics(routes, bounds, witness) -> dict[str, Any]:
+    result: dict[str, Any] = route_metrics(routes, bounds)
     if witness:
         by_edge = {route.edge: route for route in routes}
         cycle = [by_edge[edge] for edge in pairwise(witness)]
@@ -165,6 +166,7 @@ def method_metrics(routes, bounds, witness):
 def periodic_layout(graph, assigned, sub, paths, method, witness, budget):
     stage = "sifting_and_boundary"
     attempts = 0
+    metrics: dict[str, Any]
 
     def place(*args, **kwargs):
         nonlocal stage, attempts
@@ -193,7 +195,9 @@ def periodic_layout(graph, assigned, sub, paths, method, witness, budget):
             stack.enter_context(patch.object(pipeline, "assign_coordinates", place))
             if cylinder:
                 stack.enter_context(patch.object(global_sifting, "_strip_score", fixed_winding))
-            result = pipeline.run_pipeline(graph, CYLINDER if cylinder else DEFAULT)
+            result = cast(
+                PipelineResult, pipeline.run_pipeline(graph, CYLINDER if cylinder else DEFAULT)
+            )
             stage = "geometry"
             routes, bounds = torus_routes(paths, sub, result.crossing, result.coordinates)
             checks = coordinate_metrics(sub, result.crossing, result.coordinates)
@@ -213,9 +217,11 @@ def periodic_layout(graph, assigned, sub, paths, method, witness, budget):
                            layout_seconds=result.crossing_time + result.coordinate_time)
         drawing = (routes, bounds, {node: result.coordinates.positions[node] for node in graph.nodes})
     except LayoutTimeout:
-        metrics, drawing = {"status": "layout_timeout", "stop_stage": stage}, None
+        metrics = {"status": "layout_timeout", "stop_stage": stage}
+        drawing = None
     except ValueError as error:
-        metrics, drawing = {"status": "layout_failure", "stop_stage": stage, "detail": str(error)}, None
+        metrics = {"status": "layout_failure", "stop_stage": stage, "detail": str(error)}
+        drawing = None
     metrics.update(coordinate_attempts=attempts, wall_seconds=perf_counter() - started)
     return metrics, drawing
 

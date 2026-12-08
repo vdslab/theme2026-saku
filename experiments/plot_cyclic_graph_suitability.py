@@ -5,6 +5,7 @@ from collections import defaultdict
 import json
 from pathlib import Path
 from statistics import median
+from typing import cast
 from unittest.mock import patch
 
 from matplotlib import pyplot as plt
@@ -15,7 +16,7 @@ from run_torus_study import read_lines
 from summarize_cyclic_graph_suitability import records
 from torus_layout import pipeline
 from torus_layout.drawing import DrawingOptions
-from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult
+from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineResult
 from torus_study.drawing import show_panel, torus_panel
 from torus_study.framework import graphviz, radial_baseline
 from torus_study.geometry import crossing_metrics, torus_routes
@@ -38,7 +39,7 @@ def recreate(graph, record, config=None):
     assignment = LayerAssignmentResult(dict(record["ranks"]),
                                        {edge: edge in wrap for edge in graph.edges}, 0)
     with patch.object(pipeline, "assign_layers", return_value=(used, assignment)):
-        return pipeline.run_pipeline(graph, config)
+        return cast(PipelineResult, pipeline.run_pipeline(graph, config))
 
 
 def torus_figure(ax, layout, title):

@@ -5,6 +5,7 @@ import csv
 from pathlib import Path
 
 from matplotlib import pyplot as plt
+from matplotlib.lines import Line2D
 
 
 def main():
@@ -30,7 +31,7 @@ def main():
         ax.set_yscale("log")
         ax.grid(axis="y", color="#dddddd", linewidth=.7)
     axes[0].set_ylabel("Geometric crossings (log scale)")
-    handles = [plt.Line2D([], [], color=color, label=f"{size} vertices")
+    handles = [Line2D([], [], color=color, label=f"{size} vertices")
                for size, color in ((90, "#225581"), (120, "#b34f20"))]
     fig.legend(handles=handles, loc="outside upper center", ncols=2, frameon=False)
     fig.savefig(args.output)

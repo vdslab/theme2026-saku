@@ -46,7 +46,7 @@ def difference(values):
 
 
 def summarize(output, cases, mode):
-    groups = [("全体", "全系列", cases)]
+    groups: list[tuple[int | str, str, list[dict]]] = [("全体", "全系列", cases)]
     groups.extend((n, FAMILY_NAMES[family], [c for c in cases if c["n"] == n and c["family"] == family])
                   for n in SIZES for family in FAMILIES)
     summaries = []

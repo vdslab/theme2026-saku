@@ -15,6 +15,7 @@ import signal
 from statistics import median
 import sys
 from time import perf_counter
+from typing import cast
 from unittest.mock import patch
 
 from gurobipy import GRB, GurobiError, gurobi
@@ -27,7 +28,7 @@ from torus_layout.crossing import count_crossings, global_sifting
 from torus_layout.drawing import DrawingOptions
 from torus_layout.layering import minimize_wraps
 from torus_layout.layering.balance import diff as diff_balance
-from torus_layout.models import Graph, PipelineConfig
+from torus_layout.models import Graph, PipelineConfig, PipelineResult
 from torus_study.drawing import show_panel, torus_panel
 from torus_study.framework import graphviz, radial_baseline
 from torus_study.geometry import crossing_metrics, torus_routes
@@ -409,7 +410,7 @@ def _run_periodic(
                 stack.enter_context(patch.object(pipeline, "insert_dummy_nodes", return_value=subdivided))
                 if method == "cylinder":
                     stack.enter_context(patch.object(global_sifting, "_strip_score", _fixed_winding))
-                result = pipeline.run_pipeline(graph, cfg)
+                result = cast(PipelineResult, pipeline.run_pipeline(graph, cfg))
             routes, bounds = torus_routes(paths, result.subdivided, result.crossing, result.coordinates)
             reverse_edges = sum(
                 any(b[0] <= a[0] for a, b in zip(route.points, route.points[1:]))

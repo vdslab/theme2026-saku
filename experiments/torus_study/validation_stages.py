@@ -9,6 +9,7 @@ from math import prod
 from random import Random
 from statistics import median
 from time import perf_counter
+from typing import cast
 from unittest.mock import patch
 
 import gurobipy as gp
@@ -21,7 +22,7 @@ from torus_layout.crossing.lib.embedding import compute_winding_numbers, rotate_
 from torus_layout.layering import balance_layers, find_minimum_configuration
 from torus_layout.layering.lib.model import add_layer_variables_and_constraints
 from torus_layout.layering.lib.solver import create_gurobi_env
-from torus_layout.models import CoordinateResult, CrossingResult, Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig
+from torus_layout.models import BalanceMethod, CoordinateResult, CrossingResult, Graph, LayerAssignmentResult, LayerSearchResult, Node, PipelineConfig
 from torus_layout.subdivision import insert_dummy_nodes
 
 from .framework import graphviz, radial_baseline, torus
@@ -433,9 +434,10 @@ def scaling(trial, run):
     if configuration is None:
         return
     layers,wraps=configuration.layer_count,configuration.torus_count
-    for name in ("diff_square","diff"):
-        def rank():
-            assignment,seconds=attempt_time(balance_layers,graph,wraps,layers,name)
+    methods: tuple[BalanceMethod, ...] = ("diff_square", "diff")
+    for name in methods:
+        def rank(method: BalanceMethod = name):
+            assignment,seconds=attempt_time(balance_layers,graph,wraps,layers,method)
             if not assignment.node_to_layer:
                 return {"status":"no_incumbent"},None
             return {"seconds":seconds,"rank_variables":len(graph.nodes)+len(graph.edges),
@@ -567,7 +569,7 @@ def dag_large(trial, run):
     def auto_rank():
         ranks, elapsed = attempt_time(longest_path_layers, graph.nodes, graph.edges)
         layers = max(ranks.values(), default=0) + 1
-        assignment = LayerAssignmentResult(ranks, dict.fromkeys(graph.edges, False), 0)
+        assignment = LayerAssignmentResult(cast(dict[Node, int], ranks), dict.fromkeys(graph.edges, False), 0)
         configuration = LayerSearchResult(layers, 0, elapsed)
         return {**assignment_metrics(graph, assignment, layers, 0), "rank_seconds": elapsed}, (
             configuration, assignment,
@@ -694,9 +696,9 @@ def scc_large(trial, run):
             forward = [(v, u) if flags[u, v] else (u, v) for u, v in graph.edges]
             compact_ranks, seconds = attempt_time(longest_path_layers, graph.nodes, forward)
             count = max(compact_ranks.values()) + 1
-            candidate = LayerAssignmentResult(compact_ranks, flags, 0)
+            candidate = LayerAssignmentResult(cast(dict[Node, int], compact_ranks), flags, 0)
             stats = assignment_metrics(graph, candidate, count, configuration.torus_count)
-            if stats["assignment_violations"] or count > configuration.layer_count:
+            if stats["assignment_violations"] or count > cast(int, configuration.layer_count):
                 return {"status": "invalid_assignment", **stats}, None
             return {**stats, "compaction_seconds": seconds}, (
                 LayerSearchResult(count, configuration.torus_count, elapsed + seconds), candidate,
@@ -863,11 +865,12 @@ def wrap_bounds(trial, run):
                 def limited_sift(*args, **kwargs):
                     deadline = perf_counter() + budget if budget else None
 
+                    # Every limited variant supplies either a check limit or a deadline.
                     def should_stop():
                         nonlocal checks, cutoff
                         checks += 1
                         expired = (checks >= check_limit if check_limit is not None
-                                   else perf_counter() >= deadline)
+                                   else perf_counter() >= deadline)  # pyright: ignore[reportOperatorIssue]
                         cutoff |= expired
                         return expired
 
@@ -995,7 +998,7 @@ def public_retry(trial, run):
 
 def seam_stress(trial, run):
     graph=trial.case.graph
-    ranks=dict(enumerate(trial.extra["specified_ranks"]))
+    ranks = cast(dict[Node, int], dict(enumerate(trial.extra["specified_ranks"])))
     flags={(u,v):ranks[u]>ranks[v] for u,v in graph.edges}
     sub=insert_dummy_nodes(graph,LayerAssignmentResult(ranks,flags,0))
     paths,_=subdivision_metrics(graph,sub)

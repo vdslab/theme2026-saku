@@ -24,7 +24,7 @@ from torus_layout.crossing.api import _process_boundaries
 from torus_layout.crossing.joint_seam import _pair_costs
 from torus_layout.crossing.seam import seam_score
 from torus_layout.crossing.unwind import unwind_levels
-from torus_layout.models import CrossingResult, Graph, LayerAssignmentResult, SubdividedGraph
+from torus_layout.models import CrossingResult, Graph, Layers, LayerAssignmentResult, SubdividedGraph
 from torus_layout.reporting import boundary_metrics
 from torus_layout.subdivision import insert_dummy_nodes
 from torus_study.stages import assignment_metrics, subdivision_metrics
@@ -213,7 +213,7 @@ def measure(sub, raw, *, repeats, paths=None, case_index=0):
 
 
 def counterexample(strips):
-    layers = {i: [2 * i, 2 * i + 1] for i in range(len(strips))}
+    layers: Layers = {i: [2 * i, 2 * i + 1] for i in range(len(strips))}
     winding = {(layers[i][p], layers[(i + 1) % len(layers)][q]): w
                for i, strip in enumerate(strips) for p, q, w in strip}
     nodes = tuple(u for layer in layers.values() for u in layer)
@@ -234,9 +234,12 @@ def verify(output):
             sub, unwind_levels(sub, apply_cuts(sub, raw, layers, gaps)), True)[1]
                  for gaps in product(*(range(n) for n in sizes))}
         result = optimize_joint_seam(sub, raw)
+        assert result is not None
         best = seam_score(sub, result, True)[1]
         assert exhaustive(sub, raw) == (0, best) and min(costs.values()) == best
-        local = seam_score(sub, greedy(sub, raw, 1), True)[1]
+        local_result = greedy(sub, raw, 1)
+        assert local_result is not None
+        local = seam_score(sub, local_result, True)[1]
         examples[title] = {"strips": strips, "tables": tables, "costs": costs,
                            "unwind": costs["000"], "greedy": local, "joint": best}
     assert examples["strict_trap"]["costs"] == {"000": 1, "001": 2, "010": 3, "011": 2,

@@ -2,6 +2,7 @@
 
 from itertools import pairwise, product
 from statistics import median
+from typing import cast
 
 from matplotlib import pyplot as plt
 from matplotlib.collections import LineCollection
@@ -14,13 +15,14 @@ CYCLE = "#176fa0"
 VERTICAL_WRAP = "#a64224"
 
 
-def draw_panel(axis, drawing, method, witness=(), hy=None, aspect=1):
+def draw_panel(axis, drawing, method, witness=(), hy: float | None = None, aspect: float = 1):
     routes, bounds, positions = drawing
     cycle = set(pairwise(witness))
     if bounds:
         xmin, ymin, width, height = bounds
         xpad = width * .12
-        ypad = hy * .16
+        panel_height = cast(float, hy)
+        ypad = panel_height * .16
         y_offsets = (-height, 0, height) if method == "torus" else (0,)
         for dx, dy in product((-width, 0, width), y_offsets):
             if dx or dy:
@@ -32,7 +34,7 @@ def draw_panel(axis, drawing, method, witness=(), hy=None, aspect=1):
                 axis.scatter([x + dx for x, _ in positions.values()],
                              [y + dy for _, y in positions.values()],
                              s=10, color="#9fa7af", zorder=2)
-        pad_each_side = (hy - height) / 2
+        pad_each_side = (panel_height - height) / 2
         axis.set(xlim=(xmin - xpad, xmin + width + xpad),
                  ylim=(ymin + height + pad_each_side + ypad, ymin - pad_each_side - ypad))
         axis.add_patch(Rectangle((xmin, ymin), width, height, fill=False,

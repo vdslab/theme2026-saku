@@ -8,13 +8,14 @@ from pathlib import Path
 from random import Random
 from statistics import median
 from time import perf_counter
+from typing import cast
 from unittest.mock import patch
 
 from torus_layout import pipeline
 from torus_layout.coordinates.blocks import UnsplitBlockOrderError
 from torus_layout.crossing import api as crossing_api
 from torus_layout.crossing import count_crossings
-from torus_layout.models import CrossingResult, Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig
+from torus_layout.models import CrossingResult, Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig, PipelineResult
 from torus_layout.subdivision import insert_dummy_nodes
 from torus_study.geometry import route_metrics, torus_routes
 from torus_study.stages import subdivision_metrics
@@ -79,7 +80,7 @@ def evaluate(row, *, long_edges=False, all_drawings=False, timing=False, reuse_s
 
     def measure():
         try:
-            layout = pipeline.run_pipeline(graph)
+            layout = cast(PipelineResult, pipeline.run_pipeline(graph))
         except UnsplitBlockOrderError as error:
             return {"status": "unsplit_order_error", "error": str(error)}
         paths, _ = subdivision_metrics(graph, layout.subdivided)

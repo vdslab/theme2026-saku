@@ -6,6 +6,8 @@ from pathlib import Path
 import platform
 from statistics import median
 
+from typing import Any
+
 from run_sifting_boundary_ties import initial_orders, lines, run_start, subdivide
 from run_torus_study import append
 
@@ -77,7 +79,7 @@ def summarize(rows):
               "scored_positions", "rounds", "sifting_seconds")
     pairs = [(r["variants"]["as_found"], r["variants"]["diff_square"]) for r in rows]
     complete = [(a, b) for a, b in pairs if a["status"] == b["status"] == "ok"]
-    result = {"inputs": len(pairs), "pairs": len(complete),
+    result: dict[str, Any] = {"inputs": len(pairs), "pairs": len(complete),
               "reference_matches": sum(r["reference_match"] for pair in pairs for r in pair)}
     if complete:
         result["median_seconds_ratio"] = median(b["sifting_seconds"] / a["sifting_seconds"]

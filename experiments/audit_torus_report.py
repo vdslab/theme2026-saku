@@ -16,17 +16,17 @@ from torus_layout.crossing.lib.crossings import pair_crossings
 from torus_layout.crossing.lib.embedding import oriented_pair_embedding
 from torus_layout.drawing.preparation import prepare_drawing
 from torus_layout.layering.lib.solver import use_local_license
-from torus_layout.models import CoordinateResult, CrossingResult, Graph, SubdividedGraph
+from torus_layout.models import CoordinateResult, CrossingResult, Edge, Flags, Graph, Layers, SubdividedGraph
 from torus_study.geometry import crossing_metrics, torus_routes
 from torus_study.stages import prepared
 from torus_study.validation_inputs import previous_case, read_jsonl
 
 
 def two_layer_crossing():
-    edges = ((0, 3), (2, 1))
-    order = {0: [0, 1], 1: [2, 3]}
+    edges: tuple[Edge, Edge] = ((0, 3), (2, 1))
+    order: Layers = {0: [0, 1], 1: [2, 3]}
     graph = Graph((0, 1, 2, 3), edges)
-    flags = {edges[0]: False, edges[1]: True}
+    flags: Flags = {edges[0]: False, edges[1]: True}
     sub = SubdividedGraph(graph, order, flags, dict.fromkeys(edges, 1.0), graph.nodes)
     embedding = CrossingResult(order, dict.fromkeys(edges, 0))
     coords = CoordinateResult({0: (0., 0.), 1: (0., 1.), 2: (1., 0.), 3: (1., 1.)}, 2.)
@@ -45,8 +45,8 @@ def two_layer_crossing():
 
 
 def two_layer_joint_scope():
-    order = {0: [0], 1: [1]}
-    edges = ((0, 1), (1, 0))
+    order: Layers = {0: [0], 1: [1]}
+    edges: tuple[Edge, Edge] = ((0, 1), (1, 0))
     graph = SubdividedGraph(
         Graph((0, 1), edges), order, {edges[0]: False, edges[1]: True},
         dict.fromkeys(edges, 1), (0, 1),

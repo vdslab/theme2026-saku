@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from functools import partial
 from pathlib import Path
+from typing import cast
 from unittest.mock import patch
 
 from torus_layout import pipeline
@@ -13,7 +14,7 @@ from torus_layout.coordinates.blocks import UnsplitBlockOrderError
 from torus_layout.crossing import api as crossing_api
 from torus_layout.crossing.global_sifting import _trial_orders, sift_blocks
 from torus_layout.crossing.initialization import initial_orders
-from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig
+from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig, PipelineResult
 from torus_layout.subdivision import build_dummy_blocks, insert_dummy_nodes
 from torus_study.geometry import route_metrics, torus_routes
 from torus_study.stages import subdivision_metrics
@@ -90,7 +91,7 @@ def audit(row, rounds=0):
                                incremental_orders=incremental, incremental_scores=incremental)
                 try:
                     with patch.object(crossing_api, "sift_blocks", sift):
-                        layout = pipeline.run_pipeline(graph, config)
+                        layout = cast(PipelineResult, pipeline.run_pipeline(graph, config))
                 except UnsplitBlockOrderError as error:
                     outcomes.append(("unsplit_order_error", str(error)))
                 else:

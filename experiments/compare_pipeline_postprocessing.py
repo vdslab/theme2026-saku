@@ -9,6 +9,7 @@ from pathlib import Path
 import signal
 from time import perf_counter
 from types import SimpleNamespace
+from typing import Any, overload
 from unittest.mock import patch
 
 from compare_global_sifting import (
@@ -183,7 +184,7 @@ def measure(original, assigned, graph, paths, method):
     for name in ("unwind_levels", "optimize_seam", "optimize_joint_seam"):
         hooks.append((api, name, observed(name, getattr(api, name))))
 
-    record = {"status": "ok"}
+    record: dict[str, Any] = {"status": "ok"}
     result = None
     with ExitStack() as stack:
         for target, name, hook in hooks:
@@ -236,7 +237,18 @@ def measure_geometry(original, graph, paths, crossing, coordinates):
     return {"geometry": geometry, "drawing": drawing}
 
 
-def prepare(original, saved):
+type Assignment = tuple[LayerSearchResult, LayerAssignmentResult]
+
+
+@overload
+def prepare(original: Graph, saved: dict) -> tuple[Assignment, list]: ...
+
+
+@overload
+def prepare(original: Graph, saved: dict | None) -> tuple[Assignment | None, list]: ...
+
+
+def prepare(original: Graph, saved: dict | None) -> tuple[Assignment | None, list]:
     if saved is not None:
         return (LayerSearchResult(**saved["search"]),
                 LayerAssignmentResult(dict(saved["layers"]),
@@ -283,7 +295,7 @@ def run(output, smoke, replay):
             if saved:
                 assert saved["chains"] == json.loads(json.dumps(shared["chains"]))
         except Exception as error:
-            outcomes = {m: {"status": "error", "failure_stage": "shared_layering_or_subdivision",
+            outcomes: dict[str, dict[str, Any]] = {m: {"status": "error", "failure_stage": "shared_layering_or_subdivision",
                             "error_type": type(error).__name__, "error": str(error)} for m in CONFIGS}
             order = []
         else:

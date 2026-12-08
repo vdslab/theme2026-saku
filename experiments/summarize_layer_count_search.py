@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
+from typing import NotRequired, TypedDict
 from statistics import median
 
 
@@ -79,6 +80,14 @@ def performance(rows, phase):
     ]
 
 
+class Settings(TypedDict):
+    sizes: list[int]
+    families: list[str]
+    seeds: list[int]
+    seeds_by_family: NotRequired[dict[str, list[int]] | None]
+    edges_per_node: int
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -86,7 +95,7 @@ def main():
     results = read_jsonl(directory / "results.jsonl")
     calls = read_jsonl(directory / "calls.jsonl")
     inputs = read_jsonl(directory / "inputs.jsonl")
-    settings = json.loads((directory / "settings.json").read_text())
+    settings: Settings = json.loads((directory / "settings.json").read_text())
     seeds_by_family = settings.get("seeds_by_family")
     if seeds_by_family is None:
         seeds_by_family = dict.fromkeys(settings["families"], settings["seeds"])

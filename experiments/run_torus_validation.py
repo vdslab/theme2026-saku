@@ -67,7 +67,7 @@ class Measurements:
         except (AttributeError, ArithmeticError, OSError, RuntimeError, ValueError,
                 subprocess.SubprocessError, gp.GurobiError) as exc:
             site = traceback.extract_tb(exc.__traceback__)[-1]
-            result = {"status": "error", "error_type": type(exc).__name__,
+            result: dict[str, str | int] = {"status": "error", "error_type": type(exc).__name__,
                       "error_location": f"{Path(site.filename).name}:{site.lineno}"}
             code = getattr(exc, "errno", None)
             if isinstance(code, int):

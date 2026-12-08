@@ -11,7 +11,7 @@ from run_torus_study import ROOT
 sys.path.insert(0, str(ROOT / "src"))
 
 from torus_layout.layering import balance_layers
-from torus_layout.models import Graph
+from torus_layout.models import BalanceMethod, Graph
 from torus_study.stages import record_solver
 
 
@@ -39,7 +39,8 @@ def main(folder):
         if search.get("status") != "ok":
             continue
         graph = Graph(tuple(range(item["nodes"])), tuple(map(tuple, item["edge_list"])))
-        for variant, method in (("linear", "diff"), ("square", "diff_square")):
+        methods: tuple[tuple[str, BalanceMethod], ...] = (("linear", "diff"), ("square", "diff_square"))
+        for variant, method in methods:
             old = group.get(("assignment", variant), {})
             if old.get("status") != "ok":
                 continue

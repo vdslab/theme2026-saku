@@ -11,7 +11,7 @@ from run_torus_study import append, read_lines
 from summarize_cyclic_graph_suitability import solver_rows
 from torus_layout.layering.lib.model import add_layer_variables_and_constraints
 from torus_layout.layering.lib.solver import create_gurobi_env
-from torus_layout.models import Graph
+from torus_layout.models import Edge, Graph, Node
 
 
 def finite_bound(model):
@@ -29,7 +29,10 @@ def validate(graph, ranks, flags, layers, wraps):
             all(1 <= span < layers for span in spans) and sum(flags.values()) == wraps)
 
 
-def raise_wrap_count(graph, assignment, layers, wraps):
+type Witness = tuple[dict[Node, int], dict[Edge, int]]
+
+
+def raise_wrap_count(graph, assignment, layers, wraps) -> Witness | None:
     """Use adjacent swaps, keeping one same-layer nonedge when needed."""
     ranks, flags = assignment
     if validate(graph, ranks, flags, layers, wraps):

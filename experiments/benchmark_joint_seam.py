@@ -9,12 +9,14 @@ The joint method permits an independent common integer turn per layer pair.
 import argparse
 import csv
 from collections import defaultdict
+from collections.abc import Callable
 from itertools import product
 from math import inf, prod
 from random import Random
 from statistics import median
 import sys
 from time import perf_counter_ns
+from typing import overload
 
 from generator import generate_graph
 from torus_layout.crossing import count_crossings, optimize_joint_seam, reduce_crossings
@@ -22,7 +24,7 @@ from torus_layout.crossing.api import _process_boundaries
 from torus_layout.crossing.seam import optimize_seam, seam_score
 from torus_layout.layering import assign_layers
 from torus_layout.layering.lib.solver import use_local_license
-from torus_layout.models import CrossingResult, Graph, LayerAssignmentResult, SubdividedGraph
+from torus_layout.models import CrossingResult, Graph, LayerAssignmentResult, Layers, SubdividedGraph, Winding
 from torus_layout.subdivision import insert_dummy_nodes
 
 
@@ -60,7 +62,7 @@ def exhaustive(graph, crossing):
     return None if best == inf else (0, best)
 
 
-def timed(function, repeats):
+def timed[T](function: Callable[[], T], repeats: int) -> tuple[T, float]:
     result = function()
     times = []
     for _ in range(repeats):
@@ -71,7 +73,13 @@ def timed(function, repeats):
 
 
 def evaluate(kind, n, seed, graph, crossing, repeats=7):
-    def key(result):
+    @overload
+    def key(result: CrossingResult) -> tuple[int, int]: ...
+
+    @overload
+    def key(result: CrossingResult | None) -> tuple[int, int] | None: ...
+
+    def key(result: CrossingResult | None) -> tuple[int, int] | None:
         return None if result is None else seam_score(graph, result, True)
 
     dummy = graph.dummy_nodes
@@ -98,7 +106,7 @@ def evaluate(kind, n, seed, graph, crossing, repeats=7):
 
 def synthetic(width, seed, feasible=True, layer_count=8):
     rng = Random(seed)
-    layers = {i: list(range(i * width, (i + 1) * width)) for i in range(layer_count)}
+    layers: Layers = {i: list(range(i * width, (i + 1) * width)) for i in range(layer_count)}
     dummy_count = width // 2
     nodes = tuple(u for group in layers.values() for u in group)
     dummy = set(layers[2][:dummy_count] + layers[3][:dummy_count])
@@ -112,7 +120,7 @@ def synthetic(width, seed, feasible=True, layer_count=8):
         target = [v for v in layers[(i + 1) % len(layers)] if v not in dummy]
         edges.extend((u, v) for u in layer if u not in dummy for v in rng.sample(target, min(len(target), 3)))
     inner = [e for e in edges if e[0] in dummy and e[1] in dummy]
-    winding = {edge: rng.choice([-1, 0, 0, 0, 1]) for edge in edges}
+    winding: Winding = {edge: rng.choice([-1, 0, 0, 0, 1]) for edge in edges}
     winding.update(dict.fromkeys(inner, 1))
     if not feasible:
         winding[inner[0]] += 3

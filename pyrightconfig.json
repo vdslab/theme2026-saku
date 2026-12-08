@@ -1,0 +1,6 @@
+{
+  "include": ["experiments"],
+  "extraPaths": ["src", "experiments"],
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic"
+}

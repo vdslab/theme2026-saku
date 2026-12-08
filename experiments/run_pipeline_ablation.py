@@ -10,6 +10,7 @@ from pathlib import Path
 from statistics import median, pvariance
 from time import perf_counter
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import patch
 
 from compare_pipeline_postprocessing import (
@@ -25,7 +26,7 @@ from torus_layout.crossing import api
 from torus_layout.drawing import DrawingOptions, create_context_image
 from torus_layout.layering import search
 from torus_layout.layering.router import balance_layers
-from torus_layout.models import CoordinateResult, Graph, LayerAssignmentResult
+from torus_layout.models import CoordinateResult, Graph, LayerAssignmentResult, LayerSearchResult
 from torus_layout.reporting import boundary_metrics
 from torus_study.drawing import load_panel, save_comparison
 from torus_study.geometry import route_metrics, torus_routes
@@ -89,7 +90,7 @@ def find_layers(graph, *, linear=False):
         "seconds": seconds, "calls": len(solver), "solver": solver,
         "all_trials_decided": all(s["status"] in (GRB.OPTIMAL, GRB.INFEASIBLE) for s in solver),
         "upper": metrics(upper_solution, len(graph.nodes)),
-        "selected": metrics(selected, result.layer_count) if selected else None,
+        "selected": metrics(selected, cast(LayerSearchResult, result).layer_count) if selected else None,
     }
     return result, selected, record
 
@@ -169,7 +170,7 @@ def measure(graph, assigned, method, upstream_seconds):
         finally:
             attempt["coordinate_seconds"] = perf_counter() - started
 
-    record = {"status": "ok"}
+    record: dict[str, Any] = {"status": "ok"}
     result = None
     previous = signal.signal(signal.SIGALRM, timeout)
     started = perf_counter()
@@ -258,7 +259,7 @@ def run_case(row):
         kind = "linear" if method == "linear" else "binary"
         if kind == "linear" and len(graph.nodes) != 12:
             continue
-        outcome = {"status": "error", "failure_stage": "layer_search"}
+        outcome: dict[str, Any] = {"status": "error", "failure_stage": "layer_search"}
         outcomes = record["outcomes"]
         outcomes[method] = outcome
         try:

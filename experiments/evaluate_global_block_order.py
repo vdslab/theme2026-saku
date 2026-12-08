@@ -6,11 +6,13 @@ from contextlib import nullcontext
 from copy import deepcopy
 import hashlib
 import importlib.util
+from importlib.machinery import ModuleSpec
 import json
 from pathlib import Path
 import platform
 import signal
 from time import perf_counter
+from typing import cast
 from types import SimpleNamespace
 
 import gurobipy as gp
@@ -245,11 +247,11 @@ def check_pilot(sub, start, baseline_path):
     explicit = traced_sift(deepcopy(sub), deepcopy(start), layers, early, None)[0]
     baseline = sift_blocks
     if baseline_path:
-        spec = importlib.util.spec_from_file_location(
+        spec = cast(ModuleSpec, importlib.util.spec_from_file_location(
             "torus_layout.crossing._block_order_baseline", baseline_path,
-        )
+        ))
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        spec.loader.exec_module(module)  # pyright: ignore[reportOptionalMemberAccess]
         baseline = module.sift_blocks
     assert explicit == pack(*baseline(deepcopy(sub), deepcopy(start), layers, ROUNDS))
     expected = reduce_crossings(sub, sifting_method="global", unwind=False, optimize_seams=False, algo2=False)
@@ -319,7 +321,7 @@ def run(args):
     settings = dict(rounds=ROUNDS, solver_seconds_per_model=args.solver_seconds,
                     sifting_seconds_per_run=args.sifting_seconds, solver_threads=1, solver_seed=0,
                     license="local", pipeline=vars(CONFIG), python=platform.python_version(),
-                    gurobi=gp.__version__, platform=platform.platform(),
+                    gurobi=gp.__version__, platform=platform.platform(),  # pyright: ignore[reportAttributeAccessIssue]
                     sifting_sha256=hashlib.sha256(Path(sift_blocks.__code__.co_filename).read_bytes()).hexdigest())
     settings_path = output / "settings.json"
     if settings_path.exists() and read(settings_path) != settings:

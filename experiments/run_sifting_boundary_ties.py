@@ -13,6 +13,7 @@ import signal
 from statistics import median
 import subprocess
 from time import perf_counter
+from typing import Any
 
 import networkx as nx
 
@@ -274,7 +275,7 @@ def evaluate_drawing(sub, paths, cut):
         signal.signal(signal.SIGALRM, previous)
 
 
-def select(attempts, limit):
+def select(attempts, limit) -> dict[str, Any]:
     # A partial start remains a valid candidate and is labeled in the raw data.
     viable = [i for i, row in enumerate(attempts[:limit]) if row["dp_status"] == "ok"]
     if not viable:

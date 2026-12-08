@@ -1,10 +1,11 @@
 """Fetch public source documents and small archives for the real-graph study."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
+from typing import cast
 from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
@@ -57,7 +58,8 @@ def fetch(url, path):
 def gallery(cache, name):
     page = f"https://graphviz.org/Gallery/directed/{name}.html"
     html = fetch(page, cache / "gallery" / f"{name}.html").decode()
-    href = re.search(r'<a href="([^"]+)"[^>]*>Input \.gv File</a>', html).group(1)
+    match = re.search(r'<a href="([^"]+)"[^>]*>Input \.gv File</a>', html)
+    href = cast(re.Match[str], match).group(1)
     url = urljoin(page, href)
     if not url.startswith("https://graphviz.org/Gallery/directed/"):
         raise ValueError(url)
@@ -112,7 +114,7 @@ def main():
     fetch(f"https://codeload.github.com/davtorre/AquaNet/zip/{AQUANET_COMMIT}", cache / "aquanet.zip")
     rows, errors = [], {}
     with ThreadPoolExecutor(12) as pool:
-        calls = {name: pool.submit(gallery, cache, name) for name in GALLERY_DATA}
+        calls: dict[str, Future[list[dict] | None]] = {name: pool.submit(gallery, cache, name) for name in GALLERY_DATA}
         calls.update({name: pool.submit(list_netz, cache, name, kind)
                       for name, kind in NETZ_FAMILIES.items()})
         for name, future in calls.items():

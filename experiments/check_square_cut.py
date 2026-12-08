@@ -4,7 +4,7 @@ from itertools import product
 import json
 from random import Random
 
-from torus_layout.models import Graph, LayerAssignmentResult
+from torus_layout.models import Flags, Graph, LayerAssignmentResult, Node
 from torus_study.square_cut import minimize_square_ranks
 
 
@@ -12,10 +12,10 @@ def main():
     nodes = tuple(range(5))
     for seed, layers in product(range(20), (3, 4)):
         rng = Random(seed)
-        initial = {u: rng.randrange(layers) for u in nodes}
+        initial: dict[Node, int] = {u: rng.randrange(layers) for u in nodes}
         possible = [(u, v) for u, v in product(nodes, repeat=2) if initial[u] != initial[v]]
         edges = tuple(rng.sample(possible, min(7, len(possible))))
-        flags = {(u, v): initial[u] > initial[v] for u, v in edges}
+        flags: Flags = {(u, v): initial[u] > initial[v] for u, v in edges}
         graph = Graph(nodes, edges)
 
         def spans(ranks):

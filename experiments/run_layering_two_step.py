@@ -14,6 +14,8 @@ import signal
 from statistics import median
 import subprocess
 from time import perf_counter
+from collections.abc import Callable
+from typing import cast
 from unittest.mock import patch
 
 from gurobipy import GRB, gurobi
@@ -25,7 +27,7 @@ from torus_layout import pipeline
 from torus_layout.crossing import count_crossings
 from torus_layout.layering import balance_layers, search
 from torus_layout.layering.minimize_wraps import solve_fixed_layers
-from torus_layout.models import LayerSearchResult, PipelineConfig
+from torus_layout.models import LayerSearchResult, PipelineConfig, PipelineResult
 from torus_study.inputs import FAMILIES, generate
 from torus_study.stages import assignment_metrics, record_solver, subdivision_metrics
 
@@ -102,7 +104,7 @@ def draw(graph, found, assignment, stats):
     signal.setitimer(signal.ITIMER_REAL, DRAW_SECONDS)
     try:
         with patch.object(pipeline, "assign_layers", return_value=(found, assignment)):
-            result = pipeline.run_pipeline(graph, CONFIG)
+            result = cast(PipelineResult, pipeline.run_pipeline(graph, CONFIG))
         sub = result.subdivided
         paths, checks = subdivision_metrics(graph, sub)
         if checks["unit_span_violations"]:
@@ -196,7 +198,7 @@ def balance_contrast(row, variant, reference, key):
 
 
 def paired_rows(records):
-    comparisons = [("search", "binary", "fixed_sqrt", search_contrast)]
+    comparisons: list[tuple[str, str, str, Callable]] = [("search", "binary", "fixed_sqrt", search_contrast)]
     for variant, reference in [
         *((method, "as_found") for method in METHODS[1:5]),
         ("diff_square", "diff"), ("diff_square", "fixed_diff_square"),

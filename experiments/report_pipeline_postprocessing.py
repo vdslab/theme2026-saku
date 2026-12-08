@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from statistics import median
 
+from typing import cast
+
 from compare_pipeline_postprocessing import CONFIGS, PREVIOUS, prepare, write_csv
 from torus_layout.drawing import DrawingOptions
 from torus_layout.models import CoordinateResult, CrossingResult, Graph
@@ -92,7 +94,7 @@ def recorded_layout(case, sub, outcome):
 
 def draw_pair(path, case):
     original = Graph(tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"])))
-    (_, assignment), _ = prepare(original, case["shared"])
+    (_, assignment), _ = prepare(original, cast(dict, case["shared"]))
     sub = insert_dummy_nodes(original, assignment)
     panels = []
     for method, title in zip(METHODS, ("Radial + Algo2 + UNWIND", "Current global"), strict=True):

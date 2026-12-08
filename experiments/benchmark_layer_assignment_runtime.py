@@ -110,21 +110,23 @@ def measure(graph, env, limit):
             stack.enter_context(patch.object(module, "optimize", instrumented_optimize))
         try:
             search = time_stage(lambda: find_minimum_configuration(graph))
-            assert search.layer_count is not None and search.torus_count is not None
+            layers, wraps = search.layer_count, search.torus_count
+            assert layers is not None and wraps is not None
             phase = "balance"
             result = time_stage(
-                lambda: balance_layers(graph, search.torus_count, search.layer_count, METHOD)
+                lambda: balance_layers(graph, wraps, layers, METHOD)
             )
         except UnfinishedSolve as error:
             status = "time_limit" if error.args[0] == gp.GRB.TIME_LIMIT else f"status_{error.args[0]}"
         except gp.GurobiError as error:
             status = f"gurobi_{error.errno}"
     if result is not None:
-        ranks, flags, layers = result.node_to_layer, result.torus_flags, search.layer_count
+        assert layers is not None
+        ranks, flags = result.node_to_layer, result.torus_flags
         assert set(ranks) == set(graph.nodes)
         assert set(flags) == set(graph.edges)
         assert max(ranks.values()) - min(ranks.values()) < layers
-        assert sum(flags.values()) == search.torus_count
+        assert sum(flags.values()) == wraps
         assert all(ranks[v] - ranks[u] + layers * flags[u, v] >= 1 for u, v in graph.edges)
 
     return {

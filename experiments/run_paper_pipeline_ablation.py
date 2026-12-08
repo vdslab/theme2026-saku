@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from collections.abc import Callable
 from contextlib import ExitStack, contextmanager
 import csv
 import json
@@ -25,7 +26,7 @@ from torus_layout.coordinates import assign_coordinates
 from torus_layout.drawing import DrawingOptions
 from torus_layout.layering import minimize_wraps, router as layering_router, search as layer_search
 from torus_layout.layering.balance import diff as diff_balance, diff_square as diff_square_balance
-from torus_layout.models import Graph, LayerSearchResult, PipelineConfig
+from torus_layout.models import BalanceMethod, Graph, LayerSearchResult, PipelineConfig, PipelineResult
 from torus_study.drawing import show_panel, torus_panel
 from torus_study.geometry import crossing_metrics, route_metrics, torus_routes
 from torus_study.stages import assignment_metrics, subdivision_metrics
@@ -134,9 +135,9 @@ def run_ablation_case(case: dict, solve_seconds: float, case_seconds: float, *, 
         "seed": case["seed"],
     }
     rows: list[dict] = []
-    layouts: dict[str, object] = {}
+    layouts: dict[str, PipelineResult] = {}
 
-    def _run_variant(variant: str, fn):
+    def _run_variant(variant: str, fn: Callable[[], PipelineResult | None]):
         row = {**base_meta, "variant": variant}
         trace: list[dict] = []
         try:
@@ -202,7 +203,7 @@ def run_ablation_case(case: dict, solve_seconds: float, case_seconds: float, *, 
     # 5. no_warm_start: disable initial_assignment in balance_layers
     orig_balance = layering_router.balance_layers
 
-    def _balance_no_ws(g, tc, lc, method="diff", *, w=None, lam=None, initial_assignment=None):
+    def _balance_no_ws(g, tc, lc, method: BalanceMethod = "diff", *, w=None, lam=None, initial_assignment=None):
         return orig_balance(g, tc, lc, method, w=w, lam=lam, initial_assignment=None)
 
     def _run_no_ws():

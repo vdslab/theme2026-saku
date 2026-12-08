@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 from experiments.torus_study import stages, validation_stages
+from experiments.torus_study.wrap_bounds import improve_wrap_assignment
 from torus_layout import Graph
 from torus_layout.layering.lib.solver import use_local_license
 from torus_layout.models import LayerAssignmentResult, LayerSearchResult
@@ -17,6 +18,14 @@ def prepared_case():
     sub = insert_dummy_nodes(graph, assignment)
     paths, _ = stages.subdivision_metrics(graph, sub)
     return graph, (LayerSearchResult(3, 1, 0), assignment, sub, paths)
+
+
+def test_wrap_refinement_ranks_the_forward_dag():
+    graph, (_, assignment, _, _) = prepared_case()
+    refined = improve_wrap_assignment(graph, assignment)
+
+    assert refined.node_to_layer == {0: 0, 1: 1, 2: 2}
+    assert refined.torus_flags == assignment.torus_flags
 
 
 def test_coordinate_study_records_methods_and_baseline(monkeypatch):
@@ -103,5 +112,6 @@ def test_comparison_of_unequal_panels_keeps_white_padding(tmp_path):
     save_comparison(path, panels)
     with Image.open(path) as result:
         colors = result.convert("RGB").getcolors()
+    assert colors is not None
     assert set(color for _, color in colors) == {(255, 255, 255), (255, 0, 0)}
     assert dict((color, count) for count, color in colors)[(255, 0, 0)] == 450 * 110

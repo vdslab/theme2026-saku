@@ -36,7 +36,7 @@ def profile(row):
                               should_stop=count_check)
     if actual != global_sifting.sift_blocks(proper, order, layers, 1):
         raise ValueError(f"Profiling changed the result for {row['id']}")
-    stats = Stats(profiler).stats
+    stats = Stats(profiler).stats  # pyright: ignore[reportAttributeAccessIssue]
     widths = Counter(ranks.values())
     candidate_limit = sum(width * width for width in widths.values())
     candidates = checks - len(nodes)

@@ -45,6 +45,7 @@ def render(task):
         crossings = metrics["geometric_crossings"]
         equal = all(metrics[key] == saved[key] for key in ("geometric_crossings", "bends"))
         if method == "torus":
+            assert layout is not None
             image = torus_panel(layout.subdivided, layout.crossing, layout.coordinates)
             show_panel(ax, image, f"{label}\n{crossings} crossings  |  {layers} layers")
         else:

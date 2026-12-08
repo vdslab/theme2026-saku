@@ -6,7 +6,7 @@ from gurobipy import GRB
 import pytest
 
 from experiments.torus_study.cyclic_inputs import build_cases
-from torus_layout.models import Graph, LayerSearchResult
+from torus_layout.models import Graph, Node, LayerSearchResult
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ def test_witness_wrap_count_adjustment_respects_the_fixed_constraints(monkeypatc
     from diagnose_cyclic_graph_infeasibility import raise_wrap_count, validate
 
     graph = Graph((0, 1, 2, 3, 4), ((0, 3), (1, 4), (2, 3), (3, 4), (4, 2)))
-    ranks = {0: 0, 1: 0, 2: 1, 3: 2, 4: 3}
+    ranks: dict[Node, int] = {0: 0, 1: 0, 2: 1, 3: 2, 4: 3}
     flags = {edge: int(ranks[edge[0]] > ranks[edge[1]]) for edge in graph.edges}
     assert validate(graph, ranks, flags, 4, 1)
     adjusted = raise_wrap_count(graph, (ranks, flags), 4, 2)

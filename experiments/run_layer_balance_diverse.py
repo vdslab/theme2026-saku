@@ -18,6 +18,7 @@ import signal
 from statistics import median, pvariance
 from subprocess import check_output
 from time import perf_counter
+from typing import cast
 from unittest.mock import patch
 
 from gurobipy import GRB, GurobiError, gurobi
@@ -30,7 +31,7 @@ from torus_layout.drawing import DrawingOptions
 from torus_layout.layering import balance_layers, minimize_wraps, search
 from torus_layout.layering.balance import diff, diff_square
 from torus_layout.layering.lib.solver import create_gurobi_env, use_local_license
-from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig
+from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig, PipelineResult
 from torus_study.drawing import save_comparison, torus_panel
 from torus_study.geometry import route_metrics, torus_routes
 from torus_study.inputs import Case, generate, public_cases
@@ -103,7 +104,7 @@ def synthetic_case(family, n, density, replicate):
     if family in ("eulerian", "hub"):
         labels = list(nodes)
         rng.shuffle(labels)
-        edges = tuple((labels[u], labels[v]) for u, v in edges)
+        edges = tuple((labels[u], labels[v]) for u, v in cast(tuple[tuple[int, int], ...], edges))
     case = Case(identifier, family, seed, Graph(nodes, edges))
     return {**case.manifest(), "cohort": "synthetic", "nominal_edges_per_node": density}
 
@@ -172,7 +173,7 @@ def search_once(graph, args, trace):
             result = search.find_minimum_configuration(graph)
     if result.layer_count is None:
         return result, None, False
-    target = result.torus_count
+    target = cast(int, result.torus_count)
     upper = trace[0]
     target_proven = upper["status"] == GRB.OPTIMAL or upper.get("bound", -1) > target - 1 + 1e-6
     layers_proven = result.layer_count == 1 or any(
@@ -240,7 +241,7 @@ def draw(graph, configuration, assignment, dummies, budget):
     try:
         with (time_limit(budget),
               patch.object(pipeline, "assign_layers", return_value=(configuration, assignment))):
-            result = pipeline.run_pipeline(graph, CONFIG)
+            result = cast(PipelineResult, pipeline.run_pipeline(graph, CONFIG))
             layout_seconds = perf_counter() - pipeline_started
             stage = "geometry"
             paths, subdivision = subdivision_metrics(graph, result.subdivided)
@@ -416,6 +417,7 @@ def draw_examples(cases, records, directory, budget):
             for field in ("dummy_nodes", "geometric_crossings", "bends", "y_seam_edges", "fundamental_area"):
                 if replay.get(field) != row[field]:
                     raise RuntimeError(f"{record['case']}: {method} replay differs for {field}")
+            assert result is not None
             image = torus_panel(result.subdivided, result.crossing, result.coordinates,
                                 options=DrawingOptions(dpi=150, node_size=150, font_size=7),
                                 inches_per_unit=0.26)

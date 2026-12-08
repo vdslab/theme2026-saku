@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from time import perf_counter
 
+from typing import cast
+
 from compare_pipeline_postprocessing import (
     CONFIGS, CrossingResult, Graph, measure_geometry, pipeline, prepare, write_csv, write_json,
 )
@@ -27,7 +29,7 @@ def run(output):
         original = Graph(tuple(record["graph"]["nodes"]), tuple(map(tuple, record["graph"]["edges"])))
         outcomes = {}
         if case["shared"] is not None:
-            assigned, _ = prepare(original, case["shared"])
+            assigned, _ = prepare(original, cast(dict, case["shared"]))
             graph = pipeline.insert_dummy_nodes(original, assigned[1])
             paths = {tuple(edge): chain for edge, chain in case["shared"]["chains"]}
         for condition in case["execution_order"] or CONFIGS:
