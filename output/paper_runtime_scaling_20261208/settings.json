@@ -1,0 +1,10 @@
+{
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "gurobi": "13.0.0",
+  "license": "wls",
+  "solve_seconds": 10.0,
+  "case_seconds": 90.0,
+  "smoke": false,
+  "total_cases": 104
+}
