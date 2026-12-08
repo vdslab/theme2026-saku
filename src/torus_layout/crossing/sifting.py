@@ -52,7 +52,7 @@ def run_sifting_with_global_guard(
             local_edges[frozenset((node_layers[u], node_layers[v]))].append((u, v))
     scores = {pair: pair_crossings(order, psi, *pair, segments)
               for pair, segments in strips.items()}
-    affected = defaultdict(list)
+    affected: dict[int, list[tuple[int, int]]] = defaultdict(list)
     for (fixed, free), segments in strips.items():
         if segments:
             affected[fixed].append((fixed, free))
@@ -111,7 +111,7 @@ def sift_two_layer_pair(
         pair_edges,
         edge_weights=edge_weights,
     )
-    by_target = defaultdict(list)
+    by_target: dict[Node, list[OrientedEdge]] = defaultdict(list)
     for edge in pair_edges:
         by_target[edge[1]].append(edge)
     for node in list(order[free_layer]):
