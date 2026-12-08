@@ -1,0 +1,7 @@
+cohort,group,method,inputs,layout_completed,geometry_completed,search_certified,balance_certified,fully_certified,median_seconds,p90_seconds,statuses
+scale,all,torus,1,0,0,0,0,0,,,"{""solver_timeout_no_incumbent"": 1}"
+scale,ws_ring,torus,1,0,0,0,0,0,,,"{""solver_timeout_no_incumbent"": 1}"
+scale,ws_ring/n=500,torus,1,0,0,0,0,0,,,"{""solver_timeout_no_incumbent"": 1}"
+scale,ws_ring/n=500/m/n=2,torus,1,0,0,0,0,0,,,"{""solver_timeout_no_incumbent"": 1}"
+scale,n=500,torus,1,0,0,0,0,0,,,"{""solver_timeout_no_incumbent"": 1}"
+scale,ws_ring/p=0.05,torus,1,0,0,0,0,0,,,"{""solver_timeout_no_incumbent"": 1}"

@@ -1,0 +1,6 @@
+cohort,family,nodes,stage,disposition,final,trials
+scale,ws_ring,500,balance,timeout_no_incumbent,False,1
+scale,ws_ring,500,balance,timeout_no_incumbent,True,1
+scale,ws_ring,500,search,optimal,True,9
+scale,ws_ring,500,search,timeout_incumbent,False,10
+scale,ws_ring,500,search,timeout_incumbent,True,1

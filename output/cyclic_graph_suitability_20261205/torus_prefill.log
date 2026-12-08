@@ -1,0 +1,6 @@
+1 55 confirm-scc_chain-20-2-100-torus ok
+2 55 confirm-random-20-2-100-torus ok
+3 55 confirm-planted_cycle-20-2-100-torus ok
+4 55 confirm-ws_ring-20-2-100-torus ok
+40 55 confirm-random-20-2-104-torus ok
+55 55 confirm-ws_random-20-4-104-torus ok

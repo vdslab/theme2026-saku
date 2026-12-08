@@ -1,0 +1,5 @@
+1 5 scale-random-500-4-201-radial worker_timeout
+2 5 scale-scc_chain-500-4-201-radial worker_timeout
+3 5 scale-planted_cycle-500-4-201-radial worker_timeout
+4 5 scale-ws_ring-500-4-201-radial worker_timeout
+5 5 scale-ws_random-500-4-201-radial worker_timeout
