@@ -82,7 +82,9 @@ def _has_directed_cycle(nodes: list[int], edges: list[tuple[int, int]]) -> bool:
     return not nx.is_directed_acyclic_graph(g)
 
 
-def _shuffle_graph(nodes: list[int], edges: list[tuple[int, int]], rng: Random) -> Graph:
+def _shuffle_graph(
+    nodes: list[int], edges: list[tuple[int, int]], rng: Random
+) -> Graph:
     labels = nodes.copy()
     rng.shuffle(labels)
     relabeled = [(labels[u], labels[v]) for u, v in edges]
@@ -90,7 +92,9 @@ def _shuffle_graph(nodes: list[int], edges: list[tuple[int, int]], rng: Random) 
     return Graph(tuple(nodes), tuple(relabeled))
 
 
-def _make_ws_skeleton(n: int, density: int, seed: int, rewiring: float = 0.15) -> list[tuple[int, int]]:
+def _make_ws_skeleton(
+    n: int, density: int, seed: int, rewiring: float = 0.15
+) -> list[tuple[int, int]]:
     attempt = 0
     while True:
         rng = Random(seed * 100 + attempt)
@@ -104,7 +108,9 @@ def _make_ws_skeleton(n: int, density: int, seed: int, rewiring: float = 0.15) -
         attempt += 1
 
 
-def _orient_ws_random(n: int, undirected_edges: list[tuple[int, int]], seed: int) -> list[tuple[int, int]]:
+def _orient_ws_random(
+    n: int, undirected_edges: list[tuple[int, int]], seed: int
+) -> list[tuple[int, int]]:
     attempt = 0
     nodes = list(range(n))
     while True:
@@ -120,13 +126,19 @@ def _make_scc_chain(n: int, density: int, seed: int) -> list[tuple[int, int]]:
     nodes = list(range(n))
     m = n * density
     block_size = 5
-    blocks = [nodes[i:i + block_size] for i in range(0, n, block_size)]
+    blocks = [nodes[i : i + block_size] for i in range(0, n, block_size)]
     block_idx = {u: idx for idx, block in enumerate(blocks) for u in block}
-    edges = [(u, block[(i + 1) % len(block)]) for block in blocks for i, u in enumerate(block)]
+    edges = [
+        (u, block[(i + 1) % len(block)])
+        for block in blocks
+        for i, u in enumerate(block)
+    ]
     edges += [(left[-1], right[0]) for left, right in zip(blocks, blocks[1:])]
     present = set(edges)
     candidates = [
-        (u, v) for u in nodes for v in nodes
+        (u, v)
+        for u in nodes
+        for v in nodes
         if u != v and (u, v) not in present and block_idx[u] <= block_idx[v]
     ]
     edges += rng.sample(candidates, m - len(edges))
@@ -142,7 +154,9 @@ def _make_random_cyclic(n: int, density: int, seed: int) -> list[tuple[int, int]
         edges = [(rng.randrange(v), v) for v in nodes[1:]]
         edges = [(u, v) if rng.randrange(2) else (v, u) for u, v in edges]
         present = set(edges)
-        candidates = [(u, v) for u in nodes for v in nodes if u != v and (u, v) not in present]
+        candidates = [
+            (u, v) for u in nodes for v in nodes if u != v and (u, v) not in present
+        ]
         edges += rng.sample(candidates, m - len(edges))
         if _has_directed_cycle(nodes, edges):
             return edges
@@ -155,12 +169,16 @@ def _make_dag(n: int, density: int, seed: int) -> list[tuple[int, int]]:
     m = n * density
     edges = [(rng.randrange(v), v) for v in nodes[1:]]
     present = set(edges)
-    candidates = [(u, v) for u in nodes for v in nodes if u < v and (u, v) not in present]
+    candidates = [
+        (u, v) for u in nodes for v in nodes if u < v and (u, v) not in present
+    ]
     edges += rng.sample(candidates, m - len(edges))
     return edges
 
 
-def _make_cycle_control_skeleton(n: int, density: int, seed: int, rewiring: float = 0.15) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+def _make_cycle_control_skeleton(
+    n: int, density: int, seed: int, rewiring: float = 0.15
+) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
     rng = Random(seed)
     cycle = [(i, (i + 1) % n) for i in range(n)]
     undirected = {tuple(sorted(e)) for e in cycle}
@@ -203,32 +221,80 @@ def generate_cases(smoke: bool) -> list[dict]:
                 specs = (
                     ("ws_ring", ws_ring_edges, f"ws-{n}-{density}-{seed}"),
                     ("ws_random", ws_random_edges, f"ws-{n}-{density}-{seed}"),
-                    ("scc_chain", _make_scc_chain(n, density, seed), f"scc-{n}-{density}-{seed}"),
-                    ("random", _make_random_cyclic(n, density, seed), f"rnd-{n}-{density}-{seed}"),
+                    (
+                        "scc_chain",
+                        _make_scc_chain(n, density, seed),
+                        f"scc-{n}-{density}-{seed}",
+                    ),
+                    (
+                        "random",
+                        _make_random_cyclic(n, density, seed),
+                        f"rnd-{n}-{density}-{seed}",
+                    ),
                     ("dag", _make_dag(n, density, seed), f"dag-{n}-{density}-{seed}"),
                 )
                 for family, raw_edges, skel_id in specs:
-                    graph = _shuffle_graph(list(range(n)), raw_edges, Random(seed * 31 + hash(family) % 997))
-                    cases.append(_case_record(f"{family}-{n}-{density}-{seed}", "main", family, n, density, seed, skel_id, graph))
+                    graph = _shuffle_graph(
+                        list(range(n)),
+                        raw_edges,
+                        Random(seed * 31 + hash(family) % 997),
+                    )
+                    cases.append(
+                        _case_record(
+                            f"{family}-{n}-{density}-{seed}",
+                            "main",
+                            family,
+                            n,
+                            density,
+                            seed,
+                            skel_id,
+                            graph,
+                        )
+                    )
 
             for seed in cycle_seeds:
                 cycle, chords = _make_cycle_control_skeleton(n, density, seed)
                 ring_chords = [
-                    (u, v) if (v - u) % n <= (u - v) % n else (v, u)
-                    for u, v in chords
+                    (u, v) if (v - u) % n <= (u - v) % n else (v, u) for u, v in chords
                 ]
                 rand_rng = Random(seed * 41 + 7)
-                rand_chords = [(u, v) if rand_rng.randrange(2) else (v, u) for u, v in chords]
+                rand_chords = [
+                    (u, v) if rand_rng.randrange(2) else (v, u) for u, v in chords
+                ]
                 for family, raw_edges in (
                     ("cycle_ring", cycle + ring_chords),
                     ("cycle_random", cycle + rand_chords),
                 ):
-                    graph = _shuffle_graph(list(range(n)), raw_edges, Random(seed * 53 + hash(family) % 997))
-                    cases.append(_case_record(f"{family}-{n}-{density}-{seed}", "cycle_control", family, n, density, seed, f"cyc-{n}-{density}-{seed}", graph))
+                    graph = _shuffle_graph(
+                        list(range(n)),
+                        raw_edges,
+                        Random(seed * 53 + hash(family) % 997),
+                    )
+                    cases.append(
+                        _case_record(
+                            f"{family}-{n}-{density}-{seed}",
+                            "cycle_control",
+                            family,
+                            n,
+                            density,
+                            seed,
+                            f"cyc-{n}-{density}-{seed}",
+                            graph,
+                        )
+                    )
     return cases
 
 
-def _case_record(case_id: str, cohort: str, family: str, n: int, density: int, seed: int, skeleton_id: str, graph: Graph) -> dict:
+def _case_record(
+    case_id: str,
+    cohort: str,
+    family: str,
+    n: int,
+    density: int,
+    seed: int,
+    skeleton_id: str,
+    graph: Graph,
+) -> dict:
     g = nx.DiGraph()
     g.add_nodes_from(graph.nodes)
     g.add_edges_from(graph.edges)
@@ -249,7 +315,9 @@ def _case_record(case_id: str, cohort: str, family: str, n: int, density: int, s
 
 
 def _graph_from(case: dict) -> Graph:
-    return Graph(tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"])))
+    return Graph(
+        tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"]))
+    )
 
 
 @contextmanager
@@ -288,14 +356,22 @@ def _trace_solver(solve_seconds: float, trace: list[dict], *, local_license: boo
         yield
 
 
-def _check_optimality(trace: list[dict], layer_count: int | None, torus_count: int | None, node_count: int) -> tuple[bool, bool]:
+def _check_optimality(
+    trace: list[dict], layer_count: int | None, torus_count: int | None, node_count: int
+) -> tuple[bool, bool]:
     search_calls = [e for e in trace if e.get("model") == "Torus_Minimize_Torus_Edges"]
     balance_calls = [e for e in trace if e.get("model") == "Torus_Balance_Diff"]
-    if not search_calls or not balance_calls or layer_count is None or torus_count is None:
+    if (
+        not search_calls
+        or not balance_calls
+        or layer_count is None
+        or torus_count is None
+    ):
         return False, False
     first = search_calls[0]
     first_ok = first.get("status") == GRB.OPTIMAL or (
-        first.get("objective") == torus_count and first.get("bound", -1) > torus_count - 1 + 1e-6
+        first.get("objective") == torus_count
+        and first.get("bound", -1) > torus_count - 1 + 1e-6
     )
     # Note: trace does not store candidate L directly, so check step 2 and status
     step1_ok = first_ok and all(
@@ -345,7 +421,9 @@ def _run_periodic(
     try:
         with ExitStack() as stack:
             stack.enter_context(time_limit(case_seconds))
-            stack.enter_context(_trace_solver(solve_seconds, trace, local_license=local_license))
+            stack.enter_context(
+                _trace_solver(solve_seconds, trace, local_license=local_license)
+            )
             t0 = perf_counter()
             assigned = pipeline.assign_layers(graph, DEFAULT_CONFIG.balance_method)
             layering_wall = perf_counter() - t0
@@ -355,7 +433,11 @@ def _run_periodic(
         return torus_row, cyl_row, None
     except GurobiError as exc:
         for row in (torus_row, cyl_row):
-            row.update(status="solver_error", detail=str(exc), wall_seconds=perf_counter() - started)
+            row.update(
+                status="solver_error",
+                detail=str(exc),
+                wall_seconds=perf_counter() - started,
+            )
         return torus_row, cyl_row, None
 
     if assigned is None:
@@ -364,11 +446,17 @@ def _run_periodic(
         return torus_row, cyl_row, None
 
     search, assignment = assigned
-    step1_opt, step2_opt = _check_optimality(trace, search.layer_count, search.torus_count, len(graph.nodes))
-    assign_stats = assignment_metrics(graph, assignment, search.layer_count, search.torus_count)
+    step1_opt, step2_opt = _check_optimality(
+        trace, search.layer_count, search.torus_count, len(graph.nodes)
+    )
+    assign_stats = assignment_metrics(
+        graph, assignment, search.layer_count, search.torus_count
+    )
     if assign_stats["assignment_violations"]:
         for row in (torus_row, cyl_row):
-            row.update(status="invalid_assignment", wall_seconds=perf_counter() - started)
+            row.update(
+                status="invalid_assignment", wall_seconds=perf_counter() - started
+            )
         return torus_row, cyl_row, None
 
     sub_t0 = perf_counter()
@@ -377,7 +465,9 @@ def _run_periodic(
     paths, sub_stats = subdivision_metrics(graph, subdivided)
     if sub_stats["unit_span_violations"]:
         for row in (torus_row, cyl_row):
-            row.update(status="invalid_subdivision", wall_seconds=perf_counter() - started)
+            row.update(
+                status="invalid_subdivision", wall_seconds=perf_counter() - started
+            )
         return torus_row, cyl_row, None
 
     shared_meta = {
@@ -406,12 +496,22 @@ def _run_periodic(
         try:
             with ExitStack() as stack:
                 stack.enter_context(time_limit(case_seconds))
-                stack.enter_context(patch.object(pipeline, "assign_layers", return_value=assigned))
-                stack.enter_context(patch.object(pipeline, "insert_dummy_nodes", return_value=subdivided))
+                stack.enter_context(
+                    patch.object(pipeline, "assign_layers", return_value=assigned)
+                )
+                stack.enter_context(
+                    patch.object(
+                        pipeline, "insert_dummy_nodes", return_value=subdivided
+                    )
+                )
                 if method == "cylinder":
-                    stack.enter_context(patch.object(global_sifting, "_strip_score", _fixed_winding))
+                    stack.enter_context(
+                        patch.object(global_sifting, "_strip_score", _fixed_winding)
+                    )
                 result = cast(PipelineResult, pipeline.run_pipeline(graph, cfg))
-            routes, bounds = torus_routes(paths, result.subdivided, result.crossing, result.coordinates)
+            routes, bounds = torus_routes(
+                paths, result.subdivided, result.crossing, result.coordinates
+            )
             reverse_edges = sum(
                 any(b[0] <= a[0] for a, b in zip(route.points, route.points[1:]))
                 for route in routes
@@ -422,8 +522,9 @@ def _run_periodic(
                 raise ValueError("cylinder layout produced vertical wraps")
             geom = crossing_metrics(routes, bounds)
             _, _, bw, bh = bounds
-            diag = (bw ** 2 + bh ** 2) ** 0.5
+            diag = (bw**2 + bh**2) ** 0.5
             from torus_study.geometry import route_metrics
+
             rm = route_metrics(routes, bounds)
             row.update(
                 status="ok",
@@ -436,8 +537,14 @@ def _run_periodic(
                 reverse_direction_fraction=0.0,
                 bends=rm["bends"],
                 total_edge_length=rm["total_edge_length"],
-                length_per_frame_diagonal=rm["total_edge_length"] / diag if diag > 0 else None,
-                mean_length_per_frame_diagonal=(rm["total_edge_length"] / diag / len(graph.edges)) if diag > 0 else None,
+                length_per_frame_diagonal=rm["total_edge_length"] / diag
+                if diag > 0
+                else None,
+                mean_length_per_frame_diagonal=(
+                    rm["total_edge_length"] / diag / len(graph.edges)
+                )
+                if diag > 0
+                else None,
                 x_seam_edges=rm["x_seam_edges"],
                 x_seam_fraction=rm["x_seam_edges"] / len(graph.edges),
                 y_seam_edges=rm["y_seam_edges"],
@@ -446,7 +553,10 @@ def _run_periodic(
                 fundamental_area=bw * bh,
                 crossing_seconds=result.crossing_time,
                 coordinate_seconds=result.coordinate_time,
-                layout_seconds=layering_wall + sub_wall + result.crossing_time + result.coordinate_time,
+                layout_seconds=layering_wall
+                + sub_wall
+                + result.crossing_time
+                + result.coordinate_time,
                 wall_seconds=perf_counter() - m_start,
             )
             if method == "torus":
@@ -454,7 +564,11 @@ def _run_periodic(
         except CaseTimeout:
             row.update(status="layout_timeout", wall_seconds=perf_counter() - m_start)
         except Exception as exc:
-            row.update(status="layout_error", detail=str(exc), wall_seconds=perf_counter() - m_start)
+            row.update(
+                status="layout_error",
+                detail=str(exc),
+                wall_seconds=perf_counter() - m_start,
+            )
     return torus_row, cyl_row, torus_layout_obj
 
 
@@ -462,18 +576,25 @@ def _run_dot(case: dict, graph: Graph, executable: str, timeout: float) -> dict:
     row = _base_metrics(case, "dot")
     try:
         metrics, (routes, _) = graphviz(graph, executable, timeout, engine="dot")
-        xs = {round(route.points[0][0], 3) for route in routes} | {round(route.points[-1][0], 3) for route in routes}
+        xs = {round(route.points[0][0], 3) for route in routes} | {
+            round(route.points[-1][0], 3) for route in routes
+        }
         row.update(
             status="ok",
             geometric_crossings=metrics["geometric_crossings"],
             crossing_edge_pairs=metrics["crossing_edge_pairs"],
             overlapping_edge_pairs=metrics["overlapping_edge_pairs"],
             reverse_direction_edges=metrics["reverse_direction_edges"],
-            reverse_direction_fraction=metrics["reverse_direction_edges"] / len(graph.edges),
+            reverse_direction_fraction=metrics["reverse_direction_edges"]
+            / len(graph.edges),
             bends=metrics["bends"],
             total_edge_length=metrics["total_edge_length"],
             length_per_frame_diagonal=metrics.get("length_per_frame_diagonal"),
-            mean_length_per_frame_diagonal=(metrics["length_per_frame_diagonal"] / len(graph.edges)) if metrics.get("length_per_frame_diagonal") else None,
+            mean_length_per_frame_diagonal=(
+                metrics["length_per_frame_diagonal"] / len(graph.edges)
+            )
+            if metrics.get("length_per_frame_diagonal")
+            else None,
             used_layers=len(xs),
             x_seam_edges=0,
             x_seam_fraction=0.0,
@@ -498,11 +619,16 @@ def _run_radial(case: dict, graph: Graph, case_seconds: float) -> dict:
             crossing_edge_pairs=metrics["crossing_edge_pairs"],
             overlapping_edge_pairs=metrics["overlapping_edge_pairs"],
             reverse_direction_edges=metrics["reverse_direction_edges"],
-            reverse_direction_fraction=metrics["reverse_direction_edges"] / len(graph.edges),
+            reverse_direction_fraction=metrics["reverse_direction_edges"]
+            / len(graph.edges),
             bends=metrics["bends"],
             total_edge_length=metrics["total_edge_length"],
             length_per_frame_diagonal=metrics.get("length_per_frame_diagonal"),
-            mean_length_per_frame_diagonal=(metrics["length_per_frame_diagonal"] / len(graph.edges)) if metrics.get("length_per_frame_diagonal") else None,
+            mean_length_per_frame_diagonal=(
+                metrics["length_per_frame_diagonal"] / len(graph.edges)
+            )
+            if metrics.get("length_per_frame_diagonal")
+            else None,
             used_layers=metrics["layers"],
             dummy_nodes=metrics["dummy_nodes"],
             x_seam_edges=0,
@@ -521,18 +647,31 @@ def _run_radial(case: dict, graph: Graph, case_seconds: float) -> dict:
 
 def _write_csv(path: Path, rows: list[dict], fieldnames: list[str]) -> None:
     with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n")
+        writer = csv.DictWriter(
+            stream, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
 
 
 def _torus_tile_image(layout):
-    options = DrawingOptions(dpi=160, tile_surroundings=True, show_legend=False, show_layer_labels=False)
-    image = torus_panel(layout.subdivided, layout.crossing, layout.coordinates, options=options)
+    options = DrawingOptions(
+        dpi=160, tile_surroundings=True, show_legend=False, show_layer_labels=False
+    )
+    image = torus_panel(
+        layout.subdivided, layout.crossing, layout.coordinates, options=options
+    )
     width, height = image.width // 2, image.height // 2
     x, y = (width + 1) // 2, (height + 1) // 2
     band = round(0.32 * options.dpi)
-    return image.crop((max(0, x - band), max(0, y - band), min(image.width, x + width + band), min(image.height, y + height + band)))
+    return image.crop(
+        (
+            max(0, x - band),
+            max(0, y - band),
+            min(image.width, x + width + band),
+            min(image.height, y + height + band),
+        )
+    )
 
 
 def _recompute_cylinder(graph: Graph, torus_layout_obj):
@@ -551,7 +690,9 @@ def _recompute_cylinder(graph: Graph, torus_layout_obj):
         return pipeline.run_pipeline(graph, CYLINDER_CONFIG)
 
 
-def _draw_four_method_panel(case: dict, torus_layout_obj, rows_by_method: dict, dot_exec: str, out_path: Path) -> None:
+def _draw_four_method_panel(
+    case: dict, torus_layout_obj, rows_by_method: dict, dot_exec: str, out_path: Path
+) -> None:
     graph = _graph_from(case)
     cyl_layout_obj = _recompute_cylinder(graph, torus_layout_obj)
     dot_metrics, dot_geom = graphviz(graph, dot_exec, 60, engine="dot")
@@ -578,13 +719,25 @@ def _draw_four_method_panel(case: dict, torus_layout_obj, rows_by_method: dict, 
         f"Cylinder (1D periodic)\n{c_row['geometric_crossings']} crossings | {c_row['bends']} bends\n"
         f"X-seam {c_row['x_seam_edges']}, Y-seam 0, rev 0",
     )
-    draw(axes[2], "Graphviz dot", *dot_geom, dot_metrics["geometric_crossings"], rows_by_method["dot"]["used_layers"])
+    draw(
+        axes[2],
+        "Graphviz dot",
+        *dot_geom,
+        dot_metrics["geometric_crossings"],
+        rows_by_method["dot"]["used_layers"],
+    )
     axes[2].set_title(
         f"Graphviz dot\n{dot_metrics['geometric_crossings']} crossings | {dot_metrics['bends']} bends\n"
         f"rev {dot_metrics['reverse_direction_edges']}",
         fontsize=11,
     )
-    draw(axes[3], "Radial", *rad_geom, rad_metrics["geometric_crossings"], rad_metrics["layers"])
+    draw(
+        axes[3],
+        "Radial",
+        *rad_geom,
+        rad_metrics["geometric_crossings"],
+        rad_metrics["layers"],
+    )
     axes[3].set_title(
         f"Radial\n{rad_metrics['geometric_crossings']} crossings | {rad_metrics['bends']} bends\n"
         f"rev {rad_metrics['reverse_direction_edges']}",
@@ -594,20 +747,31 @@ def _draw_four_method_panel(case: dict, torus_layout_obj, rows_by_method: dict, 
     plt.close(fig)
 
 
-def _draw_ws_orientation_panel(ring_case: dict, ring_torus, rand_case: dict, rand_torus, dot_exec: str, out_path: Path) -> None:
+def _draw_ws_orientation_panel(
+    ring_case: dict,
+    ring_torus,
+    rand_case: dict,
+    rand_torus,
+    dot_exec: str,
+    out_path: Path,
+) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(11.5, 9.2), layout="constrained")
     fig.suptitle(
         f"Same undirected WS skeleton ({ring_case['nodes']} vertices, {ring_case['edges']} edges): Ring vs Random orientation",
         fontsize=13,
         color="#17334a",
     )
-    for row_idx, (label, case, t_layout) in enumerate((
-        ("Ring-oriented WS", ring_case, ring_torus),
-        ("Random-oriented WS", rand_case, rand_torus),
-    )):
+    for row_idx, (label, case, t_layout) in enumerate(
+        (
+            ("Ring-oriented WS", ring_case, ring_torus),
+            ("Random-oriented WS", rand_case, rand_torus),
+        )
+    ):
         graph = _graph_from(case)
         paths, _ = subdivision_metrics(graph, t_layout.subdivided)
-        routes, bounds = torus_routes(paths, t_layout.subdivided, t_layout.crossing, t_layout.coordinates)
+        routes, bounds = torus_routes(
+            paths, t_layout.subdivided, t_layout.crossing, t_layout.coordinates
+        )
         t_cross = crossing_metrics(routes, bounds)["geometric_crossings"]
         dot_m, dot_g = graphviz(graph, dot_exec, 60, engine="dot")
 
@@ -631,11 +795,21 @@ def _draw_summary_chart(rows: list[dict], out_path: Path) -> None:
         if row.get("status") == "ok":
             by_case[row["case_id"]][row["method"]] = row
 
-    fig, (ax_box, ax_slope) = plt.subplots(1, 2, figsize=(13.6, 5.2), layout="constrained")
-    fig.suptitle("Crossing Differences (Torus − Baseline) and Cycle-Control Comparison", fontsize=13, color="#17334a")
+    fig, (ax_box, ax_slope) = plt.subplots(
+        1, 2, figsize=(13.6, 5.2), layout="constrained"
+    )
+    fig.suptitle(
+        "Crossing Differences (Torus − Baseline) and Cycle-Control Comparison",
+        fontsize=13,
+        color="#17334a",
+    )
 
     families = list(MAIN_FAMILIES)
-    baselines = (("dot", "#c25539", "Torus − dot"), ("radial", "#3574a1", "Torus − radial"), ("cylinder", "#1c8a79", "Torus − cylinder"))
+    baselines = (
+        ("dot", "#c25539", "Torus − dot"),
+        ("radial", "#3574a1", "Torus − radial"),
+        ("cylinder", "#1c8a79", "Torus − cylinder"),
+    )
     positions = list(range(len(families)))
     offsets = (-0.24, 0.0, 0.24)
     for (base, color, label), offset in zip(baselines, offsets):
@@ -651,7 +825,9 @@ def _draw_summary_chart(rows: list[dict], out_path: Path) -> None:
                 diffs.append(vals)
                 pos.append(idx + offset)
         if diffs:
-            bp = ax_box.boxplot(diffs, positions=pos, widths=0.2, patch_artist=True, showfliers=True)
+            bp = ax_box.boxplot(
+                diffs, positions=pos, widths=0.2, patch_artist=True, showfliers=True
+            )
             for patch_item in bp["boxes"]:
                 patch_item.set_facecolor(color)
                 patch_item.set_alpha(0.75)
@@ -661,7 +837,9 @@ def _draw_summary_chart(rows: list[dict], out_path: Path) -> None:
             ax_box.plot([], [], color=color, linewidth=6, alpha=0.75, label=label)
     ax_box.axhline(0, color="#444444", linestyle="--", linewidth=1)
     ax_box.set_xticks(positions)
-    ax_box.set_xticklabels([FAMILY_LABELS[f] for f in families], rotation=18, ha="right")
+    ax_box.set_xticklabels(
+        [FAMILY_LABELS[f] for f in families], rotation=18, ha="right"
+    )
     ax_box.set_ylabel("Crossing difference (Torus − Baseline)")
     ax_box.set_title("Main 5 families (lower favors Torus)")
     ax_box.legend(loc="upper left", frameon=True)
@@ -671,13 +849,23 @@ def _draw_summary_chart(rows: list[dict], out_path: Path) -> None:
         t = m.get("torus")
         d = m.get("dot")
         if t and d and t["cohort"] == "cycle_control":
-            by_skel[t["skeleton_id"]][t["family"]] = t["geometric_crossings"] - d["geometric_crossings"]
+            by_skel[t["skeleton_id"]][t["family"]] = (
+                t["geometric_crossings"] - d["geometric_crossings"]
+            )
     for skel, pair in sorted(by_skel.items()):
         if "cycle_ring" in pair and "cycle_random" in pair:
-            ax_slope.plot([0, 1], [pair["cycle_ring"], pair["cycle_random"]], marker="o", color="#1c8a79", alpha=0.75)
+            ax_slope.plot(
+                [0, 1],
+                [pair["cycle_ring"], pair["cycle_random"]],
+                marker="o",
+                color="#1c8a79",
+                alpha=0.75,
+            )
     ax_slope.axhline(0, color="#444444", linestyle="--", linewidth=1)
     ax_slope.set_xticks([0, 1])
-    ax_slope.set_xticklabels(["Fixed cycle + ring chords", "Fixed cycle + random chords"])
+    ax_slope.set_xticklabels(
+        ["Fixed cycle + ring chords", "Fixed cycle + random chords"]
+    )
     ax_slope.set_ylabel("Torus − dot crossings")
     ax_slope.set_title("Cycle-controlled orientation pairs")
 
@@ -698,12 +886,26 @@ def summarize(cases: list[dict], rows: list[dict], out_dir: Path) -> None:
             for method in METHODS:
                 m_rows = [by_case[c["id"]].get(method, {}) for c in fam_cases]
                 ok = sum(1 for r in m_rows if r.get("status") == "ok")
-                opt = sum(1 for r in m_rows if r.get("status") == "ok" and r.get("solver_optimal"))
-                completion_rows.append({
-                    "cohort": cohort, "family": fam, "method": method,
-                    "total": len(fam_cases), "ok": ok, "solver_optimal": opt,
-                })
-    _write_csv(out_dir / "completion.csv", completion_rows, ["cohort", "family", "method", "total", "ok", "solver_optimal"])
+                opt = sum(
+                    1
+                    for r in m_rows
+                    if r.get("status") == "ok" and r.get("solver_optimal")
+                )
+                completion_rows.append(
+                    {
+                        "cohort": cohort,
+                        "family": fam,
+                        "method": method,
+                        "total": len(fam_cases),
+                        "ok": ok,
+                        "solver_optimal": opt,
+                    }
+                )
+    _write_csv(
+        out_dir / "completion.csv",
+        completion_rows,
+        ["cohort", "family", "method", "total", "ok", "solver_optimal"],
+    )
 
     summary_rows = []
     for fam in MAIN_FAMILIES + CYCLE_FAMILIES:
@@ -711,27 +913,61 @@ def summarize(cases: list[dict], rows: list[dict], out_dir: Path) -> None:
         if not fam_cases:
             continue
         for method in METHODS:
-            ok_rows = [by_case[c["id"]][method] for c in fam_cases if by_case[c["id"]].get(method, {}).get("status") == "ok"]
+            ok_rows = [
+                by_case[c["id"]][method]
+                for c in fam_cases
+                if by_case[c["id"]].get(method, {}).get("status") == "ok"
+            ]
             if not ok_rows:
                 continue
-            summary_rows.append({
-                "family": fam,
-                "method": method,
-                "n_ok": len(ok_rows),
-                "median_crossings": median(r["geometric_crossings"] for r in ok_rows),
-                "median_bends": median(r["bends"] for r in ok_rows),
-                "median_rev_fraction": round(median(r["reverse_direction_fraction"] for r in ok_rows), 4),
-                "median_used_layers": median(r["used_layers"] for r in ok_rows),
-                "median_norm_edge_len": round(median(r["mean_length_per_frame_diagonal"] for r in ok_rows if r.get("mean_length_per_frame_diagonal") is not None), 5),
-                "median_x_seam_frac": round(median(r["x_seam_fraction"] for r in ok_rows), 4),
-                "median_y_seam_frac": round(median(r["y_seam_fraction"] for r in ok_rows), 4),
-                "median_seconds": round(median(r["layout_seconds"] for r in ok_rows), 4),
-            })
+            summary_rows.append(
+                {
+                    "family": fam,
+                    "method": method,
+                    "n_ok": len(ok_rows),
+                    "median_crossings": median(
+                        r["geometric_crossings"] for r in ok_rows
+                    ),
+                    "median_bends": median(r["bends"] for r in ok_rows),
+                    "median_rev_fraction": round(
+                        median(r["reverse_direction_fraction"] for r in ok_rows), 4
+                    ),
+                    "median_used_layers": median(r["used_layers"] for r in ok_rows),
+                    "median_norm_edge_len": round(
+                        median(
+                            r["mean_length_per_frame_diagonal"]
+                            for r in ok_rows
+                            if r.get("mean_length_per_frame_diagonal") is not None
+                        ),
+                        5,
+                    ),
+                    "median_x_seam_frac": round(
+                        median(r["x_seam_fraction"] for r in ok_rows), 4
+                    ),
+                    "median_y_seam_frac": round(
+                        median(r["y_seam_fraction"] for r in ok_rows), 4
+                    ),
+                    "median_seconds": round(
+                        median(r["layout_seconds"] for r in ok_rows), 4
+                    ),
+                }
+            )
     _write_csv(
         out_dir / "summary.csv",
         summary_rows,
-        ["family", "method", "n_ok", "median_crossings", "median_bends", "median_rev_fraction",
-         "median_used_layers", "median_norm_edge_len", "median_x_seam_frac", "median_y_seam_frac", "median_seconds"],
+        [
+            "family",
+            "method",
+            "n_ok",
+            "median_crossings",
+            "median_bends",
+            "median_rev_fraction",
+            "median_used_layers",
+            "median_norm_edge_len",
+            "median_x_seam_frac",
+            "median_y_seam_frac",
+            "median_seconds",
+        ],
     )
 
     paired_rows = []
@@ -748,54 +984,86 @@ def summarize(cases: list[dict], rows: list[dict], out_dir: Path) -> None:
             ]
             if not pairs:
                 continue
-            c_diffs = [t["geometric_crossings"] - b["geometric_crossings"] for t, b in pairs]
+            c_diffs = [
+                t["geometric_crossings"] - b["geometric_crossings"] for t, b in pairs
+            ]
             b_diffs = [t["bends"] - b["bends"] for t, b in pairs]
-            paired_rows.append({
-                "family": fam,
-                "baseline": base,
-                "n_pairs": len(pairs),
-                "torus_fewer_crossings": sum(d < 0 for d in c_diffs),
-                "ties_crossings": sum(d == 0 for d in c_diffs),
-                "torus_more_crossings": sum(d > 0 for d in c_diffs),
-                "median_crossing_diff": median(c_diffs),
-                "torus_fewer_bends": sum(d < 0 for d in b_diffs),
-                "median_bend_diff": median(b_diffs),
-            })
+            paired_rows.append(
+                {
+                    "family": fam,
+                    "baseline": base,
+                    "n_pairs": len(pairs),
+                    "torus_fewer_crossings": sum(d < 0 for d in c_diffs),
+                    "ties_crossings": sum(d == 0 for d in c_diffs),
+                    "torus_more_crossings": sum(d > 0 for d in c_diffs),
+                    "median_crossing_diff": median(c_diffs),
+                    "torus_fewer_bends": sum(d < 0 for d in b_diffs),
+                    "median_bend_diff": median(b_diffs),
+                }
+            )
     _write_csv(
         out_dir / "paired.csv",
         paired_rows,
-        ["family", "baseline", "n_pairs", "torus_fewer_crossings", "ties_crossings",
-         "torus_more_crossings", "median_crossing_diff", "torus_fewer_bends", "median_bend_diff"],
+        [
+            "family",
+            "baseline",
+            "n_pairs",
+            "torus_fewer_crossings",
+            "ties_crossings",
+            "torus_more_crossings",
+            "median_crossing_diff",
+            "torus_fewer_bends",
+            "median_bend_diff",
+        ],
     )
 
     cyc_skel = defaultdict(dict)
     for c in cases:
         if c["cohort"] == "cycle_control":
             m = by_case[c["id"]]
-            if m.get("torus", {}).get("status") == "ok" and m.get("dot", {}).get("status") == "ok":
+            if (
+                m.get("torus", {}).get("status") == "ok"
+                and m.get("dot", {}).get("status") == "ok"
+            ):
                 cyc_skel[c["skeleton_id"]][c["family"]] = (m["torus"], m["dot"])
     cyc_rows = []
     for skel, entry in sorted(cyc_skel.items()):
         if "cycle_ring" in entry and "cycle_random" in entry:
             tr, dr = entry["cycle_ring"]
             tx, dx = entry["cycle_random"]
-            cyc_rows.append({
-                "skeleton_id": skel,
-                "nodes": tr["nodes"],
-                "edges": tr["edges"],
-                "ring_torus_crossings": tr["geometric_crossings"],
-                "ring_dot_crossings": dr["geometric_crossings"],
-                "ring_diff": tr["geometric_crossings"] - dr["geometric_crossings"],
-                "random_torus_crossings": tx["geometric_crossings"],
-                "random_dot_crossings": dx["geometric_crossings"],
-                "random_diff": tx["geometric_crossings"] - dx["geometric_crossings"],
-                "diff_of_diffs": (tr["geometric_crossings"] - dr["geometric_crossings"]) - (tx["geometric_crossings"] - dx["geometric_crossings"]),
-            })
+            cyc_rows.append(
+                {
+                    "skeleton_id": skel,
+                    "nodes": tr["nodes"],
+                    "edges": tr["edges"],
+                    "ring_torus_crossings": tr["geometric_crossings"],
+                    "ring_dot_crossings": dr["geometric_crossings"],
+                    "ring_diff": tr["geometric_crossings"] - dr["geometric_crossings"],
+                    "random_torus_crossings": tx["geometric_crossings"],
+                    "random_dot_crossings": dx["geometric_crossings"],
+                    "random_diff": tx["geometric_crossings"]
+                    - dx["geometric_crossings"],
+                    "diff_of_diffs": (
+                        tr["geometric_crossings"] - dr["geometric_crossings"]
+                    )
+                    - (tx["geometric_crossings"] - dx["geometric_crossings"]),
+                }
+            )
     _write_csv(
         out_dir / "cycle_control_paired.csv",
         cyc_rows,
-        ["skeleton_id", "nodes", "edges", "ring_torus_crossings", "ring_dot_crossings",
-         "ring_diff", "random_torus_crossings", "random_dot_crossings", "random_diff", "diff_of_diffs"],
+        [
+            "skeleton_id",
+            "nodes",
+            "edges",
+            "ring_torus_crossings",
+            "ring_dot_crossings",
+            "ring_diff",
+            "random_torus_crossings",
+            "random_dot_crossings",
+            "random_diff",
+            "diff_of_diffs",
+        ],
     )
 
 
@@ -827,7 +1095,9 @@ def main() -> None:
         "seam_method": DEFAULT_CONFIG.seam_method,
         "rounds": DEFAULT_CONFIG.rounds,
     }
-    (out_dir / "settings.json").write_text(json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "settings.json").write_text(
+        json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     with (out_dir / "inputs.jsonl").open("w", encoding="utf-8") as stream:
         for case in cases:
             stream.write(json.dumps(case, ensure_ascii=False) + "\n")
@@ -845,13 +1115,20 @@ def main() -> None:
     all_rows = list(existing_rows)
     torus_layouts: dict[str, object] = {}
     log_path = out_dir / "run.log"
-    with rows_path.open("a" if args.resume else "w", encoding="utf-8") as r_stream, log_path.open("a" if args.resume else "w", encoding="utf-8") as l_stream:
+    with (
+        rows_path.open("a" if args.resume else "w", encoding="utf-8") as r_stream,
+        log_path.open("a" if args.resume else "w", encoding="utf-8") as l_stream,
+    ):
         for idx, case in enumerate(cases, 1):
             graph = _graph_from(case)
             cid = case["id"]
             if (cid, "torus") not in done_keys or (cid, "cylinder") not in done_keys:
                 t_row, c_row, t_layout = _run_periodic(
-                    case, graph, args.solve_seconds, args.case_seconds, local_license=args.local_license
+                    case,
+                    graph,
+                    args.solve_seconds,
+                    args.case_seconds,
+                    local_license=args.local_license,
                 )
                 if t_layout is not None:
                     torus_layouts[cid] = t_layout
@@ -879,15 +1156,48 @@ def main() -> None:
             l_stream.flush()
 
     fieldnames = [
-        "case_id", "cohort", "family", "nodes", "density", "edges", "seed", "skeleton_id",
-        "largest_scc", "method", "status", "solver_optimal", "step1_optimal", "step2_optimal",
-        "seam_method_used", "geometric_crossings", "crossing_edge_pairs", "overlapping_edge_pairs",
-        "embedding_crossings", "reverse_direction_edges", "reverse_direction_fraction", "bends",
-        "total_edge_length", "length_per_frame_diagonal", "mean_length_per_frame_diagonal",
-        "model_layers", "used_layers", "dummy_nodes", "x_seam_edges", "x_seam_fraction",
-        "y_seam_edges", "y_seam_fraction", "y_seam_events", "fundamental_area",
-        "search_seconds", "balance_seconds", "subdivision_seconds", "crossing_seconds",
-        "coordinate_seconds", "layout_seconds", "wall_seconds", "detail",
+        "case_id",
+        "cohort",
+        "family",
+        "nodes",
+        "density",
+        "edges",
+        "seed",
+        "skeleton_id",
+        "largest_scc",
+        "method",
+        "status",
+        "solver_optimal",
+        "step1_optimal",
+        "step2_optimal",
+        "seam_method_used",
+        "geometric_crossings",
+        "crossing_edge_pairs",
+        "overlapping_edge_pairs",
+        "embedding_crossings",
+        "reverse_direction_edges",
+        "reverse_direction_fraction",
+        "bends",
+        "total_edge_length",
+        "length_per_frame_diagonal",
+        "mean_length_per_frame_diagonal",
+        "model_layers",
+        "used_layers",
+        "dummy_nodes",
+        "x_seam_edges",
+        "x_seam_fraction",
+        "y_seam_edges",
+        "y_seam_fraction",
+        "y_seam_events",
+        "fundamental_area",
+        "search_seconds",
+        "balance_seconds",
+        "subdivision_seconds",
+        "crossing_seconds",
+        "coordinate_seconds",
+        "layout_seconds",
+        "wall_seconds",
+        "detail",
     ]
     _write_csv(out_dir / "results.csv", all_rows, fieldnames)
     summarize(cases, all_rows, out_dir)
@@ -907,27 +1217,65 @@ def main() -> None:
 
     def _pick_median_case(family: str) -> dict | None:
         cands = [
-            c for c in cases
-            if c["family"] == family and c["nodes"] == 20 and c["density"] == 2
+            c
+            for c in cases
+            if c["family"] == family
+            and c["nodes"] == 20
+            and c["density"] == 2
             and all(by_case[c["id"]].get(m, {}).get("status") == "ok" for m in METHODS)
         ]
         if not cands:
             return None
-        diffs = [by_case[c["id"]]["torus"]["geometric_crossings"] - by_case[c["id"]]["dot"]["geometric_crossings"] for c in cands]
+        diffs = [
+            by_case[c["id"]]["torus"]["geometric_crossings"]
+            - by_case[c["id"]]["dot"]["geometric_crossings"]
+            for c in cands
+        ]
         med = median(diffs)
-        return min(cands, key=lambda c: abs((by_case[c["id"]]["torus"]["geometric_crossings"] - by_case[c["id"]]["dot"]["geometric_crossings"]) - med))
+        return min(
+            cands,
+            key=lambda c: abs(
+                (
+                    by_case[c["id"]]["torus"]["geometric_crossings"]
+                    - by_case[c["id"]]["dot"]["geometric_crossings"]
+                )
+                - med
+            ),
+        )
 
     ws_rep = _pick_median_case("ws_ring")
     if ws_rep is not None:
         ws_layout = _get_torus_layout(ws_rep)
-        _draw_four_method_panel(ws_rep, ws_layout, by_case[ws_rep["id"]], args.dot, out_dir / "compare_ws_ring.png")
+        _draw_four_method_panel(
+            ws_rep,
+            ws_layout,
+            by_case[ws_rep["id"]],
+            args.dot,
+            out_dir / "compare_ws_ring.png",
+        )
         rand_id = ws_rep["id"].replace("ws_ring-", "ws_random-")
-        if rand_id in case_by_id and by_case[rand_id].get("torus", {}).get("status") == "ok":
-            _draw_ws_orientation_panel(ws_rep, ws_layout, case_by_id[rand_id], _get_torus_layout(case_by_id[rand_id]), args.dot, out_dir / "compare_ws_orientation.png")
+        if (
+            rand_id in case_by_id
+            and by_case[rand_id].get("torus", {}).get("status") == "ok"
+        ):
+            _draw_ws_orientation_panel(
+                ws_rep,
+                ws_layout,
+                case_by_id[rand_id],
+                _get_torus_layout(case_by_id[rand_id]),
+                args.dot,
+                out_dir / "compare_ws_orientation.png",
+            )
 
     scc_rep = _pick_median_case("scc_chain")
     if scc_rep is not None:
-        _draw_four_method_panel(scc_rep, _get_torus_layout(scc_rep), by_case[scc_rep["id"]], args.dot, out_dir / "compare_scc_chain.png")
+        _draw_four_method_panel(
+            scc_rep,
+            _get_torus_layout(scc_rep),
+            by_case[scc_rep["id"]],
+            args.dot,
+            out_dir / "compare_scc_chain.png",
+        )
 
     _draw_summary_chart(all_rows, out_dir / "summary_crossings_tradeoff.png")
 

@@ -23,7 +23,11 @@ from run_torus_study import append
 from torus_layout import constants
 from torus_layout.coordinates import assign_coordinates
 from torus_layout.crossing import count_crossings, optimize_joint_seam
-from torus_layout.crossing.global_sifting import _strip_score, _trial_orders, sift_blocks
+from torus_layout.crossing.global_sifting import (
+    _strip_score,
+    _trial_orders,
+    sift_blocks,
+)
 from torus_layout.crossing.initialization import initial_orders
 from torus_layout.crossing.lib.embedding import edges_by_directed_strip, map_node_layers
 from torus_layout.crossing.seam import seam_score
@@ -36,13 +40,20 @@ from torus_study.stages import subdivision_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 ABLATION = Path("output/pipeline_ablation_20261202/measurements.jsonl")
-HOLDOUT = Path("output/torus_sifting_winding_oracle_20261126/restarts_long_edge_holdout_inputs.jsonl")
+HOLDOUT = Path(
+    "output/torus_sifting_winding_oracle_20261126/restarts_long_edge_holdout_inputs.jsonl"
+)
 BUDGETS = (1, 4, 8, 16)
 START_SECONDS = 15
 REFINE_SECONDS = 6
 DRAW_SECONDS = 10
-FAST = dict(sparse_candidates=True, integer_scoring=True, cache_strip_scores=True,
-            incremental_orders=True, incremental_scores=True)
+FAST = dict(
+    sparse_candidates=True,
+    integer_scoring=True,
+    cache_strip_scores=True,
+    incremental_orders=True,
+    incremental_scores=True,
+)
 COORDINATE_METHOD = "brandes_koepf_blocks_unsplit"
 
 
@@ -58,32 +69,56 @@ def controlled(n, span_family, seed):
     ranks = [u % layers for u in nodes]
     ring = list(zip(nodes, nodes[1:] + nodes[:1], strict=True))
     spans = range(1, 3) if span_family == "short" else range(3, 6)
-    candidates = [(u, v) for u, v in product(nodes, repeat=2)
-                  if (ranks[v] - ranks[u]) % layers in spans and (u, v) not in ring]
+    candidates = [
+        (u, v)
+        for u, v in product(nodes, repeat=2)
+        if (ranks[v] - ranks[u]) % layers in spans and (u, v) not in ring
+    ]
     edges = sorted(ring + rng.sample(candidates, n))
-    return {"case": f"fixed-{n}-{span_family}-{seed}", "group": f"fixed-{span_family}",
-            "graph": {"nodes": nodes, "edges": edges}, "ranks": ranks, "seed": seed}
+    return {
+        "case": f"fixed-{n}-{span_family}-{seed}",
+        "group": f"fixed-{span_family}",
+        "graph": {"nodes": nodes, "edges": edges},
+        "ranks": ranks,
+        "seed": seed,
+    }
 
 
 def input_records():
     for record in lines(ROOT / ABLATION):
         full = record["outcomes"]["full"]
         ranks = dict(full["ranks"])
-        yield {"case": record["case"], "group": ("ablation-public" if record["family"] == "public"
-                                                 else "ablation-generated"),
-               "graph": record["graph"], "ranks": [ranks[u] for u in record["graph"]["nodes"]],
-               "wrap_edges": full["wrap_edges"], "reference": str(ABLATION),
-               "expected_start_zero": {k: full["final"][k] for k in
-                                       ("y_seam_segments", "geometric_crossings")}}
+        yield {
+            "case": record["case"],
+            "group": (
+                "ablation-public"
+                if record["family"] == "public"
+                else "ablation-generated"
+            ),
+            "graph": record["graph"],
+            "ranks": [ranks[u] for u in record["graph"]["nodes"]],
+            "wrap_edges": full["wrap_edges"],
+            "reference": str(ABLATION),
+            "expected_start_zero": {
+                k: full["final"][k] for k in ("y_seam_segments", "geometric_crossings")
+            },
+        }
     for record in lines(ROOT / HOLDOUT):
-        yield {"case": record["id"], "group": "restart-holdout", "graph": record["graph"],
-               "ranks": record["specified_ranks"], "reference": str(HOLDOUT)}
+        yield {
+            "case": record["id"],
+            "group": "restart-holdout",
+            "graph": record["graph"],
+            "ranks": record["specified_ranks"],
+            "reference": str(HOLDOUT),
+        }
     for n, span_family, seed in product((24, 48, 96), ("short", "long"), range(6)):
         yield controlled(n, span_family, seed)
 
 
 def subdivide(record):
-    graph = Graph(tuple(record["graph"]["nodes"]), tuple(map(tuple, record["graph"]["edges"])))
+    graph = Graph(
+        tuple(record["graph"]["nodes"]), tuple(map(tuple, record["graph"]["edges"]))
+    )
     ranks = dict(zip(graph.nodes, record["ranks"], strict=True))
     if "wrap_edges" in record:
         listed = set(map(tuple, record["wrap_edges"]))
@@ -102,7 +137,13 @@ def starting_orders(order, case, count):
     yield "barycenter", order
     for index in range(1, count):
         if index % 2:
-            yield "random", {layer: rng.sample(nodes, len(nodes)) for layer, nodes in order.items()}
+            yield (
+                "random",
+                {
+                    layer: rng.sample(nodes, len(nodes))
+                    for layer, nodes in order.items()
+                },
+            )
         else:
             perturbed = {layer: nodes.copy() for layer, nodes in order.items()}
             for nodes in perturbed.values():
@@ -137,22 +178,45 @@ def run_start(sub, order, kind):
         candidates += 1
 
     started = perf_counter()
-    raw = CrossingResult(*sift_blocks(
-        sub, order, sorted(sub.layers), constants.DEFAULT_ROUNDS, **FAST, should_stop=stop,
-        on_round_start=lambda _, o, w: observe(o, w) if not rounds else None,
-        on_round_end=observe, on_candidate=count,
-    ))
+    raw = CrossingResult(
+        *sift_blocks(
+            sub,
+            order,
+            sorted(sub.layers),
+            constants.DEFAULT_ROUNDS,
+            **FAST,
+            should_stop=stop,
+            on_round_start=lambda _, o, w: observe(o, w) if not rounds else None,
+            on_round_end=observe,
+            on_candidate=count,
+        )
+    )
     elapsed = perf_counter() - started - observer_seconds
     crossings = count_crossings(sub, raw)
-    if rounds and (crossings > rounds[-1] or any(a < b for a, b in zip(rounds, rounds[1:]))):
+    if rounds and (
+        crossings > rounds[-1] or any(a < b for a, b in zip(rounds, rounds[1:]))
+    ):
         raise ValueError("Sifting increased the crossing count")
     cut, cut_seconds = cut_embedding(sub, raw, crossings)
-    signature = sha256(repr((raw.order, sorted(raw.winding_numbers.items()))).encode()).hexdigest()
-    return {"start": kind, "status": "timeout" if timed_out else "ok",
-            "crossings": crossings, "sifting_seconds": elapsed, "scored_positions": candidates,
-            "trajectory": rounds, "signature": signature, "dp_seconds": cut_seconds,
+    signature = sha256(
+        repr((raw.order, sorted(raw.winding_numbers.items()))).encode()
+    ).hexdigest()
+    return (
+        {
+            "start": kind,
+            "status": "timeout" if timed_out else "ok",
+            "crossings": crossings,
+            "sifting_seconds": elapsed,
+            "scored_positions": candidates,
+            "trajectory": rounds,
+            "signature": signature,
+            "dp_seconds": cut_seconds,
             "dp_status": "ok" if cut else "infeasible",
-            **(boundary_metrics(sub, cut.winding_numbers) if cut else {})}, raw, cut
+            **(boundary_metrics(sub, cut.winding_numbers) if cut else {}),
+        },
+        raw,
+        cut,
+    )
 
 
 def cut_embedding(sub, raw, crossings, *, audit=True):
@@ -161,7 +225,9 @@ def cut_embedding(sub, raw, crossings, *, audit=True):
     elapsed = perf_counter() - started
     if cut is not None and audit:
         if count_crossings(sub, cut) != crossings or seam_score(sub, cut, True)[0]:
-            raise ValueError("Boundary DP altered crossings or produced internal seam segments")
+            raise ValueError(
+                "Boundary DP altered crossings or produced internal seam segments"
+            )
     return cut, elapsed
 
 
@@ -196,23 +262,42 @@ def refine(sub, raw, cut, crossings):
             affected = by_block[block]
             if not affected:
                 continue
-            before = sum(_strip_score(state.order, state.winding_numbers, pair, strips[pair], set(),
-                                      moving=moving, integer_scoring=True)[0]
-                         for pair, moving in affected.items())
+            before = sum(
+                _strip_score(
+                    state.order,
+                    state.winding_numbers,
+                    pair,
+                    strips[pair],
+                    set(),
+                    moving=moving,
+                    integer_scoring=True,
+                )[0]
+                for pair, moving in affected.items()
+            )
             remaining = [other for other in sequence if other != block]
-            for _, updated in _trial_orders(state.order, positions[block], block, remaining,
-                                            node_block, True, True):
+            for _, updated in _trial_orders(
+                state.order, positions[block], block, remaining, node_block, True, True
+            ):
                 order = state.order | updated
                 score, offsets = 0, {}
                 for pair, moving in affected.items():
                     cost, chosen = _strip_score(
-                        order, state.winding_numbers, pair, strips[pair], moving & outer,
-                        outgoing=pair[0] in positions[block], moving=moving, integer_scoring=True,
+                        order,
+                        state.winding_numbers,
+                        pair,
+                        strips[pair],
+                        moving & outer,
+                        outgoing=pair[0] in positions[block],
+                        moving=moving,
+                        integer_scoring=True,
                     )
                     score += cost
                     offsets.update(chosen)
-                yield (CrossingResult(order, state.winding_numbers | offsets)
-                       if score == before and (order != state.order or offsets) else None)
+                yield (
+                    CrossingResult(order, state.winding_numbers | offsets)
+                    if score == before and (order != state.order or offsets)
+                    else None
+                )
 
     status = "local_minimum"
     while best_seams and accepted < 3:
@@ -249,13 +334,20 @@ def refine(sub, raw, cut, crossings):
         status = "move_limit"
     if count_crossings(sub, raw) != crossings or count_crossings(sub, cut) != crossings:
         raise ValueError("Refinement did not keep the reference crossing count")
-    return cut, {"status": status, "seconds": perf_counter() - start,
-                 "scored_positions": scored, "dp_checks": dp_checks, "accepted": accepted,
-                 "saved_segments": initial_seams - best_seams}
+    return cut, {
+        "status": status,
+        "seconds": perf_counter() - start,
+        "scored_positions": scored,
+        "dp_checks": dp_checks,
+        "accepted": accepted,
+        "saved_segments": initial_seams - best_seams,
+    }
 
 
 def drawing_timeout(*_):
-    raise TimeoutError("Coordinate assignment and measurement exceeded the drawing budget")
+    raise TimeoutError(
+        "Coordinate assignment and measurement exceeded the drawing budget"
+    )
 
 
 def evaluate_drawing(sub, paths, cut):
@@ -265,9 +357,13 @@ def evaluate_drawing(sub, paths, cut):
         coordinates = assign_coordinates(sub, cut, method=COORDINATE_METHOD)
         values = geometry(sub, paths, cut, coordinates)
         crossings = count_crossings(sub, cut)
-        return {"status": "ok", **values, "geometric_minus_embedding": values["geometric_crossings"] - crossings,
-                "order": cut.order,
-                "winding": [[u, v, w] for (u, v), w in cut.winding_numbers.items() if w]}
+        return {
+            "status": "ok",
+            **values,
+            "geometric_minus_embedding": values["geometric_crossings"] - crossings,
+            "order": cut.order,
+            "winding": [[u, v, w] for (u, v), w in cut.winding_numbers.items() if w],
+        }
     except (ValueError, TimeoutError) as error:
         return {"status": type(error).__name__, "error": str(error)}
     finally:
@@ -281,32 +377,50 @@ def select(attempts, limit) -> dict[str, Any]:
     if not viable:
         return {"status": "no_feasible_cut"}
     first = min(viable, key=lambda i: attempts[i]["crossings"])
-    ties = [i for i in viable if attempts[i]["crossings"] == attempts[first]["crossings"]]
+    ties = [
+        i for i in viable if attempts[i]["crossings"] == attempts[first]["crossings"]
+    ]
     best = min(ties, key=lambda i: attempts[i]["y_seam_segments"])
-    return {"status": "ok", "first": first, "best": best, "ties": len(ties),
-            "distinct_ties": len({attempts[i]["signature"] for i in ties}),
-            "crossings": attempts[first]["crossings"],
-            "first_segments": attempts[first]["y_seam_segments"],
-            "best_segments": attempts[best]["y_seam_segments"],
-            "saved_segments": attempts[first]["y_seam_segments"] - attempts[best]["y_seam_segments"],
-            "sifting_seconds": sum(row["sifting_seconds"] for row in attempts[:limit]),
-            "extra_tie_dp_seconds": sum(attempts[i]["dp_seconds"] for i in ties if i != first)}
+    return {
+        "status": "ok",
+        "first": first,
+        "best": best,
+        "ties": len(ties),
+        "distinct_ties": len({attempts[i]["signature"] for i in ties}),
+        "crossings": attempts[first]["crossings"],
+        "first_segments": attempts[first]["y_seam_segments"],
+        "best_segments": attempts[best]["y_seam_segments"],
+        "saved_segments": attempts[first]["y_seam_segments"]
+        - attempts[best]["y_seam_segments"],
+        "sifting_seconds": sum(row["sifting_seconds"] for row in attempts[:limit]),
+        "extra_tie_dp_seconds": sum(
+            attempts[i]["dp_seconds"] for i in ties if i != first
+        ),
+    }
 
 
 def evaluate(record, starts, smoke):
     sub, paths, stats = subdivide(record)
     initial = initial_orders(sub.layers, sorted(sub.layers), list(sub.graph.edges))[0]
-    results = [run_start(sub, order, kind)
-               for kind, order in starting_orders(initial, record["case"], starts)]
+    results = [
+        run_start(sub, order, kind)
+        for kind, order in starting_orders(initial, record["case"], starts)
+    ]
     attempts, raw, cuts = zip(*results, strict=True)
     equivalence_checks = 0
     if smoke:
-        for (_, order), embedding in zip(starting_orders(initial, record["case"], starts), raw, strict=True):
-            expected = CrossingResult(*sift_blocks(sub, order, sorted(sub.layers), constants.DEFAULT_ROUNDS))
+        for (_, order), embedding in zip(
+            starting_orders(initial, record["case"], starts), raw, strict=True
+        ):
+            expected = CrossingResult(
+                *sift_blocks(sub, order, sorted(sub.layers), constants.DEFAULT_ROUNDS)
+            )
             if expected != embedding:
                 raise ValueError(f"Optimized kernel diverged on {record['case']}")
             equivalence_checks += 1
-    budgets = {n: select(attempts, n) for n in (*filter(lambda n: n < starts, BUDGETS), starts)}
+    budgets = {
+        n: select(attempts, n) for n in (*filter(lambda n: n < starts, BUDGETS), starts)
+    }
     final = budgets[starts]
     drawings = {}
     refinement = None
@@ -314,8 +428,12 @@ def evaluate(record, starts, smoke):
         first, best = final["first"], final["best"]
         refined, refinement = refine(sub, raw[best], cuts[best], final["crossings"])
         cache = {}
-        for variant, cut in (("default", cuts[0]), ("first", cuts[first]),
-                             ("best", cuts[best]), ("refined", refined)):
+        for variant, cut in (
+            ("default", cuts[0]),
+            ("first", cuts[first]),
+            ("best", cuts[best]),
+            ("refined", refined),
+        ):
             if cut is None:
                 drawings[variant] = {"status": "no_feasible_cut"}
             else:
@@ -325,11 +443,26 @@ def evaluate(record, starts, smoke):
     replay = None
     if "expected_start_zero" in record:
         default = drawings.get("default", {})
-        replay = "match" if all(default.get(key) == expected
-                                for key, expected in record["expected_start_zero"].items()) else "mismatch"
-    return {"case": record["case"], "group": record["group"], "nodes": len(record["ranks"]),
-            "stats": stats, "attempts": attempts, "budgets": budgets, "refinement": refinement,
-            "drawings": drawings, "equivalence_checks": equivalence_checks, "baseline_replay": replay}
+        replay = (
+            "match"
+            if all(
+                default.get(key) == expected
+                for key, expected in record["expected_start_zero"].items()
+            )
+            else "mismatch"
+        )
+    return {
+        "case": record["case"],
+        "group": record["group"],
+        "nodes": len(record["ranks"]),
+        "stats": stats,
+        "attempts": attempts,
+        "budgets": budgets,
+        "refinement": refinement,
+        "drawings": drawings,
+        "equivalence_checks": equivalence_checks,
+        "baseline_replay": replay,
+    }
 
 
 def summarize(rows, starts):
@@ -337,24 +470,39 @@ def summarize(rows, starts):
     for group in ("all", *sorted({r["group"] for r in rows})):
         subset = [r for r in rows if group in ("all", r["group"])]
         attempts = [a for r in subset for a in r["attempts"]]
-        result[group] = {"inputs": len(subset), "starts": len(attempts),
-                         "start_status": Counter(a["status"] for a in attempts),
-                         "dp_status": Counter(a["dp_status"] for a in attempts),
-                         "baseline_replay": Counter(r["baseline_replay"] for r in subset
-                                                    if r["baseline_replay"] is not None),
-                         "kernel_equivalence_checks": sum(r["equivalence_checks"] for r in subset)}
+        result[group] = {
+            "inputs": len(subset),
+            "starts": len(attempts),
+            "start_status": Counter(a["status"] for a in attempts),
+            "dp_status": Counter(a["dp_status"] for a in attempts),
+            "baseline_replay": Counter(
+                r["baseline_replay"] for r in subset if r["baseline_replay"] is not None
+            ),
+            "kernel_equivalence_checks": sum(r["equivalence_checks"] for r in subset),
+        }
         for n in (*filter(lambda n: n < starts, BUDGETS), starts):
-            records = [r["budgets"][n] for r in subset if r["budgets"][n]["status"] == "ok"]
+            records = [
+                r["budgets"][n] for r in subset if r["budgets"][n]["status"] == "ok"
+            ]
             if records:
                 saves = [b["saved_segments"] for b in records]
-                result[group][n] = {"pairs": len(records),
-                                    "tied_inputs": sum(b["ties"] > 1 for b in records),
-                                    "distinct_tied_inputs": sum(b["distinct_ties"] > 1 for b in records),
-                                    "improved": sum(s > 0 for s in saves), "segments_saved": sum(saves),
-                                    "median_if_improved": median([s for s in saves if s] or [0]),
-                                    "max_saved": max(saves),
-                                    "median_sifting_seconds": median(b["sifting_seconds"] for b in records),
-                                    "median_extra_dp_seconds": median(b["extra_tie_dp_seconds"] for b in records)}
+                result[group][n] = {
+                    "pairs": len(records),
+                    "tied_inputs": sum(b["ties"] > 1 for b in records),
+                    "distinct_tied_inputs": sum(
+                        b["distinct_ties"] > 1 for b in records
+                    ),
+                    "improved": sum(s > 0 for s in saves),
+                    "segments_saved": sum(saves),
+                    "median_if_improved": median([s for s in saves if s] or [0]),
+                    "max_saved": max(saves),
+                    "median_sifting_seconds": median(
+                        b["sifting_seconds"] for b in records
+                    ),
+                    "median_extra_dp_seconds": median(
+                        b["extra_tie_dp_seconds"] for b in records
+                    ),
+                }
         refinements = [r["refinement"] for r in subset if r["refinement"] is not None]
         result[group]["refinement"] = {
             "status": Counter(r["status"] for r in refinements),
@@ -364,61 +512,119 @@ def summarize(rows, starts):
             "median_seconds": median([r["seconds"] for r in refinements] or [0]),
         }
         result[group]["drawing_status"] = {
-            label: Counter(r["drawings"].get(label, {}).get("status", "not_started") for r in subset)
+            label: Counter(
+                r["drawings"].get(label, {}).get("status", "not_started")
+                for r in subset
+            )
             for label in ("default", "first", "best", "refined")
         }
-        for left, right in (("default", "first"), ("first", "best"), ("best", "refined"),
-                            ("first", "refined")):
-            pairs = [(r["drawings"][left], r["drawings"][right]) for r in subset
-                     if all(r["drawings"].get(label, {}).get("status") == "ok" for label in (left, right))]
+        for left, right in (
+            ("default", "first"),
+            ("first", "best"),
+            ("best", "refined"),
+            ("first", "refined"),
+        ):
+            pairs = [
+                (r["drawings"][left], r["drawings"][right])
+                for r in subset
+                if all(
+                    r["drawings"].get(label, {}).get("status") == "ok"
+                    for label in (left, right)
+                )
+            ]
             metrics = {}
-            for name in ("geometric_crossings", "y_seam_segments", "y_seam_edges", "y_seam_events",
-                         "x_seam_edges", "bends", "fundamental_area", "total_edge_length"):
+            for name in (
+                "geometric_crossings",
+                "y_seam_segments",
+                "y_seam_edges",
+                "y_seam_events",
+                "x_seam_edges",
+                "bends",
+                "fundamental_area",
+                "total_edge_length",
+            ):
                 deltas = [b[name] - a[name] for a, b in pairs]
                 if deltas:
-                    metrics[name] = {"decreased": sum(d < 0 for d in deltas),
-                                     "increased": sum(d > 0 for d in deltas),
-                                     "tied": sum(d == 0 for d in deltas), "median_delta": median(deltas)}
+                    metrics[name] = {
+                        "decreased": sum(d < 0 for d in deltas),
+                        "increased": sum(d > 0 for d in deltas),
+                        "tied": sum(d == 0 for d in deltas),
+                        "median_delta": median(deltas),
+                    }
             result[group][f"{left}_to_{right}"] = {"pairs": len(pairs), **metrics}
     return result
 
 
 def save_figure(output, records, row, filename, variants):
     sub, _, _ = subdivide(records[row["case"]])
-    options = DrawingOptions(tile_surroundings=True, surrounding_opacity=.5, dpi=160)
+    options = DrawingOptions(tile_surroundings=True, surrounding_opacity=0.5, dpi=160)
     panels = []
-    labels = {"first": "First minimum-crossing result", "best": "Best boundary count among ties",
-              "refined": "After equal-crossing block moves"}
+    labels = {
+        "first": "First minimum-crossing result",
+        "best": "Best boundary count among ties",
+        "refined": "After equal-crossing block moves",
+    }
     for variant in variants:
         draw = row["drawings"][variant]
-        cut = CrossingResult({int(k): v for k, v in draw["order"].items()},
-                             {(u, v): w for u, v, w in draw["winding"]})
+        cut = CrossingResult(
+            {int(k): v for k, v in draw["order"].items()},
+            {(u, v): w for u, v, w in draw["winding"]},
+        )
         coords = assign_coordinates(sub, cut, method=COORDINATE_METHOD)
-        label = (f"{labels[variant]}\n{draw['geometric_crossings']} crossings, "
-                 f"{draw['y_seam_edges']} edges across the top/bottom boundary")
-        panels.append((torus_panel(sub, cut, coords, options=options, inches_per_unit=.32), label))
+        label = (
+            f"{labels[variant]}\n{draw['geometric_crossings']} crossings, "
+            f"{draw['y_seam_edges']} edges across the top/bottom boundary"
+        )
+        panels.append(
+            (
+                torus_panel(sub, cut, coords, options=options, inches_per_unit=0.32),
+                label,
+            )
+        )
     save_comparison(output / filename, panels, title=row["case"], vertical=True)
 
 
 def render_examples(output, records, rows):
-    valid = [r for r in rows if all(r["drawings"].get(k, {}).get("status") == "ok"
-                                   for k in ("first", "best", "refined")) and r["nodes"] <= 48]
-    demonstrations = (("tie_selection.png", "first", "best", "y_seam_segments", -1),
-                      ("equal_crossing_moves.png", "best", "refined", "y_seam_segments", -1),
-                      ("bend_tradeoff.png", "first", "refined", "bends", 1))
+    valid = [
+        r
+        for r in rows
+        if all(
+            r["drawings"].get(k, {}).get("status") == "ok"
+            for k in ("first", "best", "refined")
+        )
+        and r["nodes"] <= 48
+    ]
+    demonstrations = (
+        ("tie_selection.png", "first", "best", "y_seam_segments", -1),
+        ("equal_crossing_moves.png", "best", "refined", "y_seam_segments", -1),
+        ("bend_tradeoff.png", "first", "refined", "bends", 1),
+    )
     examples = {}
     for filename, left, right, metric, sign in demonstrations:
+
         def effect(row):
             a, b = (row["drawings"][k][metric] for k in (left, right))
             return sign * (b - a)
 
-        options = valid if sign < 0 else [
-            r for r in valid if r["drawings"][left]["y_seam_segments"] > r["drawings"][right]["y_seam_segments"]
-        ]
-        representative = min(options, key=lambda r: (-effect(r), r["nodes"], r["case"]), default=None)
+        options = (
+            valid
+            if sign < 0
+            else [
+                r
+                for r in valid
+                if r["drawings"][left]["y_seam_segments"]
+                > r["drawings"][right]["y_seam_segments"]
+            ]
+        )
+        representative = min(
+            options, key=lambda r: (-effect(r), r["nodes"], r["case"]), default=None
+        )
         if representative is not None and effect(representative) > 0:
             save_figure(output, records, representative, filename, (left, right))
-            examples[filename] = {"case": representative["case"], "variants": [left, right]}
+            examples[filename] = {
+                "case": representative["case"],
+                "variants": [left, right],
+            }
     return examples
 
 
@@ -430,37 +636,64 @@ def main():
     args = parser.parse_args()
     records = list(input_records())
     if args.smoke:
-        records = [next(r for r in records if r["group"] == group)
-                   for group in ("ablation-generated", "ablation-public", "restart-holdout", "fixed-long")]
+        records = [
+            next(r for r in records if r["group"] == group)
+            for group in (
+                "ablation-generated",
+                "ablation-public",
+                "restart-holdout",
+                "fixed-long",
+            )
+        ]
     starts = 4 if args.smoke else BUDGETS[-1]
     args.output.mkdir(parents=True)
     for record in records:
         append(args.output / "inputs.jsonl", record)
-    settings = {"base_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-                "script_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
-                "python": platform.python_version(), "platform": platform.platform(),
-                "workers": args.workers, "starts": starts, "rounds": constants.DEFAULT_ROUNDS,
-                "start_seconds": START_SECONDS, "refine_seconds": REFINE_SECONDS, "draw_seconds": DRAW_SECONDS,
-                "coordinate_method": COORDINATE_METHOD, "sifting_options": FAST,
-                "solver": None, "smoke": args.smoke}
+    settings = {
+        "base_revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True
+        ).strip(),
+        "script_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "workers": args.workers,
+        "starts": starts,
+        "rounds": constants.DEFAULT_ROUNDS,
+        "start_seconds": START_SECONDS,
+        "refine_seconds": REFINE_SECONDS,
+        "draw_seconds": DRAW_SECONDS,
+        "coordinate_method": COORDINATE_METHOD,
+        "sifting_options": FAST,
+        "solver": None,
+        "smoke": args.smoke,
+    }
     (args.output / "settings.json").write_text(json.dumps(settings, indent=2) + "\n")
     rows = []
     started = perf_counter()
-    with (args.output / "run.log").open("w") as log, ProcessPoolExecutor(args.workers) as executor:
-        pending = {executor.submit(evaluate, r, starts, args.smoke): r["case"] for r in records}
+    with (
+        (args.output / "run.log").open("w") as log,
+        ProcessPoolExecutor(args.workers) as executor,
+    ):
+        pending = {
+            executor.submit(evaluate, r, starts, args.smoke): r["case"] for r in records
+        }
         for future in as_completed(pending):
             row = future.result()
             rows.append(row)
             append(args.output / "measurements.jsonl", row)
             selected = row["budgets"][starts]
-            line = (f"{len(rows)}/{len(records)} {pending[future]} {selected['status']} "
-                    f"tie_saved={selected.get('saved_segments')} "
-                    f"refined_saved={(row['refinement'] or {}).get('saved_segments')} "
-                    f"elapsed={perf_counter() - started:.1f}s")
+            line = (
+                f"{len(rows)}/{len(records)} {pending[future]} {selected['status']} "
+                f"tie_saved={selected.get('saved_segments')} "
+                f"refined_saved={(row['refinement'] or {}).get('saved_segments')} "
+                f"elapsed={perf_counter() - started:.1f}s"
+            )
             print(line, flush=True)
             print(line, file=log, flush=True)
     summary = summarize(rows, starts)
-    summary["examples"] = render_examples(args.output, {r["case"]: r for r in records}, rows)
+    summary["examples"] = render_examples(
+        args.output, {r["case"]: r for r in records}, rows
+    )
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 

@@ -24,8 +24,18 @@ def main():
         row = json.loads(line)
         cases.setdefault(row["case"], {})[row["variant"]] = row
 
-    fields: tuple[str, ...] = ("case", "family", "nodes", "edges", "allocation", "stage", "status")
-    with args.rows.with_name("terminal_stages.csv").open("x", encoding="utf-8", newline="") as target:
+    fields: tuple[str, ...] = (
+        "case",
+        "family",
+        "nodes",
+        "edges",
+        "allocation",
+        "stage",
+        "status",
+    )
+    with args.rows.with_name("terminal_stages.csv").open(
+        "x", encoding="utf-8", newline=""
+    ) as target:
         writer: csv.DictWriter[str] = csv.DictWriter(target, fieldnames=fields)
         writer.writeheader()
         for case, variants in cases.items():
@@ -40,14 +50,18 @@ def main():
                 )
                 for default, row in stages:
                     if row is None:
-                        raise ValueError(f"Missing {default} row for {case}, {allocation}")
+                        raise ValueError(
+                            f"Missing {default} row for {case}, {allocation}"
+                        )
                     if row["status"] != "ok" or default == "geometry":
-                        writer.writerow({
-                            **common,
-                            "allocation": allocation,
-                            "stage": terminal_stage(row, default),
-                            "status": row["status"],
-                        })
+                        writer.writerow(
+                            {
+                                **common,
+                                "allocation": allocation,
+                                "stage": terminal_stage(row, default),
+                                "status": row["status"],
+                            }
+                        )
                         break
 
 

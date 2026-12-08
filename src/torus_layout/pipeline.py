@@ -28,19 +28,30 @@ def run_pipeline(
     subdivision_time = perf_counter() - started
 
     started = perf_counter()
-    prioritize_internal_seams = config.coordinate_method == "brandes_koepf_blocks_unsplit"
+    prioritize_internal_seams = (
+        config.coordinate_method == "brandes_koepf_blocks_unsplit"
+    )
     crossing = reduce_crossings(
-        subdivided, rounds=config.rounds, optimize_seams=config.optimize_seams,
-        unwind=config.unwind_levels, sifting_method=config.sifting_method, algo2=config.algo2,
-        prioritize_internal_seams=prioritize_internal_seams, seam_method=config.seam_method,
+        subdivided,
+        rounds=config.rounds,
+        optimize_seams=config.optimize_seams,
+        unwind=config.unwind_levels,
+        sifting_method=config.sifting_method,
+        algo2=config.algo2,
+        prioritize_internal_seams=prioritize_internal_seams,
+        seam_method=config.seam_method,
     )
     crossing_time = perf_counter() - started
 
     started = perf_counter()
-    method_used = config.seam_method if config.unwind_levels and config.optimize_seams else None
+    method_used = (
+        config.seam_method if config.unwind_levels and config.optimize_seams else None
+    )
     try:
         coordinates = assign_coordinates(
-            subdivided, crossing, method=config.coordinate_method,
+            subdivided,
+            crossing,
+            method=config.coordinate_method,
             bend_weight=config.coordinate_bend_weight,
         )
         coordinate_time = perf_counter() - started
@@ -50,15 +61,23 @@ def run_pipeline(
         coordinate_time = perf_counter() - started
         started = perf_counter()
         crossing = reduce_crossings(
-            subdivided, rounds=config.rounds, sifting_method=config.sifting_method, algo2=config.algo2,
-            prioritize_internal_seams=True, unwind=True, optimize_seams=True, seam_method="legacy",
+            subdivided,
+            rounds=config.rounds,
+            sifting_method=config.sifting_method,
+            algo2=config.algo2,
+            prioritize_internal_seams=True,
+            unwind=True,
+            optimize_seams=True,
+            seam_method="legacy",
         )
         if seam_score(subdivided, crossing, True)[0] != 0:
             raise error
         crossing_time += perf_counter() - started
         started = perf_counter()
         coordinates = assign_coordinates(
-            subdivided, crossing, method=config.coordinate_method,
+            subdivided,
+            crossing,
+            method=config.coordinate_method,
             bend_weight=config.coordinate_bend_weight,
         )
         coordinate_time += perf_counter() - started
@@ -77,6 +96,7 @@ def run_pipeline(
         coordinates,
         crossing_time,
         coordinate_time,
-        balance_time=balance_time, seam_method_used=method_used,
+        balance_time=balance_time,
+        seam_method_used=method_used,
         subdivision_time=subdivision_time,
     )

@@ -1,9 +1,44 @@
 """複数の有向閉路をつなぎ、残りの頂点とランダムな辺を追加する。"""
 
+from typing import Literal, overload
+
 from .lib.edges import add_random_edges
 from .lib.randomness import create_random
 from .lib.types import Graph, SeededGraph
 from .lib.validation import validate_node_count, validate_probability
+
+
+@overload
+def generate_cyclic_graph(
+    n: int,
+    num_cycles: int = 2,
+    edge_prob: float = 0.2,
+    seed: int | None = None,
+    *,
+    return_seed: Literal[False] = False,
+) -> Graph: ...
+
+
+@overload
+def generate_cyclic_graph(
+    n: int,
+    num_cycles: int = 2,
+    edge_prob: float = 0.2,
+    seed: int | None = None,
+    *,
+    return_seed: Literal[True],
+) -> SeededGraph: ...
+
+
+@overload
+def generate_cyclic_graph(
+    n: int,
+    num_cycles: int = 2,
+    edge_prob: float = 0.2,
+    seed: int | None = None,
+    *,
+    return_seed: bool,
+) -> Graph | SeededGraph: ...
 
 
 def generate_cyclic_graph(

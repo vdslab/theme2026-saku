@@ -1,15 +1,33 @@
 import copy
+from collections.abc import Sequence
 from dataclasses import replace
 from io import BytesIO
 from math import sqrt
+from typing import cast
 
 import matplotlib.pyplot as plt
+from matplotlib.collections import PathCollection
+from matplotlib.patches import FancyArrowPatch
+from numpy.typing import NDArray
 import pytest
 from PIL import Image, ImageChops
 
 from torus_layout import Graph
-from torus_layout.models import SubdividedGraph, CrossingResult, CoordinateResult
-from torus_layout.drawing import DrawingOptions, create_context_image, create_figure, draw_layout
+from torus_layout.models import (
+    SubdividedGraph,
+    CrossingResult,
+    CoordinateResult,
+    Flags,
+    Layers,
+    Positions,
+    Winding,
+)
+from torus_layout.drawing import (
+    DrawingOptions,
+    create_context_image,
+    create_figure,
+    draw_layout,
+)
 from torus_layout.drawing.geometry import periodic_edge_segments
 
 
@@ -17,21 +35,23 @@ def drawing_case():
     nodes = tuple(range(6))
     originals = (0, 2, 3, 4, 5)
     edges = ((0, 2), (4, 0), (1, 3), (2, 5), (5, 1), (4, 1))
-    layers = {0: [0, 1], 1: [2, 3], 2: [4, 5]}
-    flags = {(4, 0): True, (5, 1): True, (4, 1): True}
-    winding = {(1, 3): 1, (2, 5): -1, (5, 1): 1, (4, 1): -1}
+    layers: Layers = {0: [0, 1], 1: [2, 3], 2: [4, 5]}
+    flags: Flags = {(4, 0): True, (5, 1): True, (4, 1): True}
+    winding: Winding = {(1, 3): 1, (2, 5): -1, (5, 1): 1, (4, 1): -1}
     graph = SubdividedGraph(
         Graph(nodes, edges), layers, flags, {e: 1 for e in edges}, originals
     )
     crossing = CrossingResult(copy.deepcopy(layers), winding)
-    positions = {n: (float(n // 2), float(n % 2)) for n in nodes}
+    positions: Positions = {n: (float(n // 2), float(n % 2)) for n in nodes}
     return graph, crossing, CoordinateResult(positions, 2.0)
 
 
 @pytest.mark.parametrize("tile", [False, True])
 @pytest.mark.parametrize("show_dummy", [False, True])
 @pytest.mark.parametrize("supplied_positions", [False, True])
-def test_rendering_modes_save_image_without_mutating_input(tmp_path, tile, show_dummy, supplied_positions):
+def test_rendering_modes_save_image_without_mutating_input(
+    tmp_path, tile, show_dummy, supplied_positions
+):
     graph, crossing, coordinates = drawing_case()
     before = copy.deepcopy((graph, crossing, coordinates))
     new_path = tmp_path / "layout.png"
@@ -53,7 +73,9 @@ def test_rendering_modes_save_image_without_mutating_input(tmp_path, tile, show_
     )
     with Image.open(new_path) as saved:
         assert saved.width > 0 and saved.height > 0
-        assert ImageChops.difference(saved.convert("RGB"), Image.new("RGB", saved.size, "white")).getbbox()
+        assert ImageChops.difference(
+            saved.convert("RGB"), Image.new("RGB", saved.size, "white")
+        ).getbbox()
     assert (graph, crossing, coordinates) == before
 
 
@@ -73,25 +95,40 @@ def test_create_figure_and_vector_output(tmp_path):
 @pytest.mark.parametrize("tile", [False, True])
 def test_node_circles_fit_inside_the_boundary(tile):
     graph, crossing, _ = drawing_case()
-    positions = {
-        0: (-0.49, -0.49), 1: (-0.49, 0.5),
-        2: (1.0, 0.0), 3: (1.0, 1.0),
-        4: (2.49, 1.49), 5: (2.49, 0.6),
+    positions: Positions = {
+        0: (-0.49, -0.49),
+        1: (-0.49, 0.5),
+        2: (1.0, 0.0),
+        3: (1.0, 1.0),
+        4: (2.49, 1.49),
+        5: (2.49, 0.6),
     }
     before = positions.copy()
     options = DrawingOptions(tile_surroundings=tile, draw_dummy_nodes=True)
-    fig = create_figure(graph, crossing, CoordinateResult(positions, 2.0), options=options)
+    fig = create_figure(
+        graph, crossing, CoordinateResult(positions, 2.0), options=options
+    )
     try:
         fig.canvas.draw()
         axis = fig.axes[0]
         assert axis.get_xlim() == (-0.5, 2.5)
         assert axis.get_ylim() == (1.5, -0.5)
-        for markers in axis.collections:
+        for collection in axis.collections:
+            assert isinstance(collection, PathCollection)
+            markers = collection
+            linewidths = cast(Sequence[float], markers.get_linewidth())
             points = axis.transData.transform(markers.get_offsets())
-            radius = (sqrt(markers.get_sizes()[0]) + markers.get_linewidths()[0]) * fig.dpi / 144
+            radius = (sqrt(markers.get_sizes()[0]) + linewidths[0]) * fig.dpi / 144
             for x, y in points:
-                assert min(x - axis.bbox.xmin, axis.bbox.xmax - x,
-                           y - axis.bbox.ymin, axis.bbox.ymax - y) >= radius
+                assert (
+                    min(
+                        x - axis.bbox.xmin,
+                        axis.bbox.xmax - x,
+                        y - axis.bbox.ymin,
+                        axis.bbox.ymax - y,
+                    )
+                    >= radius
+                )
         assert positions == before
     finally:
         plt.close(fig)
@@ -101,7 +138,9 @@ def test_node_circles_fit_inside_the_boundary(tile):
     "horizontal,vertical", [(0, 0), (1, 0), (0, 1), (1, -1), (2, 3), (-1, -2)]
 )
 def test_periodic_geometry_preserves_lifted_displacement(horizontal, vertical):
-    kwargs = dict(
+    segments = periodic_edge_segments(
+        (0, 0),
+        (2, 1),
         x_min=-0.5,
         x_max=2.5,
         y_min=-0.5,
@@ -109,14 +148,19 @@ def test_periodic_geometry_preserves_lifted_displacement(horizontal, vertical):
         horizontal_winding=horizontal,
         vertical_winding=vertical,
     )
-    segments = periodic_edge_segments((0, 0), (2, 1), **kwargs)
     assert segments[0][0] == (0, 0)
     assert segments[-1][1] == pytest.approx((2, 1))
-    assert sum(end[0] - start[0] for start, end in segments) == pytest.approx(2 + 3 * horizontal)
-    assert sum(end[1] - start[1] for start, end in segments) == pytest.approx(1 + 2 * vertical)
+    assert sum(end[0] - start[0] for start, end in segments) == pytest.approx(
+        2 + 3 * horizontal
+    )
+    assert sum(end[1] - start[1] for start, end in segments) == pytest.approx(
+        1 + 2 * vertical
+    )
     for start, end in segments:
-        assert all(-0.5 <= point[0] <= 2.5 and -0.5 <= point[1] <= 1.5 for point in (start, end))
-
+        assert all(
+            -0.5 <= point[0] <= 2.5 and -0.5 <= point[1] <= 1.5
+            for point in (start, end)
+        )
 
 
 def test_tiled_vector_path_is_rejected_as_before(tmp_path):
@@ -138,18 +182,24 @@ def test_drawn_edge_preserves_full_winding(monkeypatch, winding, horizontal_wrap
     """Check actual renderer segments, not just the unused geometry helper."""
     from torus_layout.drawing import artists
 
-    layers = {0: [0, 2, 3, 4], 1: [1, 5, 6, 7]}
+    layers: Layers = {0: [0, 2, 3, 4], 1: [1, 5, 6, 7]}
     source_x, target_x = (1.0, 0.0) if horizontal_wrap else (0.0, 1.0)
     if horizontal_wrap:
         layers = {0: [1, 2, 3, 4], 1: [0, 5, 6, 7]}
     source_y, target_y = (3.0, 0.0) if winding > 0 else (0.0, 3.0)
-    positions = {node: (float(layer), float(index))
-                 for layer, nodes in layers.items() for index, node in enumerate(nodes)}
+    positions: Positions = {
+        node: (float(layer), float(index))
+        for layer, nodes in layers.items()
+        for index, node in enumerate(nodes)
+    }
     positions.update({0: (source_x, source_y), 1: (target_x, target_y)})
     edge = (0, 1)
     graph = SubdividedGraph(
-        Graph(tuple(positions), (edge,)), layers, {edge: horizontal_wrap},
-        {edge: 1}, (0, 1),
+        Graph(tuple(positions), (edge,)),
+        layers,
+        {edge: horizontal_wrap},
+        {edge: 1},
+        (0, 1),
     )
     calls = []
 
@@ -158,7 +208,8 @@ def test_drawn_edge_preserves_full_winding(monkeypatch, winding, horizontal_wrap
 
     monkeypatch.setattr(artists, "add_edge_patch", capture)
     figure = create_figure(
-        graph, CrossingResult(layers, {edge: winding}),
+        graph,
+        CrossingResult(layers, {edge: winding}),
         CoordinateResult(positions, 4.0),
     )
     plt.close(figure)
@@ -193,9 +244,13 @@ def test_surrounding_tiles_are_gray_and_center_is_unchanged():
     source.putpixel((1, 1), (255, 0, 0, 120))
     result = create_torus_context_image(source)
     assert result.crop((2, 2, 6, 6)).tobytes() == source.tobytes()
-    assert result.getpixel((6, 6))[0] < 255  # white becomes a gray background
+    background = result.getpixel((6, 6))
+    assert isinstance(background, tuple)
+    assert background[0] < 255  # white becomes a gray background
     for point in ((6, 6), (7, 7)):
-        red, green, blue, alpha = result.getpixel(point)
+        pixel = result.getpixel(point)
+        assert isinstance(pixel, tuple)
+        red, green, blue, alpha = pixel
         assert red == green == blue
         assert alpha == 255
 
@@ -221,11 +276,14 @@ def test_image_window_matches_aspect_ratio_without_margins(monkeypatch, size):
     assert len(calls) == 1
     assert plt.get_fignums() == before
 
+
 def test_comparison_context_matches_standalone_image(tmp_path):
     graph, crossing, coordinates = drawing_case()
     options = DrawingOptions(tile_surroundings=True, dpi=96)
     path = tmp_path / "layout.png"
-    draw_layout(graph, crossing, coordinates, options=options, save_path=path, show=False)
+    draw_layout(
+        graph, crossing, coordinates, options=options, save_path=path, show=False
+    )
     embedded = create_context_image(graph, crossing, coordinates, options=options)
     with Image.open(path) as saved:
         assert embedded.tobytes() == saved.tobytes()
@@ -239,14 +297,17 @@ def test_short_boundary_piece_keeps_shaft_and_seam_endpoint():
     try:
         ax.set(xlim=(0, 1), ylim=(0, 1))
         start, end = (0.0, 0.5), (0.005, 0.5)
-        add_edge_patch(ax, start, end, EDGE_STYLES["horizontal_wrap"], 0.5,
-                       arrow=True, shrink_b=10)
-        patch, = ax.patches
+        add_edge_patch(
+            ax, start, end, EDGE_STYLES["horizontal_wrap"], 0.5, arrow=True, shrink_b=10
+        )
+        (patch,) = ax.patches
+        assert isinstance(patch, FancyArrowPatch)
         length = ax.transData.transform(end)[0] - ax.transData.transform(start)[0]
         length *= 72 / fig.dpi
         assert patch.shrinkA == 0
         assert patch.shrinkB == pytest.approx(length / 2)
         assert 0 < patch.get_mutation_scale() < 9
-        assert patch.get_path().vertices[0, 0] == pytest.approx(start[0])
+        vertices = cast(NDArray, patch.get_path().vertices)
+        assert vertices[0, 0] == pytest.approx(start[0])
     finally:
         plt.close(fig)

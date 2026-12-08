@@ -25,20 +25,32 @@ def summarize(source):
         for orientation in sorted({direction for direction, _ in rows}):
             value = difference(rows, orientation)
             yield {
-                "block": block, "orientation": orientation,
+                "block": block,
+                "orientation": orientation,
                 "torus_minus_dot": value,
-                "change_from_coherent": None if value is None or coherent is None else value - coherent,
+                "change_from_coherent": None
+                if value is None or coherent is None
+                else value - coherent,
             }
 
 
 def summarize_changes(groups):
     rng = Random(20261126)
     for orientation, rows in groups.items():
-        changes = [row["change_from_coherent"] for row in rows
-                   if row["change_from_coherent"] is not None]
-        interval = sorted(median(rng.choices(changes, k=len(changes))) for _ in range(4000)) if changes else []
+        changes = [
+            row["change_from_coherent"]
+            for row in rows
+            if row["change_from_coherent"] is not None
+        ]
+        interval = (
+            sorted(median(rng.choices(changes, k=len(changes))) for _ in range(4000))
+            if changes
+            else []
+        )
         yield {
-            "orientation": orientation, "blocks": len(rows), "paired": len(changes),
+            "orientation": orientation,
+            "blocks": len(rows),
+            "paired": len(changes),
             "increased": sum(change > 0 for change in changes),
             "unchanged": sum(change == 0 for change in changes),
             "decreased": sum(change < 0 for change in changes),
@@ -75,12 +87,25 @@ def main():
 
     figure, axes = plt.subplots(figsize=(6, 3.1), layout="constrained")
     for index, group in enumerate(groups.values()):
-        comparable = sorted(row["torus_minus_dot"] for row in group if row["torus_minus_dot"] is not None)
-        axes.scatter(comparable, [index] * len(comparable), alpha=.4, s=18, color="#255ba8")
+        comparable = sorted(
+            row["torus_minus_dot"]
+            for row in group
+            if row["torus_minus_dot"] is not None
+        )
+        axes.scatter(
+            comparable, [index] * len(comparable), alpha=0.4, s=18, color="#255ba8"
+        )
         if comparable:
             axes.scatter(median(comparable), index, marker="D", s=35, color="#143754")
-        axes.text(1.02, index, f"{len(comparable)}/{len(group)}",
-                  transform=axes.get_yaxis_transform(), ha="left", va="center", fontsize=9)
+        axes.text(
+            1.02,
+            index,
+            f"{len(comparable)}/{len(group)}",
+            transform=axes.get_yaxis_transform(),
+            ha="left",
+            va="center",
+            fontsize=9,
+        )
     axes.axvline(0, color="#999999", linewidth=1)
     axes.set_yticks(range(len(groups)), [key.replace("_", " ") for key in groups])
     axes.set_xlabel("Geometric crossings (torus − dot)")

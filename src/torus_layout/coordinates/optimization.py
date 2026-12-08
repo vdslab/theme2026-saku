@@ -8,6 +8,7 @@ from .. import constants
 
 from collections import defaultdict
 import math
+from typing import cast
 import gurobipy as gp
 from ..models import Node, Edge, Layers, Positions, Weights
 from ..domain import vertical_bounds
@@ -40,7 +41,9 @@ def optimize_positions(
     for edge in edges:
         if not math.isfinite(weights.get(edge, 1.0)) or weights.get(edge, 1.0) < 0:
             raise ValueError("coordinate weights must be finite and non-negative")
-        if not isinstance(psi.get(edge, 0), int):
+        # Keep validating windings supplied by untyped callers.
+        winding = cast(object, psi.get(edge, 0))
+        if not isinstance(winding, int):
             raise ValueError("winding numbers must be integers")
     if not initial:
         return {}
@@ -53,18 +56,23 @@ def optimize_positions(
         model.Params.FeasibilityTol = constants.COORDINATE_FEASIBILITY_TOL
         model.Params.OptimalityTol = constants.COORDINATE_OPTIMALITY_TOL
         model.Params.BarConvTol = constants.COORDINATE_BARRIER_TOL
-        margin = max(constants.COORDINATE_DOMAIN_MARGIN, min_gap * constants.COORDINATE_DOMAIN_MARGIN)
+        margin = max(
+            constants.COORDINATE_DOMAIN_MARGIN,
+            min_gap * constants.COORDINATE_DOMAIN_MARGIN,
+        )
         lower, upper = vertical_bounds(period, max(map(len, order.values()), default=1))
-        y = {node: model.addVar(lb=lower + margin, ub=upper - margin) for node in initial}
+        y = {
+            node: model.addVar(lb=lower + margin, ub=upper - margin) for node in initial
+        }
         for nodes in order.values():
             for u, v in zip(nodes, nodes[1:]):
                 model.addConstr(y[v] - y[u] >= min_gap)
             if nodes:
                 model.addConstr(y[nodes[-1]] - y[nodes[0]] <= period - min_gap)
-        displacement = [y[v] - y[u] + psi.get((u, v), 0) * period
-                        for u, v in edges]
-        terms = [(delta, weights.get(edge, 1.0))
-                 for edge, delta in zip(edges, displacement)]
+        displacement = [y[v] - y[u] + psi.get((u, v), 0) * period for u, v in edges]
+        terms = [
+            (delta, weights.get(edge, 1.0)) for edge, delta in zip(edges, displacement)
+        ]
         if bend_weight:
             for node in dummy_nodes:
                 if len(incoming[node]) == len(outgoing[node]) == 1:
@@ -74,7 +82,7 @@ def optimize_positions(
         if method == "torus_qp":
             objective = gp.quicksum(weight * delta * delta for delta, weight in terms)
         else:
-            absolute = []
+            absolute: list[gp.LinExpr] = []
             for delta, weight in terms:
                 value = model.addVar(lb=0)
                 model.addConstr(value >= delta)

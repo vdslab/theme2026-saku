@@ -111,8 +111,14 @@ def prepare_drawing(
     for u, v in A:
         is_lr_torus = bool(t_val.get((u, v), False))
         winding = psi.get((u, v), 0)
-        if not is_number(winding) or not math.isfinite(winding) or winding != int(winding):
-            raise ValueError(f"psi must contain finite integer winding numbers: {(u, v)!r}")
+        if (
+            not is_number(winding)
+            or not math.isfinite(winding)
+            or winding != int(winding)
+        ):
+            raise ValueError(
+                f"psi must contain finite integer winding numbers: {(u, v)!r}"
+            )
         winding_numbers[u, v] = int(winding)
         if is_lr_torus and winding > 0:
             horizontal_positive_wrap_edges.append((u, v))

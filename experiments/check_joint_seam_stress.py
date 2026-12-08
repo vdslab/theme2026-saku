@@ -18,7 +18,9 @@ def evaluate(row):
     edges = tuple(map(tuple, row["graph"]["edges"]))
     ranks = dict(zip(nodes, row["specified_ranks"], strict=True))
     flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
-    sub = insert_dummy_nodes(Graph(nodes, edges), LayerAssignmentResult(ranks, flags, 0))
+    sub = insert_dummy_nodes(
+        Graph(nodes, edges), LayerAssignmentResult(ranks, flags, 0)
+    )
     if len(sub.layers) != 4:
         raise ValueError("Expected a four-layer stress input")
 
@@ -29,7 +31,9 @@ def evaluate(row):
     winding = {edge: rng.randrange(-2, 3) for edge in sub.graph.edges}
     starts = {
         "randomized": CrossingResult(order, winding),
-        "global_sifting": reduce_crossings(sub, unwind=False, optimize_seams=False, algo2=False),
+        "global_sifting": reduce_crossings(
+            sub, unwind=False, optimize_seams=False, algo2=False
+        ),
     }
     for condition, start in starts.items():
         oracle = exhaustive(sub, start)
@@ -38,14 +42,22 @@ def evaluate(row):
         before = count_crossings(sub, start)
         after = None if joint is None else count_crossings(sub, joint)
         yield {
-            "case": row["id"], "seed": row["seed"], "condition": condition,
-            "nodes": len(nodes), "edges": len(edges), "layers": len(sub.layers),
+            "case": row["id"],
+            "seed": row["seed"],
+            "condition": condition,
+            "nodes": len(nodes),
+            "edges": len(edges),
+            "layers": len(sub.layers),
             "dummy_nodes": len(sub.dummy_nodes),
             "cut_combinations": prod(map(len, start.order.values())),
             "initial_score": seam_score(sub, start, True),
-            "exhaustive_score": oracle, "joint_score": score,
-            "optimality_gap": None if oracle is None or score is None else score[1] - oracle[1],
-            "crossings_before": before, "crossings_after": after,
+            "exhaustive_score": oracle,
+            "joint_score": score,
+            "optimality_gap": None
+            if oracle is None or score is None
+            else score[1] - oracle[1],
+            "crossings_before": before,
+            "crossings_after": after,
             "agrees": score == oracle and (after is None or after == before),
         }
 

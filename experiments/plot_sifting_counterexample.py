@@ -21,7 +21,9 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     with args.rows.open(encoding="utf-8") as source:
-        row, = [r for r in map(json.loads, source) if (r["width"], r["seed"]) == (3, 962)]
+        (row,) = [
+            r for r in map(json.loads, source) if (r["width"], r["seed"]) == (3, 962)
+        ]
     graph = Graph(tuple(row["nodes"]), tuple(map(tuple, row["edges"])))
     ranks = {u: u // row["width"] for u in graph.nodes}
     flags = {(u, v): ranks[u] > ranks[v] for u, v in graph.edges}
@@ -35,8 +37,11 @@ def main():
     paths, _ = subdivision_metrics(graph, sub)
     panels = []
     for label, embedding, expected in (
-        ("Global sifting", CrossingResult(*sift_blocks(sub, initial, layers, 5)),
-         row["crossings_by_pass_limit"]["5"]),
+        (
+            "Global sifting",
+            CrossingResult(*sift_blocks(sub, initial, layers, 5)),
+            row["crossings_by_pass_limit"]["5"],
+        ),
         ("Exhaustive witness", witness, row["minimum_winding_1"]),
     ):
         coords = assign_coordinates(sub, embedding, method="brandes_koepf_blocks")
@@ -46,7 +51,7 @@ def main():
         if crossings != expected:
             raise ValueError(f"{label}: expected {expected} crossings, got {crossings}")
         print(json.dumps({"layout": label, **metrics}))
-        image = torus_panel(sub, embedding, coords, inches_per_unit=.42)
+        image = torus_panel(sub, embedding, coords, inches_per_unit=0.42)
         panels.append((image, f"{label}\n{crossings} geometric crossings"))
     png = args.output.with_suffix(".png")
     save_comparison(png, panels, also=(args.output,) if args.output != png else ())

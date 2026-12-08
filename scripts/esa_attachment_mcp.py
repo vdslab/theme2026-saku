@@ -28,7 +28,11 @@ TOOLS = [
     {
         "name": "attachment_status",
         "description": "Check whether the esa attachment token is registered and the API is reachable.",
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
         "annotations": {"readOnlyHint": True},
     },
     {
@@ -36,7 +40,12 @@ TOOLS = [
         "description": "Upload a selected PNG under this repository's output/ or tmp/ to vdslab esa and return its permanent URL.",
         "inputSchema": {
             "type": "object",
-            "properties": {"path": {"type": "string", "description": "Repository-relative PNG path."}},
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Repository-relative PNG path.",
+                }
+            },
             "required": ["path"],
             "additionalProperties": False,
         },
@@ -55,11 +64,19 @@ def load_token():
     try:
         fd = os.open(TOKEN_FILE, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except FileNotFoundError:
-        raise ValueError("esa attachment token is not registered. Run the one-time --setup command.") from None
+        raise ValueError(
+            "esa attachment token is not registered. Run the one-time --setup command."
+        ) from None
     with os.fdopen(fd, encoding="ascii") as stream:
         metadata = os.fstat(stream.fileno())
-        if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid() or metadata.st_mode & 0o077:
-            raise ValueError("The esa token file must be private to your user (mode 600).")
+        if (
+            not stat.S_ISREG(metadata.st_mode)
+            or metadata.st_uid != os.getuid()
+            or metadata.st_mode & 0o077
+        ):
+            raise ValueError(
+                "The esa token file must be private to your user (mode 600)."
+            )
         return validate_token(stream.read(4096).rstrip("\n"))
 
 
@@ -70,16 +87,25 @@ def setup():
     try:
         subprocess.run(
             [
-                "codex", "mcp", "add", "saku_esa_attachment", "--",
-                str(Path(sys.executable).absolute()), str(Path(__file__).resolve()),
+                "codex",
+                "mcp",
+                "add",
+                "saku_esa_attachment",
+                "--",
+                str(Path(sys.executable).absolute()),
+                str(Path(__file__).resolve()),
             ],
             cwd=ROOT,
             check=True,
         )
     except (OSError, subprocess.CalledProcessError):
-        raise ValueError("Could not register the tool. Check that the Codex CLI is available.") from None
+        raise ValueError(
+            "Could not register the tool. Check that the Codex CLI is available."
+        ) from None
     TOKEN_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", encoding="ascii", dir=TOKEN_FILE.parent, delete=False) as stream:
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="ascii", dir=TOKEN_FILE.parent, delete=False
+    ) as stream:
         temporary = Path(stream.name)
         try:
             stream.write(token + "\n")
@@ -95,8 +121,13 @@ def read_png(relative):
         raise ValueError("Pass a repository-relative PNG path under output/ or tmp/.")
     path = (ROOT / relative).resolve(strict=True)
     allowed = (ROOT / "output", ROOT / "tmp")
-    if not any(path.is_relative_to(parent) for parent in allowed) or path.suffix.lower() != ".png":
-        raise ValueError("Only PNG files within this repository's output/ or tmp/ can be uploaded.")
+    if (
+        not any(path.is_relative_to(parent) for parent in allowed)
+        or path.suffix.lower() != ".png"
+    ):
+        raise ValueError(
+            "Only PNG files within this repository's output/ or tmp/ can be uploaded."
+        )
     if not path.is_file():
         raise ValueError("The requested PNG is not a regular file.")
     with path.open("rb") as stream:
@@ -111,10 +142,14 @@ def upload(relative):
     token = load_token()
     boundary = uuid4().hex
     body = (
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="file"; filename="{name}"\r\n'
-        "Content-Type: image/png\r\n\r\n"
-    ).encode("ascii") + image + f"\r\n--{boundary}--\r\n".encode("ascii")
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="file"; filename="{name}"\r\n'
+            "Content-Type: image/png\r\n\r\n"
+        ).encode("ascii")
+        + image
+        + f"\r\n--{boundary}--\r\n".encode("ascii")
+    )
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": f"multipart/form-data; boundary={boundary}",
@@ -123,15 +158,30 @@ def upload(relative):
         connection.request("POST", UPLOAD_PATH, body, headers)
         response = connection.getresponse()
         if response.status != 201:
-            detail = " Check the token's validity, team, scope and approval." if response.status in (401, 403) else ""
-            raise ValueError(f"esa attachment API returned HTTP {response.status}.{detail}")
+            detail = (
+                " Check the token's validity, team, scope and approval."
+                if response.status in (401, 403)
+                else ""
+            )
+            raise ValueError(
+                f"esa attachment API returned HTTP {response.status}.{detail}"
+            )
         try:
             url = json.loads(response.read(65537))["attachment"]["url"]
             parsed = urlsplit(url)
         except (AttributeError, KeyError, TypeError, ValueError):
-            raise ValueError("esa did not return an attachment URL. Check before retrying.") from None
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
-        raise ValueError("esa returned an invalid attachment URL. Check before retrying.")
+            raise ValueError(
+                "esa did not return an attachment URL. Check before retrying."
+            ) from None
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+    ):
+        raise ValueError(
+            "esa returned an invalid attachment URL. Check before retrying."
+        )
     return url
 
 
@@ -143,7 +193,9 @@ def attachment_status():
 
 
 def call_tool(params):
-    if not isinstance(params, dict) or not isinstance(params.get("arguments", {}), dict):
+    if not isinstance(params, dict) or not isinstance(
+        params.get("arguments", {}), dict
+    ):
         raise ValueError("Expected an MCP tool name and arguments.")
     name, args = params.get("name"), params.get("arguments", {})
     if name == "upload_png" and set(args) == {"path"}:
@@ -177,9 +229,13 @@ def serve():
         method = request.get("method")
         if method == "initialize":
             params = request.get("params")
-            version = params.get("protocolVersion") if isinstance(params, dict) else None
+            version = (
+                params.get("protocolVersion") if isinstance(params, dict) else None
+            )
             response["result"] = {
-                "protocolVersion": version if version in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
+                "protocolVersion": version
+                if version in PROTOCOL_VERSIONS
+                else PROTOCOL_VERSIONS[0],
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "saku-esa-attachment", "version": "1.0.0"},
             }
@@ -196,7 +252,9 @@ def serve():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--setup", action="store_true", help="Register the local attachment PAT v2.")
+    parser.add_argument(
+        "--setup", action="store_true", help="Register the local attachment PAT v2."
+    )
     if parser.parse_args().setup:
         try:
             setup()

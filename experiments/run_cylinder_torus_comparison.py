@@ -24,16 +24,35 @@ from torus_layout import pipeline
 from torus_layout.crossing import count_crossings, global_sifting
 from torus_layout.layering import search as layer_search
 from torus_layout.layering.balance import diff_square
-from torus_layout.models import Graph, LayerAssignmentResult, LayerSearchResult, PipelineConfig, PipelineResult
+from torus_layout.models import (
+    Graph,
+    LayerAssignmentResult,
+    LayerSearchResult,
+    PipelineConfig,
+    PipelineResult,
+)
 from torus_study.framework import graphviz
 from torus_study.geometry import route_metrics, torus_routes
-from torus_study.stages import assignment_metrics, coordinate_metrics, record_solver, subdivision_metrics
+from torus_study.stages import (
+    assignment_metrics,
+    coordinate_metrics,
+    record_solver,
+    subdivision_metrics,
+)
 
 DEFAULT = PipelineConfig()
 CYLINDER = replace(DEFAULT, unwind_levels=False, optimize_seams=False)
 PERIODIC_METHODS = ("cylinder", "torus")
-METRICS = ("geometric_crossings", "y_seam_edges", "y_seam_fraction", "y_seam_events",
-           "x_seam_edges", "bends", "fundamental_area", "layout_seconds")
+METRICS = (
+    "geometric_crossings",
+    "y_seam_edges",
+    "y_seam_fraction",
+    "y_seam_events",
+    "x_seam_edges",
+    "bends",
+    "fundamental_area",
+    "layout_seconds",
+)
 
 
 class LayoutTimeout(Exception):
@@ -55,7 +74,9 @@ def time_limit(seconds):
 
 
 def graph_from(case):
-    return Graph(tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"])))
+    return Graph(
+        tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"]))
+    )
 
 
 def certified_search(trace, search, node_count):
@@ -70,8 +91,8 @@ def certified_search(trace, search, node_count):
     if upper["status"] != GRB.OPTIMAL and (bound is None or bound <= target - 1 + 1e-6):
         return False
     return search.layer_count == 1 or any(
-        row["candidate_layers"] == search.layer_count - 1 and
-        (row["status"] == GRB.INFEASIBLE or row.get("bound", -1) > target + 1e-6)
+        row["candidate_layers"] == search.layer_count - 1
+        and (row["status"] == GRB.INFEASIBLE or row.get("bound", -1) > target + 1e-6)
         for row in candidates
     )
 
@@ -89,19 +110,28 @@ def seed_from_search():
         return solved
 
     def add_seed(model, nodes, edges, layers, spans, wrap_count, **kwargs):
-        ranks, wraps = add_constraints(model, nodes, edges, layers, spans, wrap_count, **kwargs)
+        ranks, wraps = add_constraints(
+            model, nodes, edges, layers, spans, wrap_count, **kwargs
+        )
         solved = candidates[layers]
         if solved.torus_count != wrap_count:
             raise ValueError("the search seed does not meet the selected wrap budget")
         seed = solved.assignment
-        model.setAttr("Start", [ranks[node] for node in nodes],
-                      [seed.node_to_layer[node] for node in nodes])
-        model.setAttr("Start", [wraps[edge] for edge in edges],
-                      [int(seed.torus_flags[edge]) for edge in edges])
+        model.setAttr(
+            "Start",
+            [ranks[node] for node in nodes],
+            [seed.node_to_layer[node] for node in nodes],
+        )
+        model.setAttr(
+            "Start",
+            [wraps[edge] for edge in edges],
+            [int(seed.torus_flags[edge]) for edge in edges],
+        )
         return ranks, wraps
 
-    with patch.object(layer_search, "solve_fixed_layers", capture), patch.object(
-        diff_square, "add_layer_variables_and_constraints", add_seed
+    with (
+        patch.object(layer_search, "solve_fixed_layers", capture),
+        patch.object(diff_square, "add_layer_variables_and_constraints", add_seed),
     ):
         yield
 
@@ -123,10 +153,13 @@ def acquire_assignment(case, graph, args, trace):
     last = trace[-1]
     objective, bound = last.get("objective"), last.get("bound")
     balance_certified = last["status"] == GRB.OPTIMAL or (
-        objective is not None and bound is not None and bound > round(objective) - 1 + 1e-6
+        objective is not None
+        and bound is not None
+        and bound > round(objective) - 1 + 1e-6
     )
     return {
-        "layers": search.layer_count, "ranks": list(assigned.node_to_layer.items()),
+        "layers": search.layer_count,
+        "ranks": list(assigned.node_to_layer.items()),
         "wrap_edges": [edge for edge, wraps in assigned.torus_flags.items() if wraps],
         "search_certified": certified_search(trace, search, len(graph.nodes)),
         "balance_certified": balance_certified,
@@ -141,9 +174,13 @@ def decode_assignment(graph, stored):
         raise ValueError("wrap flags contain an edge absent from the input")
     search = LayerSearchResult(stored["layers"], len(wraps), 0.0)
     assigned = LayerAssignmentResult(
-        dict(stored["ranks"]), {edge: edge in wraps for edge in graph.edges}, 0.0,
+        dict(stored["ranks"]),
+        {edge: edge in wraps for edge in graph.edges},
+        0.0,
     )
-    metrics = assignment_metrics(graph, assigned, search.layer_count, search.torus_count)
+    metrics = assignment_metrics(
+        graph, assigned, search.layer_count, search.torus_count
+    )
     if metrics["assignment_violations"]:
         raise ValueError(f"invalid shared assignment: {metrics}")
     return (search, assigned), metrics
@@ -157,8 +194,12 @@ def method_metrics(routes, bounds, witness) -> dict[str, Any]:
         result.update(
             cycle_x_seam_edges=sum(bool(route.x_wraps) for route in cycle),
             cycle_y_seam_edges=sum(bool(route.y_wraps) for route in cycle),
-            cycle_reverse_edges=sum(route.points[-1][0] < route.points[0][0] for route in cycle),
-            cycle_same_rank_edges=sum(route.points[-1][0] == route.points[0][0] for route in cycle),
+            cycle_reverse_edges=sum(
+                route.points[-1][0] < route.points[0][0] for route in cycle
+            ),
+            cycle_same_rank_edges=sum(
+                route.points[-1][0] == route.points[0][0] for route in cycle
+            ),
         )
     return result
 
@@ -182,26 +223,40 @@ def periodic_layout(graph, assigned, sub, paths, method, witness, budget):
     def fixed_winding(order, winding, pair, segments, _variable, **options):
         return score(order, winding, pair, segments, set(), **options)
 
-    assign_coordinates, reduce_crossings = pipeline.assign_coordinates, pipeline.reduce_crossings
+    assign_coordinates, reduce_crossings = (
+        pipeline.assign_coordinates,
+        pipeline.reduce_crossings,
+    )
     score = global_sifting._strip_score
     cylinder = method == "cylinder"
     started = perf_counter()
     try:
         with ExitStack() as stack:
             stack.enter_context(time_limit(budget))
-            stack.enter_context(patch.object(pipeline, "assign_layers", return_value=assigned))
-            stack.enter_context(patch.object(pipeline, "insert_dummy_nodes", return_value=sub))
+            stack.enter_context(
+                patch.object(pipeline, "assign_layers", return_value=assigned)
+            )
+            stack.enter_context(
+                patch.object(pipeline, "insert_dummy_nodes", return_value=sub)
+            )
             stack.enter_context(patch.object(pipeline, "reduce_crossings", reduce))
             stack.enter_context(patch.object(pipeline, "assign_coordinates", place))
             if cylinder:
-                stack.enter_context(patch.object(global_sifting, "_strip_score", fixed_winding))
+                stack.enter_context(
+                    patch.object(global_sifting, "_strip_score", fixed_winding)
+                )
             result = cast(
-                PipelineResult, pipeline.run_pipeline(graph, CYLINDER if cylinder else DEFAULT)
+                PipelineResult,
+                pipeline.run_pipeline(graph, CYLINDER if cylinder else DEFAULT),
             )
             stage = "geometry"
-            routes, bounds = torus_routes(paths, sub, result.crossing, result.coordinates)
+            routes, bounds = torus_routes(
+                paths, sub, result.crossing, result.coordinates
+            )
             checks = coordinate_metrics(sub, result.crossing, result.coordinates)
-            if any(value for key, value in checks.items() if key.endswith("violations")):
+            if any(
+                value for key, value in checks.items() if key.endswith("violations")
+            ):
                 raise ValueError(f"invalid coordinates: {checks}")
             if any(b[0] <= a[0] for route in routes for a, b in pairwise(route.points)):
                 raise ValueError("an original edge fails positive lifted x progress")
@@ -213,14 +268,26 @@ def periodic_layout(graph, assigned, sub, paths, method, witness, budget):
                 raise ValueError("a cylinder edge winds vertically")
             metrics = method_metrics(routes, bounds, witness)
             metrics["embedding_crossings"] = count_crossings(sub, result.crossing)
-            metrics.update(status="ok", seam_method=result.seam_method_used, reverse_direction_edges=0,
-                           layout_seconds=result.crossing_time + result.coordinate_time)
-        drawing = (routes, bounds, {node: result.coordinates.positions[node] for node in graph.nodes})
+            metrics.update(
+                status="ok",
+                seam_method=result.seam_method_used,
+                reverse_direction_edges=0,
+                layout_seconds=result.crossing_time + result.coordinate_time,
+            )
+        drawing = (
+            routes,
+            bounds,
+            {node: result.coordinates.positions[node] for node in graph.nodes},
+        )
     except LayoutTimeout:
         metrics = {"status": "layout_timeout", "stop_stage": stage}
         drawing = None
     except ValueError as error:
-        metrics = {"status": "layout_failure", "stop_stage": stage, "detail": str(error)}
+        metrics = {
+            "status": "layout_failure",
+            "stop_stage": stage,
+            "detail": str(error),
+        }
         drawing = None
     metrics.update(coordinate_attempts=attempts, wall_seconds=perf_counter() - started)
     return metrics, drawing
@@ -231,8 +298,12 @@ def evaluate(case, args, index):
     witness = case["witness_cycle"] if case["family"] == "real" else []
     rows, drawings, trace = {}, {}, []
     stored = None
-    common = {"case": case["id"], "family": case["family"], "nodes": case["nodes"],
-              "edges": case["edges"]}
+    common = {
+        "case": case["id"],
+        "family": case["family"],
+        "nodes": case["nodes"],
+        "edges": case["edges"],
+    }
     try:
         stored = acquire_assignment(case, graph, args, trace)
     except GurobiError as error:
@@ -240,7 +311,12 @@ def evaluate(case, args, index):
     else:
         assignment_error = {"status": "no_assignment"}
     if stored is None:
-        rows.update({method: {**assignment_error, "stop_stage": "shared_layering"} for method in PERIODIC_METHODS})
+        rows.update(
+            {
+                method: {**assignment_error, "stop_stage": "shared_layering"}
+                for method in PERIODIC_METHODS
+            }
+        )
     else:
         assigned, ranks = decode_assignment(graph, stored)
         sub = pipeline.insert_dummy_nodes(graph, assigned[1])
@@ -249,17 +325,32 @@ def evaluate(case, args, index):
             raise ValueError("subdivision contains a non-unit span")
         methods = PERIODIC_METHODS if index % 2 == 0 else PERIODIC_METHODS[::-1]
         for method in methods:
-            metrics, drawing = periodic_layout(graph, assigned, sub, paths, method, witness, args.layout_seconds)
-            rows[method] = {**ranks, **subdivision, **metrics,
-                            "search_certified": stored["search_certified"],
-                            "balance_certified": stored["balance_certified"]}
+            metrics, drawing = periodic_layout(
+                graph, assigned, sub, paths, method, witness, args.layout_seconds
+            )
+            rows[method] = {
+                **ranks,
+                **subdivision,
+                **metrics,
+                "search_certified": stored["search_certified"],
+                "balance_certified": stored["balance_certified"],
+            }
             if drawing is not None:
                 drawings[method] = drawing
     if case["family"] == "real":
         metrics, (routes, _) = graphviz(graph, args.dot, 30, measure_geometry=False)
-        positions = {node: point for route in routes for node, point in
-                     zip(route.edge, (route.points[0], route.points[-1]), strict=True)}
-        rows["dot"] = {"status": "ok", **metrics, **method_metrics(routes, None, witness)}
+        positions = {
+            node: point
+            for route in routes
+            for node, point in zip(
+                route.edge, (route.points[0], route.points[-1]), strict=True
+            )
+        }
+        rows["dot"] = {
+            "status": "ok",
+            **metrics,
+            **method_metrics(routes, None, witness),
+        }
         drawings["dot"] = routes, None, positions
     for method, row in rows.items():
         row.update(common, method=method)
@@ -267,15 +358,21 @@ def evaluate(case, args, index):
             row["y_seam_fraction"] = row["y_seam_edges"] / case["edges"]
     previous_crossings = case.get("archived_geometric_crossings")
     if rows["torus"]["status"] == "ok" and previous_crossings is not None:
-        rows["torus"]["archived_delta_crossings"] = rows["torus"]["geometric_crossings"] - previous_crossings
+        rows["torus"]["archived_delta_crossings"] = (
+            rows["torus"]["geometric_crossings"] - previous_crossings
+        )
     return rows, drawings, stored, trace
 
 
 def paired(case, rows):
     cylinder, torus = (rows[m] for m in PERIODIC_METHODS)
     result = {
-        "case": case["id"], "family": case["family"], "nodes": case["nodes"], "edges": case["edges"],
-        "cylinder_status": cylinder["status"], "torus_status": torus["status"],
+        "case": case["id"],
+        "family": case["family"],
+        "nodes": case["nodes"],
+        "edges": case["edges"],
+        "cylinder_status": cylinder["status"],
+        "torus_status": torus["status"],
     }
     if cylinder["status"] == torus["status"] == "ok":
         for key in METRICS:
@@ -283,7 +380,9 @@ def paired(case, rows):
             result[f"torus_{key}"] = torus[key]
             result[f"delta_{key}"] = torus[key] - cylinder[key]
         result["torus_seam_method"] = torus["seam_method"]
-        result["shared_assignment_certified"] = torus["search_certified"] and torus["balance_certified"]
+        result["shared_assignment_certified"] = (
+            torus["search_certified"] and torus["balance_certified"]
+        )
     return result
 
 
@@ -294,35 +393,50 @@ def summarize(pairs):
         deltas = [row["delta_geometric_crossings"] for row in complete]
         changes = Counter((delta > 0) - (delta < 0) for delta in deltas)
         row = {
-            "family": family, "total": len(group), "paired": len(complete),
+            "family": family,
+            "total": len(group),
+            "paired": len(complete),
             "cylinder_completed": sum(r["cylinder_status"] == "ok" for r in group),
             "torus_completed": sum(r["torus_status"] == "ok" for r in group),
             "certified_pairs": sum(r["shared_assignment_certified"] for r in complete),
-            "crossings_decrease": changes[-1], "crossings_equal": changes[0],
+            "crossings_decrease": changes[-1],
+            "crossings_equal": changes[0],
             "crossings_increase": changes[1],
             "torus_legacy": sum(r["torus_seam_method"] == "legacy" for r in complete),
         }
         if complete:
-            row.update({f"median_delta_{key}": median(r[f"delta_{key}"] for r in complete)
-                        for key in METRICS})
+            row.update(
+                {
+                    f"median_delta_{key}": median(r[f"delta_{key}"] for r in complete)
+                    for key in METRICS
+                }
+            )
         yield row
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--case", action="append", help="Only use the named case, repeatable")
-    parser.add_argument("--assignments", type=Path, help="Replay saved ranks without a new solve")
+    parser.add_argument(
+        "--case", action="append", help="Only use the named case, repeatable"
+    )
+    parser.add_argument(
+        "--assignments", type=Path, help="Replay saved ranks without a new solve"
+    )
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--solver-seconds", type=float, default=60)
     parser.add_argument("--layout-seconds", type=float, default=300)
     parser.add_argument("--local-license", action="store_true")
-    parser.add_argument("--warm-start", action="store_true", help="Seed a new square-span solve")
+    parser.add_argument(
+        "--warm-start", action="store_true", help="Seed a new square-span solve"
+    )
     parser.add_argument("--dot", default="dot")
     args = parser.parse_args()
     cases = read_rows(args.inputs)
@@ -341,22 +455,41 @@ def main():
     for case in cases:
         append(args.output / "inputs.jsonl", case)
     dot = run([args.dot, "-V"], check=True, capture_output=True, text=True)
-    write_json(args.output / "settings.json", {
-        "python": platform.python_version(), "platform": platform.platform(),
-        "gurobi": gurobi.version(), "dot": dot.stderr.strip(), "workers": args.workers,
-        "model_limit_seconds": args.solver_seconds, "post_layering_limit_seconds": args.layout_seconds,
-        "license": "local" if args.local_license else "WLS", "solver_threads": 1, "solver_seed": 0,
-        "warm_start": args.warm_start,
-        "torus": asdict(DEFAULT), "cylinder": asdict(CYLINDER),
-    })
+    write_json(
+        args.output / "settings.json",
+        {
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+            "gurobi": gurobi.version(),
+            "dot": dot.stderr.strip(),
+            "workers": args.workers,
+            "model_limit_seconds": args.solver_seconds,
+            "post_layering_limit_seconds": args.layout_seconds,
+            "license": "local" if args.local_license else "WLS",
+            "solver_threads": 1,
+            "solver_seed": 0,
+            "warm_start": args.warm_start,
+            "torus": asdict(DEFAULT),
+            "cylinder": asdict(CYLINDER),
+        },
+    )
     pairs, measurements, drawings = [], [], {}
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(evaluate, case, args, i): case for i, case in enumerate(cases)}
+        futures = {
+            pool.submit(evaluate, case, args, i): case for i, case in enumerate(cases)
+        }
         for future in as_completed(futures):
             case = futures[future]
             rows, panels, assigned, trace = future.result()
-            print(case["id"], {name: row["status"] for name, row in rows.items()}, flush=True)
-            append(args.output / "assignments.jsonl", {"case": case["id"], "assignment": assigned})
+            print(
+                case["id"],
+                {name: row["status"] for name, row in rows.items()},
+                flush=True,
+            )
+            append(
+                args.output / "assignments.jsonl",
+                {"case": case["id"], "assignment": assigned},
+            )
             for row in trace:
                 append(args.output / "solver.jsonl", {"case": case["id"], **row})
             for row in rows.values():
@@ -371,6 +504,7 @@ def main():
     write_csv(args.output / "paired.csv", pairs, lineterminator="\n")
     write_csv(args.output / "summary.csv", list(summarize(pairs)), lineterminator="\n")
     from plot_cylinder_torus_comparison import plot_report
+
     plot_report(args.output, cases, pairs, measurements, drawings)
 
 

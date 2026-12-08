@@ -19,7 +19,9 @@ def vector_parting_costs(groups, fixed, start, end, winding, sign):
     center = 2 * right_w + y - x
     correction = np.abs(x) + np.abs(y) - 2
     for candidate in costs:
-        sums = np.maximum(0, (np.abs(center - 2 * sign * candidate) + correction) // 2).sum(axis=1)
+        sums = np.maximum(
+            0, (np.abs(center - 2 * sign * candidate) + correction) // 2
+        ).sum(axis=1)
         index = 0
         for group in groups:
             end_index = index + len(group)

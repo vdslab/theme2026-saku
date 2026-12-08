@@ -1,4 +1,3 @@
-
 from .. import constants
 from ..validation import is_image_path, is_integer, is_number, is_sequence
 
@@ -54,6 +53,7 @@ def create_torus_context_image(
     canvas = Image.new(
         "RGBA", (width * 2 + gap * 2, height * 2 + gap * 2), tuple(background)
     )
+
     def alpha_value(alpha: float) -> int:
         return round(alpha * opacity)
 

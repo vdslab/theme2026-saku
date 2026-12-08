@@ -50,8 +50,10 @@ def test_binary_search_keeps_query_sequence(threshold, monkeypatch):
     monkeypatch.setattr(search, "solve_fixed_layers", solve_candidate)
     actual = search.find_minimum_configuration(Graph(tuple(range(6)), ()))
     assert (actual.layer_count, actual.torus_count) == (threshold, 1)
-    assert queries == {1: [6, 3, 1], 3: [6, 3, 1, 2],
-                       4: [6, 3, 5, 4], 6: [6, 3, 5, 6]}[threshold]
+    assert (
+        queries
+        == {1: [6, 3, 1], 3: [6, 3, 1, 2], 4: [6, 3, 5, 4], 6: [6, 3, 5, 6]}[threshold]
+    )
 
 
 def test_search_continues_after_time_limit_with_no_candidate(monkeypatch):
@@ -86,7 +88,9 @@ def test_time_limit_with_no_solution_never_reads_variables(local_solver, monkeyp
 
 
 @pytest.mark.parametrize("nodes,edges", CASES)
-def test_layer_search_matches_small_exhaustive_oracle(nodes, edges, local_solver, monkeypatch):
+def test_layer_search_matches_small_exhaustive_oracle(
+    nodes, edges, local_solver, monkeypatch
+):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
     candidates = []
     for height in range(1, len(nodes) + 1):
@@ -104,8 +108,9 @@ def test_balance_preserves_weighted_minimum_spans(method, local_solver, monkeypa
     for module in (diff, diff_square, qp):
         monkeypatch.setattr(module, "create_gurobi_env", local_solver)
     graph = Graph((0, 1, 2), ((0, 1), (1, 2)))
-    result = balance_layers(graph, 0, 5, method,
-                            w={(0, 1): 2.0, (1, 2): 0.5}, lam={(0, 1): 2, (1, 2): 1})
+    result = balance_layers(
+        graph, 0, 5, method, w={(0, 1): 2.0, (1, 2): 0.5}, lam={(0, 1): 2, (1, 2): 1}
+    )
     assert set(result.node_to_layer) == set(graph.nodes)
     assert result.node_to_layer[1] - result.node_to_layer[0] >= 2
     assert result.node_to_layer[2] - result.node_to_layer[1] >= 1
@@ -116,7 +121,9 @@ def test_default_balance_method_is_diff():
     assert constants.DEFAULT_BALANCE_METHOD == "diff"
 
 
-def test_find_minimum_configuration_returns_valid_initial_assignment(local_solver, monkeypatch):
+def test_find_minimum_configuration_returns_valid_initial_assignment(
+    local_solver, monkeypatch
+):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
     graph = Graph((0, 1, 2, 3), ((0, 1), (1, 2), (2, 0), (2, 3)))
     result = find_minimum_configuration(graph)
@@ -127,14 +134,22 @@ def test_find_minimum_configuration_returns_valid_initial_assignment(local_solve
     assert set(initial.torus_flags) == set(graph.edges)
     assert sum(initial.torus_flags.values()) == result.torus_count
     for u, v in graph.edges:
-        span = initial.node_to_layer[v] - initial.node_to_layer[u] + result.layer_count * initial.torus_flags[u, v]
+        span = (
+            initial.node_to_layer[v]
+            - initial.node_to_layer[u]
+            + result.layer_count * initial.torus_flags[u, v]
+        )
         assert 1 <= span < result.layer_count
 
 
-@pytest.mark.parametrize("method,module", [("diff", diff), ("diff_square", diff_square)])
-def test_balance_sets_mip_start_from_initial_assignment(method, module, local_solver, monkeypatch):
+@pytest.mark.parametrize(
+    "method,module", [("diff", diff), ("diff_square", diff_square)]
+)
+def test_balance_sets_mip_start_from_initial_assignment(
+    method, module, local_solver, monkeypatch
+):
     monkeypatch.setattr(module, "create_gurobi_env", local_solver)
-    observed: list[tuple[dict[int, float], dict[tuple[int, int], float]]] = []
+    observed: list[tuple[dict[int, float], dict[tuple[int, ...], float]]] = []
     original_optimize = module.optimize
 
     def capture_start(model):
@@ -145,7 +160,9 @@ def test_balance_sets_mip_start_from_initial_assignment(method, module, local_so
             if var.VarName.startswith("y[")
         }
         t_starts = {
-            tuple(int(part) for part in var.VarName.split("[")[1].rstrip("]").split(",")): var.Start
+            tuple(
+                int(part) for part in var.VarName.split("[")[1].rstrip("]").split(",")
+            ): var.Start
             for var in model.getVars()
             if var.VarName.startswith("t[")
         }
@@ -154,7 +171,9 @@ def test_balance_sets_mip_start_from_initial_assignment(method, module, local_so
 
     monkeypatch.setattr(module, "optimize", capture_start)
     graph = Graph((0, 1, 2), ((0, 1), (1, 2), (2, 0)))
-    initial = LayerAssignmentResult({0: 0, 1: 1, 2: 2}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0)
+    initial = LayerAssignmentResult(
+        {0: 0, 1: 1, 2: 2}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0
+    )
     result = balance_layers(graph, 1, 3, method, initial_assignment=initial)
     assert set(result.node_to_layer) == {0, 1, 2}
     assert len(observed) == 1
@@ -181,12 +200,21 @@ def test_assign_layers_passes_warm_start_to_default_diff(local_solver, monkeypat
     assert starts and all(value != GRB.UNDEFINED for value in starts)
 
 
-@pytest.mark.parametrize("initial", [
-    LayerAssignmentResult({}, {}, 0.0),
-    LayerAssignmentResult({0: 0, 1: 0, 2: 1}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0),
-    LayerAssignmentResult({0: 0, 1: 1, 2: 5}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0),
-])
-def test_balance_ignores_invalid_or_empty_warm_start(initial, local_solver, monkeypatch):
+@pytest.mark.parametrize(
+    "initial",
+    [
+        LayerAssignmentResult({}, {}, 0.0),
+        LayerAssignmentResult(
+            {0: 0, 1: 0, 2: 1}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0
+        ),
+        LayerAssignmentResult(
+            {0: 0, 1: 1, 2: 5}, {(0, 1): False, (1, 2): False, (2, 0): True}, 0.0
+        ),
+    ],
+)
+def test_balance_ignores_invalid_or_empty_warm_start(
+    initial, local_solver, monkeypatch
+):
     monkeypatch.setattr(diff, "create_gurobi_env", local_solver)
     graph = Graph((0, 1, 2), ((0, 1), (1, 2), (2, 0)))
     result = balance_layers(graph, 1, 3, "diff", initial_assignment=initial)

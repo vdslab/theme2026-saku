@@ -20,7 +20,10 @@ def optimize_qp(
 ) -> LayerAssignmentResult:
     if layer_count < 1:
         raise ValueError("layer_count must be positive")
-    with create_gurobi_env() as env, gp.Model(name="Torus_Balance_QP", env=env) as model:
+    with (
+        create_gurobi_env() as env,
+        gp.Model(name="Torus_Balance_QP", env=env) as model,
+    ):
         y, t = add_layer_variables_and_constraints(
             model,
             V,
@@ -40,4 +43,6 @@ def optimize_qp(
         model.setObjective(objective, GRB.MINIMIZE)
         optimize(model)
         ranks, flags = read_assignment(model, V, A, y, t)
-        return LayerAssignmentResult(ranks, flags, model.Runtime, model.Status, model.Runtime)
+        return LayerAssignmentResult(
+            ranks, flags, model.Runtime, model.Status, model.Runtime
+        )

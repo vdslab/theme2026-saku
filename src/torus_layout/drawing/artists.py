@@ -22,7 +22,7 @@ def add_edge_patch(
     *,
     arrow: bool,
     shrink_a: float = 0.0,
-    shrink_b: float = 0.0
+    shrink_b: float = 0.0,
 ) -> None:
     # Shrinking in points can consume a short segment completely. Preserve
     # enough shaft for the arrow, especially next to a periodic boundary.
@@ -97,14 +97,22 @@ def draw_edges(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:
     def draw_periodic_edge(u: Node, v: Node, style: EdgeStyle, horizontal: int) -> None:
         # Keep the full winding: a seam change can produce |psi| > 1.
         segments = periodic_edge_segments(
-            pos[u], pos[v],
-            x_min=x_min, x_max=x_max, y_min=y_min, y_max=y_max,
+            pos[u],
+            pos[v],
+            x_min=x_min,
+            x_max=x_max,
+            y_min=y_min,
+            y_max=y_max,
             horizontal_winding=horizontal,
             vertical_winding=data.winding_numbers.get((u, v), 0),
         )
         for index, (start, end) in enumerate(segments):
             add_edge_patch(
-                ax, start, end, style, edge_width,
+                ax,
+                start,
+                end,
+                style,
+                edge_width,
                 arrow=index == len(segments) - 1 and edge_has_arrow(v),
                 shrink_a=node_shrink(u) if index == 0 else 0.0,
                 shrink_b=node_shrink(v) if index == len(segments) - 1 else 0.0,
@@ -203,10 +211,12 @@ def draw_legend(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:
             style = EDGE_STYLES[key]
             # The shared color indicates the sign, not necessarily one turn.
             if any(abs(value) > 1 for value in data.winding_numbers.values()):
-                style = {
-                    **style,
-                    "label": style["label"].replace("\\psi=+1", "\\psi>0").replace("\\psi=-1", "\\psi<0"),
-                }
+                style = style.copy()
+                style["label"] = (
+                    style["label"]
+                    .replace("\\psi=+1", "\\psi>0")
+                    .replace("\\psi=-1", "\\psi<0")
+                )
             handles.append(legend_handle(style, edge_width))
         if draw_dummy_nodes and dummy_nodes:
             handles.append(

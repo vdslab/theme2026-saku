@@ -19,7 +19,8 @@ def summarize(rows):
         statuses = Counter(case["torus"]["status"] for case in cases)
         deltas = [
             case["torus"]["geometric_crossings"] - case["dot"]["geometric_crossings"]
-            for case in cases if case["torus"]["status"] == case["dot"]["status"] == "ok"
+            for case in cases
+            if case["torus"]["status"] == case["dot"]["status"] == "ok"
         ]
         yield {
             "network": family,

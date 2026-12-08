@@ -47,8 +47,12 @@ def fixed(graph, layers, args):
     started = perf_counter()
     with record_solver(args, trace):
         solved = solve_fixed_layers(list(graph.nodes), list(set(graph.edges)), layers)
-    return {**trace[0], **pair(layers, solved.torus_count),
-            "model_seconds": trace[0]["seconds"], "seconds": perf_counter() - started}
+    return {
+        **trace[0],
+        **pair(layers, solved.torus_count),
+        "model_seconds": trace[0]["seconds"],
+        "seconds": perf_counter() - started,
+    }
 
 
 def search_experiment(graph, args):
@@ -70,29 +74,55 @@ def search_experiment(graph, args):
     predecessor = None
     certified = False
     if result.layer_count is not None:
-        selected = next(s.assignment for s, row in zip(reversed(candidates), reversed(trace), strict=True)
-                        if (row["candidate_layers"], s.torus_count)
-                        == (result.layer_count, result.torus_count))
-        predecessor = next((row for row in trace
-                            if row["candidate_layers"] == result.layer_count - 1), None)
-        certified = (trace[0]["status"] == GRB.OPTIMAL
-                     and trace[0]["wrap_edges"] == result.torus_count
-                     and (result.layer_count == 1 or predecessor is not None
-                          and (predecessor["status"] == GRB.INFEASIBLE
-                               or predecessor.get("bound", -1) > result.torus_count)))
+        selected = next(
+            s.assignment
+            for s, row in zip(reversed(candidates), reversed(trace), strict=True)
+            if (row["candidate_layers"], s.torus_count)
+            == (result.layer_count, result.torus_count)
+        )
+        predecessor = next(
+            (row for row in trace if row["candidate_layers"] == result.layer_count - 1),
+            None,
+        )
+        certified = (
+            trace[0]["status"] == GRB.OPTIMAL
+            and trace[0]["wrap_edges"] == result.torus_count
+            and (
+                result.layer_count == 1
+                or predecessor is not None
+                and (
+                    predecessor["status"] == GRB.INFEASIBLE
+                    or predecessor.get("bound", -1) > result.torus_count
+                )
+            )
+        )
     sweep = []
     if len(graph.nodes) == 10:
-        sweep = [fixed(graph, layers, args) for layers in range(1, len(graph.nodes) + 1)]
+        sweep = [
+            fixed(graph, layers, args) for layers in range(1, len(graph.nodes) + 1)
+        ]
     exhaustive_match = None
     if sweep and all(row["status"] in DECIDED for row in sweep):
-        wraps, layers = min((row["wrap_edges"], row["layers"]) for row in sweep
-                            if row["status"] == GRB.OPTIMAL)
+        wraps, layers = min(
+            (row["wrap_edges"], row["layers"])
+            for row in sweep
+            if row["status"] == GRB.OPTIMAL
+        )
         exhaustive_match = chosen == pair(layers, wraps)
-    return result, selected, {
-        "chosen": chosen, "binary_seconds": result.runtime, "calls": trace,
-        "predecessor": predecessor, "certified": certified,
-        "fixed": fixed_result, "sweep": sweep, "exhaustive_match": exhaustive_match,
-    }
+    return (
+        result,
+        selected,
+        {
+            "chosen": chosen,
+            "binary_seconds": result.runtime,
+            "calls": trace,
+            "predecessor": predecessor,
+            "certified": certified,
+            "fixed": fixed_result,
+            "sweep": sweep,
+            "exhaustive_match": exhaustive_match,
+        },
+    )
 
 
 def drawing_timeout(*_):
@@ -109,20 +139,31 @@ def draw(graph, found, assignment, stats):
         paths, checks = subdivision_metrics(graph, sub)
         if checks["unit_span_violations"]:
             raise ValueError(f"invalid subdivision: {checks}")
-        if len(sub.layers) == found.layer_count and checks["dummy_nodes"] != stats["predicted_dummies"]:
+        if (
+            len(sub.layers) == found.layer_count
+            and checks["dummy_nodes"] != stats["predicted_dummies"]
+        ):
             raise ValueError("dummy count differs from span sum minus input edges")
         metrics = geometry(sub, paths, result.crossing, result.coordinates)
         if metrics["x_seam_edges"] != found.torus_count:
             raise ValueError("left/right crossings differ from assigned wrap count")
-        return {"status": "ok", "layers": len(sub.layers), **checks, **metrics,
-                "embedding_crossings": count_crossings(sub, result.crossing),
-                "subdivision_seconds": result.subdivision_time,
-                "crossing_seconds": result.crossing_time,
-                "coordinate_seconds": result.coordinate_time,
-                "seam_method": result.seam_method_used}, result
+        return {
+            "status": "ok",
+            "layers": len(sub.layers),
+            **checks,
+            **metrics,
+            "embedding_crossings": count_crossings(sub, result.crossing),
+            "subdivision_seconds": result.subdivision_time,
+            "crossing_seconds": result.crossing_time,
+            "coordinate_seconds": result.coordinate_time,
+            "seam_method": result.seam_method_used,
+        }, result
     except Exception as error:
-        return {"status": "timeout" if isinstance(error, TimeoutError) else "error",
-                "error_type": type(error).__name__, "error": str(error)}, None
+        return {
+            "status": "timeout" if isinstance(error, TimeoutError) else "error",
+            "error_type": type(error).__name__,
+            "error": str(error),
+        }, None
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
@@ -137,36 +178,55 @@ def evaluate(graph, found, method, args, assignment=None, certified=False):
         started = perf_counter()
         if assignment is None:
             with record_solver(args, trace):
-                assignment = balance_layers(graph, found.torus_count, found.layer_count, method)
+                assignment = balance_layers(
+                    graph, found.torus_count, found.layer_count, method
+                )
             outcome["balance_seconds"] = perf_counter() - started
         if not assignment.node_to_layer:
             return {**outcome, "status": "no_solution"}, None
-        stats = assignment_metrics(graph, assignment, found.layer_count, found.torus_count)
-        outcome.update(assignment=stats, ranks=list(assignment.node_to_layer.items()),
-                       wrap_edges=[edge for edge, flag in assignment.torus_flags.items() if flag])
+        stats = assignment_metrics(
+            graph, assignment, found.layer_count, found.torus_count
+        )
+        outcome.update(
+            assignment=stats,
+            ranks=list(assignment.node_to_layer.items()),
+            wrap_edges=[edge for edge, flag in assignment.torus_flags.items() if flag],
+        )
         if stats["assignment_violations"]:
             return {**outcome, "status": "invalid_assignment"}, None
         final, result = draw(graph, found, assignment, stats)
         return {**outcome, "status": "ok", "drawing": final}, result
     except Exception as error:
-        return {**outcome, "status": "error", "error_type": type(error).__name__,
-                "error": str(error)}, None
+        return {
+            **outcome,
+            "status": "error",
+            "error_type": type(error).__name__,
+            "error": str(error),
+        }, None
 
 
 def measure(case, args):
     graph = case.graph
     found, selected, audit = search_experiment(graph, args)
     fixed_result = audit["fixed"]
-    fixed_found = LayerSearchResult(fixed_result["layers"], fixed_result["wrap_edges"],
-                                   fixed_result["seconds"], solver_status=fixed_result["status"])
+    fixed_found = LayerSearchResult(
+        fixed_result["layers"],
+        fixed_result["wrap_edges"],
+        fixed_result["seconds"],
+        solver_status=fixed_result["status"],
+    )
     outcomes, drawings = {}, {}
     for method in METHODS:
         use_fixed = method == "fixed_diff_square"
         outcomes[method], drawings[method] = evaluate(
-            graph, fixed_found if use_fixed else found,
-            "diff_square" if use_fixed else method, args,
+            graph,
+            fixed_found if use_fixed else found,
+            "diff_square" if use_fixed else method,
+            args,
             selected if method == "as_found" else None,
-            certified=fixed_result["status"] == GRB.OPTIMAL if use_fixed else audit["certified"],
+            certified=fixed_result["status"] == GRB.OPTIMAL
+            if use_fixed
+            else audit["certified"],
         )
     return {**case.manifest(), "search": audit, "outcomes": outcomes}, drawings
 
@@ -174,10 +234,14 @@ def measure(case, args):
 def search_contrast(row):
     audit = row["search"]
     control, selected = audit["fixed"], audit["chosen"]
-    delta = {"binary_seconds": audit["binary_seconds"] - control["seconds"],
-             "solver_calls": len(audit["calls"]) - 1}
+    delta = {
+        "binary_seconds": audit["binary_seconds"] - control["seconds"],
+        "solver_calls": len(audit["calls"]) - 1,
+    }
     if selected["wrap_edges"] is not None and control["wrap_edges"] is not None:
-        delta.update({key: selected[key] - control[key] for key in ("layers", "wrap_edges")})
+        delta.update(
+            {key: selected[key] - control[key] for key in ("layers", "wrap_edges")}
+        )
     return delta, not (audit["certified"] and control["status"] == GRB.OPTIMAL)
 
 
@@ -189,21 +253,30 @@ def balance_contrast(row, variant, reference, key):
     left, right = a.get(key, {}), b.get(key, {})
     if key == "drawing" and (left.get("status") != "ok" or right.get("status") != "ok"):
         return {}, False
-    delta = {metric: value - right[metric] for metric, value in left.items()
-             if isinstance(value, (float, int))}
-    uncertain = any(not result["search_certified"]
-                    or any(call["status"] != GRB.OPTIMAL for call in result["solver"])
-                    for result in (a, b))
+    delta = {
+        metric: value - right[metric]
+        for metric, value in left.items()
+        if isinstance(value, (float, int))
+    }
+    uncertain = any(
+        not result["search_certified"]
+        or any(call["status"] != GRB.OPTIMAL for call in result["solver"])
+        for result in (a, b)
+    )
     return delta, uncertain
 
 
 def paired_rows(records):
-    comparisons: list[tuple[str, str, str, Callable]] = [("search", "binary", "fixed_sqrt", search_contrast)]
+    comparisons: list[tuple[str, str, str, Callable]] = [
+        ("search", "binary", "fixed_sqrt", search_contrast)
+    ]
     for variant, reference in [
         *((method, "as_found") for method in METHODS[1:5]),
-        ("diff_square", "diff"), ("diff_square", "fixed_diff_square"),
+        ("diff_square", "diff"),
+        ("diff_square", "fixed_diff_square"),
     ]:
         for key in ("assignment", "drawing"):
+
             def compare(row, variant=variant, reference=reference, key=key):
                 return balance_contrast(row, variant, reference, key)
 
@@ -215,13 +288,24 @@ def paired_rows(records):
             for metric in sorted({key for deltas, _ in pairs for key in deltas}):
                 values = [deltas[metric] for deltas, _ in pairs if metric in deltas]
                 low, high = bootstrap(values, 1000)
-                yield {"scope": scope, "stage": stage, "variant": variant, "reference": reference,
-                       "metric": metric, "inputs": len(rows), "pairs": len(values),
-                       "uncertain_pairs": sum(flag for deltas, flag in pairs if metric in deltas),
-                       "median_delta": median(values), "mean_ci_low": low, "mean_ci_high": high,
-                       "decreased": sum(x < -1e-9 for x in values),
-                       "unchanged": sum(abs(x) <= 1e-9 for x in values),
-                       "increased": sum(x > 1e-9 for x in values)}
+                yield {
+                    "scope": scope,
+                    "stage": stage,
+                    "variant": variant,
+                    "reference": reference,
+                    "metric": metric,
+                    "inputs": len(rows),
+                    "pairs": len(values),
+                    "uncertain_pairs": sum(
+                        flag for deltas, flag in pairs if metric in deltas
+                    ),
+                    "median_delta": median(values),
+                    "mean_ci_low": low,
+                    "mean_ci_high": high,
+                    "decreased": sum(x < -1e-9 for x in values),
+                    "unchanged": sum(abs(x) <= 1e-9 for x in values),
+                    "increased": sum(x > 1e-9 for x in values),
+                }
 
 
 def summary(records):
@@ -231,7 +315,9 @@ def summary(records):
         "binary_certified": sum(a["certified"] for a in audits),
         "binary_seconds_median": median(a["binary_seconds"] for a in audits),
         "binary_calls_median": median(len(a["calls"]) for a in audits),
-        "binary_model_status": Counter(call["status"] for a in audits for call in a["calls"]),
+        "binary_model_status": Counter(
+            call["status"] for a in audits for call in a["calls"]
+        ),
         "fixed_model_status": Counter(a["fixed"]["status"] for a in audits),
         "fixed_seconds_median": median(a["fixed"]["seconds"] for a in audits),
         "sweep_cases": sum(bool(a["sweep"]) for a in audits),
@@ -244,9 +330,12 @@ def summary(records):
         times = [row["balance_seconds"] for row in rows if "balance_seconds" in row]
         outcomes[method] = {
             "assignment_status": Counter(row["status"] for row in rows),
-            "drawing_status": Counter(row.get("drawing", {}).get("status", "not_started")
-                                      for row in rows),
-            "model_status": Counter(call["status"] for row in rows for call in row.get("solver", [])),
+            "drawing_status": Counter(
+                row.get("drawing", {}).get("status", "not_started") for row in rows
+            ),
+            "model_status": Counter(
+                call["status"] for row in rows for call in row.get("solver", [])
+            ),
             "balance_seconds_median": median(times) if times else None,
         }
     return {"inputs": len(records), "search": searches, "outcomes": outcomes}
@@ -263,19 +352,32 @@ def main():
     args.local_license = True
     from plot_layering_two_step import plot_examples, plot_search
 
-    settings = {"base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-                "experiment_sha256": {
-                    name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                    for name in ("run_layering_two_step.py", "plot_layering_two_step.py")
-                },
-                "license": "local", "solver_seconds": args.solver_seconds, "solver_seed": 0,
-                "solver_threads": 1, "drawing_seconds": DRAW_SECONDS, "jobs": 1,
-                "gurobi": gurobi.version(), "python": platform.python_version(),
-                "networkx": nx.__version__, "platform": platform.platform(),
-                "smoke": args.smoke, "pipeline": asdict(CONFIG)}
+    settings = {
+        "base_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True
+        ).strip(),
+        "experiment_sha256": {
+            name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+            for name in ("run_layering_two_step.py", "plot_layering_two_step.py")
+        },
+        "license": "local",
+        "solver_seconds": args.solver_seconds,
+        "solver_seed": 0,
+        "solver_threads": 1,
+        "drawing_seconds": DRAW_SECONDS,
+        "jobs": 1,
+        "gurobi": gurobi.version(),
+        "python": platform.python_version(),
+        "networkx": nx.__version__,
+        "platform": platform.platform(),
+        "smoke": args.smoke,
+        "pipeline": asdict(CONFIG),
+    }
     output = args.output
     output.mkdir(parents=True)
-    (output / "settings.json").write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+    (output / "settings.json").write_text(
+        json.dumps(settings, indent=2) + "\n", encoding="utf-8"
+    )
     grid = ((10,), (2,), range(1)) if args.smoke else ((10, 20), (2, 3), range(3))
     records, drawings = [], {}
     with (output / "run.log").open("w", encoding="utf-8") as log:
@@ -286,10 +388,14 @@ def main():
             records.append(row)
             append(output / "measurements.jsonl", row)
             audit = row["search"]
-            statuses = " ".join(f"{m}={r.get('drawing', r)['status']}"
-                                for m, r in row["outcomes"].items())
-            line = (f"{i:02d} {case.id} binary={audit['chosen']} "
-                    f"certified={audit['certified']} {statuses}")
+            statuses = " ".join(
+                f"{m}={r.get('drawing', r)['status']}"
+                for m, r in row["outcomes"].items()
+            )
+            line = (
+                f"{i:02d} {case.id} binary={audit['chosen']} "
+                f"certified={audit['certified']} {statuses}"
+            )
             print(line, flush=True)
             print(line, file=log, flush=True)
     contrasts = list(paired_rows(records))
@@ -299,7 +405,9 @@ def main():
         writer.writerows(contrasts)
     result = {**summary(records), "examples": plot_examples(output, records, drawings)}
     plot_search(output, records)
-    (output / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (output / "summary.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

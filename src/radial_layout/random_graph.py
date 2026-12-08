@@ -6,4 +6,8 @@ from generator.random_oriented_watts_strogatz import (
     generate_watts_strogatz_digraph,
 )
 
-__all__ = ['DEFAULT_NEIGHBOR_COUNT', 'DEFAULT_REWIRING_PROBABILITY', 'generate_watts_strogatz_digraph']
+__all__ = [
+    "DEFAULT_NEIGHBOR_COUNT",
+    "DEFAULT_REWIRING_PROBABILITY",
+    "generate_watts_strogatz_digraph",
+]

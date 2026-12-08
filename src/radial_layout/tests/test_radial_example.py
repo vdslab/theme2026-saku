@@ -21,13 +21,20 @@ def test_radial_pipeline_creates_proper_outward_hierarchy():
     coordinates = assign_coordinates(embedding.order)
 
     node_layers = {
-        node: layer for layer, layer_nodes in hierarchy.layers.items() for node in layer_nodes
+        node: layer
+        for layer, layer_nodes in hierarchy.layers.items()
+        for node in layer_nodes
     }
-    assert all(node_layers[target] == node_layers[source] + 1 for source, target in hierarchy.edges)
+    assert all(
+        node_layers[target] == node_layers[source] + 1
+        for source, target in hierarchy.edges
+    )
     assert set(embedding.winding.values()) <= {-1, 0, 1}
     assert embedding.crossings <= count_crossings(hierarchy.layers, hierarchy.edges)
     assert all(
-        math.isclose(math.hypot(*coordinates.cartesian[node]), coordinates.polar[node][0])
+        math.isclose(
+            math.hypot(*coordinates.cartesian[node]), coordinates.polar[node][0]
+        )
         for node in coordinates.cartesian
     )
 

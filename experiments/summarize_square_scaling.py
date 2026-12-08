@@ -29,8 +29,12 @@ def summarize(rows):
         incumbent = epigraph.get("span_square_sum")
         lower = ceil(bound - 1e-6) if bound is not None else None
         yield {
-            "case": case, "family": setup["family"], "nodes": setup["nodes"], "edges": setup["edges"],
-            "setup_status": setup["status"], "setup_solver_limited": setup["solver_limited"],
+            "case": case,
+            "family": setup["family"],
+            "nodes": setup["nodes"],
+            "edges": setup["edges"],
+            "setup_status": setup["status"],
+            "setup_solver_limited": setup["solver_limited"],
             "linear_status": linear.get("status"),
             "linear_span_square_sum": linear.get("span_square_sum"),
             "quadratic_status": quadratic.get("status"),
@@ -39,7 +43,9 @@ def summarize(rows):
             "epigraph_solve_seconds": epigraph.get("seconds"),
             "epigraph_span_square_sum": incumbent,
             "epigraph_integer_lower_bound": lower,
-            "epigraph_integer_gap": incumbent - lower if incumbent is not None and lower is not None else None,
+            "epigraph_integer_gap": incumbent - lower
+            if incumbent is not None and lower is not None
+            else None,
             "linear_drawing_status": lhs.get("status"),
             "linear_crossings": lhs.get("crossings"),
             "epigraph_drawing_status": rhs.get("status"),
@@ -63,7 +69,9 @@ def main():
     args = parser.parse_args()
     with args.rows.open(encoding="utf-8") as source:
         rows = list(summarize(map(json.loads, source)))
-    with args.rows.with_name("objective_comparison.csv").open("x", newline="", encoding="utf-8") as out:
+    with args.rows.with_name("objective_comparison.csv").open(
+        "x", newline="", encoding="utf-8"
+    ) as out:
         writer = csv.DictWriter(out, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)

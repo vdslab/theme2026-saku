@@ -18,8 +18,11 @@ def find_minimum_configuration(
     target_count = target.torus_count
     if target_count is None:
         return LayerSearchResult(
-            None, None, perf_counter() - started,
-            solver_time=solver_time, solver_status=target.status,
+            None,
+            None,
+            perf_counter() - started,
+            solver_time=solver_time,
+            solver_status=target.status,
         )
 
     best_layers, best = max_layers, target
@@ -34,7 +37,10 @@ def find_minimum_configuration(
         else:
             left = mid + 1
     return LayerSearchResult(
-        best_layers, best.torus_count, perf_counter() - started,
-        solver_time=solver_time, solver_status=best.status,
+        best_layers,
+        best.torus_count,
+        perf_counter() - started,
+        solver_time=solver_time,
+        solver_status=best.status,
         initial_assignment=best.assignment,
     )

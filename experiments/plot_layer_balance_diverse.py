@@ -30,8 +30,11 @@ LABELS = ("Lower with diff_square", "Equal", "Higher with diff_square")
 
 def plot(directory):
     with (directory / "paired.csv").open(encoding="utf-8", newline="") as file:
-        by_group = {(row["group"], row["value"], row["metric"]): row
-                    for row in csv.DictReader(file) if row["subset"] == "available"}
+        by_group = {
+            (row["group"], row["value"], row["metric"]): row
+            for row in csv.DictReader(file)
+            if row["subset"] == "available"
+        }
     figure, axes = plt.subplots(1, 2, figsize=(11, 5.2), sharey=True)
     for axis, (metric, title) in zip(axes, PANELS, strict=True):
         for i, (group, value, _) in enumerate(GROUPS):
@@ -40,15 +43,24 @@ def plot(directory):
             left = 0
             if row:
                 counts = [int(row[field]) for field in ("lower", "equal", "higher")]
-                for count, color, text_color in zip(counts, COLORS, ("white", "#20333D", "white"),
-                                                    strict=True):
+                for count, color, text_color in zip(
+                    counts, COLORS, ("white", "#20333D", "white"), strict=True
+                ):
                     if not count:
                         continue
                     width = count / n
                     axis.barh(i, width, left=left, height=0.63, color=color)
                     if width >= 0.085:
-                        axis.text(left + width / 2, i, str(count), ha="center", va="center",
-                                  fontsize=8, color=text_color, weight="bold")
+                        axis.text(
+                            left + width / 2,
+                            i,
+                            str(count),
+                            ha="center",
+                            va="center",
+                            fontsize=8,
+                            color=text_color,
+                            weight="bold",
+                        )
                     left += width
             axis.text(1.03, i, f"n={n}", va="center", fontsize=8, color="#394950")
         axis.set_xlim(0, 1.185)
@@ -61,10 +73,23 @@ def plot(directory):
         axis.set_title(title, fontsize=12, weight="bold", loc="left")
     axes[0].set_yticks(range(len(GROUPS)), [label for _, _, label in GROUPS])
     axes[0].invert_yaxis()
-    figure.suptitle("What changes when the layer objective is squared?", x=0.205, y=0.97,
-                    ha="left", fontsize=16, weight="bold")
-    figure.legend([Patch(color=color) for color in COLORS], LABELS, loc="lower center",
-                  bbox_to_anchor=(0.53, 0.012), frameon=False, ncol=3, fontsize=9)
+    figure.suptitle(
+        "What changes when the layer objective is squared?",
+        x=0.205,
+        y=0.97,
+        ha="left",
+        fontsize=16,
+        weight="bold",
+    )
+    figure.legend(
+        [Patch(color=color) for color in COLORS],
+        LABELS,
+        loc="lower center",
+        bbox_to_anchor=(0.53, 0.012),
+        frameon=False,
+        ncol=3,
+        fontsize=9,
+    )
     figure.subplots_adjust(left=0.205, right=0.985, top=0.86, bottom=0.14, wspace=0.17)
     figure.savefig(directory / "paired_outcomes.png", dpi=160, facecolor="white")
     plt.close(figure)

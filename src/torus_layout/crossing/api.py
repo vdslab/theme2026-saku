@@ -47,7 +47,9 @@ def reduce_crossings(
     elif sifting_method in ("radial", "parting"):
         winding = compute_winding_numbers(edges, order, graph.layers, layers)
         if sifting_method == "radial":
-            run_radial_sifting(order, winding, layers, edges, rounds, dummy_nodes=graph.dummy_nodes)
+            run_radial_sifting(
+                order, winding, layers, edges, rounds, dummy_nodes=graph.dummy_nodes
+            )
         else:
             run_sifting_with_global_guard(
                 order, winding, layers, edges, rounds, dummy_nodes=graph.dummy_nodes
@@ -57,14 +59,23 @@ def reduce_crossings(
     if algo2:
         postprocess_sifting_rotations(order, winding, layers, edges)
     return _process_boundaries(
-        graph, CrossingResult(order, winding), unwind, optimize_seams,
-        prioritize_internal_seams, seam_method=seam_method,
+        graph,
+        CrossingResult(order, winding),
+        unwind,
+        optimize_seams,
+        prioritize_internal_seams,
+        seam_method=seam_method,
     )
 
 
 def _process_boundaries(
-    graph: SubdividedGraph, embedding: CrossingResult, unwind: bool, optimize_seams: bool,
-    prioritize_internal_seams: bool, *, seam_method: SeamMethod = constants.DEFAULT_SEAM_METHOD,
+    graph: SubdividedGraph,
+    embedding: CrossingResult,
+    unwind: bool,
+    optimize_seams: bool,
+    prioritize_internal_seams: bool,
+    *,
+    seam_method: SeamMethod = constants.DEFAULT_SEAM_METHOD,
 ) -> CrossingResult:
     if seam_method == "joint" and unwind and optimize_seams:
         joint_result = optimize_joint_seam(graph, embedding)
@@ -86,16 +97,27 @@ def _process_boundaries(
         # A different cut can expose a common turn that was hidden beforehand.
         # Compare the new fallback before/after DP; retain the better result.
         inner_only = unwind_levels(graph, embedding, include_non_inner=False)
-        cut_first = result if inner_only == early_unwind else optimize_seam(
-            graph, inner_only, prioritize_internal=prioritize_internal_seams,
+        cut_first = (
+            result
+            if inner_only == early_unwind
+            else optimize_seam(
+                graph,
+                inner_only,
+                prioritize_internal=prioritize_internal_seams,
+            )
         )
         late_unwind = unwind_levels(graph, cut_first)
         candidate = (
-            optimize_seam(graph, late_unwind, prioritize_internal=prioritize_internal_seams)
-            if late_unwind != cut_first else cut_first
+            optimize_seam(
+                graph, late_unwind, prioritize_internal=prioritize_internal_seams
+            )
+            if late_unwind != cut_first
+            else cut_first
         )
         if seam_score(graph, candidate, prioritize_internal_seams) < seam_score(
-            graph, result, prioritize_internal_seams,
+            graph,
+            result,
+            prioritize_internal_seams,
         ):
             result = candidate
     return result

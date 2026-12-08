@@ -23,7 +23,9 @@ class UnsplitBlockOrderError(ValueError):
 
 
 def _block_constraints(
-    order: Layers, block_of: dict[Node, Node], period: int | None,
+    order: Layers,
+    block_of: dict[Node, Node],
+    period: int | None,
 ) -> BlockConstraints | None:
     # Work in units of min_gap, with the same rank bounds as the BK projection.
     predecessors: dict[Node, set[Node]] = defaultdict(set)
@@ -53,7 +55,9 @@ def _block_constraints(
         for block in sequence:
             for successor in successors[block]:
                 earliest[successor] = max(earliest[successor], earliest[block] + 1)
-        period = max((earliest[block] + trailing[block] for block in sequence), default=1)
+        period = max(
+            (earliest[block] + trailing[block] for block in sequence), default=1
+        )
     latest = {block: period - distance for block, distance in trailing.items()}
     for block in reversed(sequence):
         for successor in successors[block]:
@@ -120,16 +124,23 @@ def place_dummy_blocks(
     coordinates: dict[Node, float] = {}
     for block in constraints.order:
         values = targets[block]
-        lower = max([constraints.lower[block]] + [
-            coordinates[other] + 1 for other in constraints.predecessors[block]
-        ])
-        coordinates[block] = min(constraints.latest[block], max(lower, sum(values) / len(values)))
+        lower = max(
+            [constraints.lower[block]]
+            + [coordinates[other] + 1 for other in constraints.predecessors[block]]
+        )
+        coordinates[block] = min(
+            constraints.latest[block], max(lower, sum(values) / len(values))
+        )
 
     # For wide periods the renderer's cut can fall inside the rank bounds.
     # Translate all blocks together to keep every coordinate in the drawing.
-    y_min, y_max = vertical_bounds(constraints.period, max(map(len, graph.layers.values())))
+    y_min, y_max = vertical_bounds(
+        constraints.period, max(map(len, graph.layers.values()))
+    )
     lower, upper = min(coordinates.values()), max(coordinates.values())
-    shift = (y_min + y_max - lower - upper) / 2 if lower <= y_min or upper >= y_max else 0.0
+    shift = (
+        (y_min + y_max - lower - upper) / 2 if lower <= y_min or upper >= y_max else 0.0
+    )
     return {
         node: (x, (coordinates[block_of[node]] + shift) * min_gap)
         for node, (x, _) in initial.items()

@@ -6,7 +6,9 @@ from collections.abc import Hashable, Iterable
 
 def topological_adjacency(
     nodes: Iterable[Hashable], edges: Iterable[tuple[Hashable, Hashable]]
-) -> tuple[list[Hashable], dict[Hashable, list[Hashable]], dict[Hashable, list[Hashable]]]:
+) -> tuple[
+    list[Hashable], dict[Hashable, list[Hashable]], dict[Hashable, list[Hashable]]
+]:
     """Preserve input order and edge occurrences; reject cycles and unknown nodes."""
     node_list = tuple(dict.fromkeys(nodes))
     successors = {node: [] for node in node_list}
@@ -39,5 +41,7 @@ def longest_path_layers(
     order, _, predecessors = topological_adjacency(nodes, edges)
     ranks: dict[Hashable, int] = {}
     for node in order:
-        ranks[node] = max((ranks[parent] + 1 for parent in predecessors[node]), default=0)
+        ranks[node] = max(
+            (ranks[parent] + 1 for parent in predecessors[node]), default=0
+        )
     return ranks

@@ -22,9 +22,7 @@ def assign_within_layer_coordinates(
 ) -> dict[Node, float]:
     """平面向けの Brandes--Köpf アルゴリズムで座標を割り当てる。"""
 
-    node_order = {
-        layer: tuple(nodes) for layer, nodes in sorted(layers.items())
-    }
+    node_order = {layer: tuple(nodes) for layer, nodes in sorted(layers.items())}
     edge_list = tuple(edges)
     node_to_layer = validate_proper_hierarchy(node_order, edge_list)
     dummy_set = set(dummy_nodes)
@@ -50,7 +48,10 @@ def assign_within_layer_coordinates(
                 align_with_predecessors,
             )
             coordinates = _horizontal_compaction(
-                oriented_order, root, separation, compact_globally=compact_globally,
+                oriented_order,
+                root,
+                separation,
+                compact_globally=compact_globally,
             )
             if not left_to_right:
                 coordinates = {
@@ -72,9 +73,7 @@ def _mark_inner_segment_conflicts(
     """内部区間と交差する非内部区間を記録する（タイプ1の衝突）。"""
 
     position = {
-        node: index
-        for nodes in layers.values()
-        for index, node in enumerate(nodes)
+        node: index for nodes in layers.values() for index, node in enumerate(nodes)
     }
     by_boundary: dict[int, list[Edge]] = defaultdict(list)
     for edge in edges:
@@ -145,20 +144,14 @@ def _vertical_alignment(
 
     layer_ids = sorted(layers)
     scanned_layers = (
-        layer_ids[1:]
-        if align_with_predecessors
-        else list(reversed(layer_ids[:-1]))
+        layer_ids[1:] if align_with_predecessors else list(reversed(layer_ids[:-1]))
     )
 
     for layer in scanned_layers:
         last_aligned_position = -1
         for node in layers[layer]:
             for neighbor in _median_neighbors(neighbors.get(node, [])):
-                edge = (
-                    (neighbor, node)
-                    if align_with_predecessors
-                    else (node, neighbor)
-                )
+                edge = (neighbor, node) if align_with_predecessors else (node, neighbor)
                 if (
                     align[node] == node
                     and edge not in conflicts
@@ -217,17 +210,22 @@ def _horizontal_compaction(
     coordinates = {}
     for block in nx.topological_sort(blocks):
         coordinates[block] = max(
-            (coordinates[pred] + data["gap"] for pred, data in blocks.pred[block].items()
-             if compact_globally or class_id[pred] == class_id[block]),
+            (
+                coordinates[pred] + data["gap"]
+                for pred, data in blocks.pred[block].items()
+                if compact_globally or class_id[pred] == class_id[block]
+            ),
             default=0.0,
         )
 
     for index, members in enumerate(classes):
         shift = min(
-            (coordinates[right] - coordinates[left] - data["gap"]
-             for left in members
-             for right, data in blocks[left].items()
-             if class_id[right] != index),
+            (
+                coordinates[right] - coordinates[left] - data["gap"]
+                for left in members
+                for right, data in blocks[left].items()
+                if class_id[right] != index
+            ),
             default=0.0,
         )
         for block in members:
@@ -252,14 +250,8 @@ def _align_to_narrowest(
     for assignment, left_to_right, (lower, upper, _) in zip(
         assignments, horizontal_directions, bounds
     ):
-        shift = (
-            reference_lower - lower
-            if left_to_right
-            else reference_upper - upper
-        )
-        aligned.append(
-            {node: value + shift for node, value in assignment.items()}
-        )
+        shift = reference_lower - lower if left_to_right else reference_upper - upper
+        aligned.append({node: value + shift for node, value in assignment.items()})
     return aligned
 
 
@@ -269,7 +261,6 @@ def _average_median(
     if not assignments:
         return {}
     return {
-        node: sum(sorted(assignment[node] for assignment in assignments)[1:3])
-        / 2.0
+        node: sum(sorted(assignment[node] for assignment in assignments)[1:3]) / 2.0
         for node in assignments[0]
     }

@@ -116,6 +116,9 @@ def optimize_barycenter(
         if total_change < threshold:
             break
     return LayerAssignmentResult(
-        y_val, t_val, initial.runtime + perf_counter() - start_time,
-        initial.solver_status, initial.solver_time,
+        y_val,
+        t_val,
+        initial.runtime + perf_counter() - start_time,
+        initial.solver_status,
+        initial.solver_time,
     )

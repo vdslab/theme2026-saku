@@ -54,7 +54,9 @@ def draw_radial_graph(
     if save_path is not None:
         output = Path(save_path)
         output.parent.mkdir(parents=True, exist_ok=True)
-        figure.savefig(output, dpi=constants.DPI, bbox_inches="tight", facecolor="white")
+        figure.savefig(
+            output, dpi=constants.DPI, bbox_inches="tight", facecolor="white"
+        )
     if show:
         plt.show()
     plt.close(figure)
@@ -83,11 +85,21 @@ def create_radial_figure(
         (math.dist(positions[u], positions[v]) for u, v in combinations(nodes, 2)),
         default=math.inf,
     )
-    marker_clearance = (math.sqrt(constants.NODE_SIZE) + constants.NODE_EDGE_WIDTH) / 0.8
+    marker_clearance = (
+        math.sqrt(constants.NODE_SIZE) + constants.NODE_EDGE_WIDTH
+    ) / 0.8
     if figsize is None:
-        space_for_nodes = 2 * limit / nearest * marker_clearance / 72 if nearest else math.inf
-        side = min(constants.FIGURE_MAX_SIDE,
-                   max(constants.FIGURE_MIN_SIDE, outer_radius * constants.FIGURE_RADIUS_SCALE, space_for_nodes))
+        space_for_nodes = (
+            2 * limit / nearest * marker_clearance / 72 if nearest else math.inf
+        )
+        side = min(
+            constants.FIGURE_MAX_SIDE,
+            max(
+                constants.FIGURE_MIN_SIDE,
+                outer_radius * constants.FIGURE_RADIUS_SCALE,
+                space_for_nodes,
+            ),
+        )
         figsize = (side, side)
     figure, axis = plt.subplots(figsize=figsize)
     axis.set_xlim(-limit, limit)
@@ -97,7 +109,9 @@ def create_radial_figure(
     figure.tight_layout()
     axis.apply_aspect()
     points_per_unit = (axis.get_window_extent().width / (2 * limit)) * 72 / figure.dpi
-    marker_scale = min(1.0, nearest * points_per_unit / marker_clearance) if nearest else 1.0
+    marker_scale = (
+        min(1.0, nearest * points_per_unit / marker_clearance) if nearest else 1.0
+    )
 
     for ring_number, (_, radius) in enumerate(sorted(radii.items()), start=1):
         if radius == 0:
@@ -118,16 +132,30 @@ def create_radial_figure(
             axis.text(
                 (radius - 0.19) * math.cos(label_angle),
                 (radius - 0.19) * math.sin(label_angle),
-                str(ring_number), fontfamily="serif", ha="center", va="center",
-                zorder=1, gid="radial-ring-label",
+                str(ring_number),
+                fontfamily="serif",
+                ha="center",
+                va="center",
+                zorder=1,
+                gid="radial-ring-label",
             )
     if paper_style:
         ray_end = outer_radius + constants.DRAWING_MARGIN * 0.6
-        axis.add_patch(FancyArrowPatch(
-            (0, 0), (ray_end * math.cos(ray_angle), ray_end * math.sin(ray_angle)),
-            arrowstyle="->", mutation_scale=12, shrinkA=0, shrinkB=0,
-            linewidth=1, linestyle="--", color="#222222", zorder=0.5, gid="radial-ray",
-        ))
+        axis.add_patch(
+            FancyArrowPatch(
+                (0, 0),
+                (ray_end * math.cos(ray_angle), ray_end * math.sin(ray_angle)),
+                arrowstyle="->",
+                mutation_scale=12,
+                shrinkA=0,
+                shrinkB=0,
+                linewidth=1,
+                linestyle="--",
+                color="#222222",
+                zorder=0.5,
+                gid="radial-ray",
+            )
+        )
 
     steps_by_segment = _sampling_steps(polar_positions, winding, quality=quality)
     for original_edge in original_edges:
@@ -136,7 +164,9 @@ def create_radial_figure(
             if original_edge in reversed_edges
             else original_edge
         )
-        sampled = _sample_chain(chains[layout_edge], polar_positions, winding, steps_by_segment)
+        sampled = _sample_chain(
+            chains[layout_edge], polar_positions, winding, steps_by_segment
+        )
         if original_edge in reversed_edges:
             sampled.reverse()
         _draw_sampled_edge(
@@ -196,11 +226,15 @@ def _sample_chain(
             angle = angle_start + ratio * delta
             sampled.append((radius * math.cos(angle), radius * math.sin(angle)))
         # Use the original polar endpoint so adjoining segments meet exactly.
-        sampled.append((radius_end * math.cos(angle_end), radius_end * math.sin(angle_end)))
+        sampled.append(
+            (radius_end * math.cos(angle_end), radius_end * math.sin(angle_end))
+        )
     return sampled
 
 
-def _sampling_steps(polar_positions, winding, *, quality: float = constants.CURVE_SAMPLES_PER_TURN):
+def _sampling_steps(
+    polar_positions, winding, *, quality: float = constants.CURVE_SAMPLES_PER_TURN
+):
     if not math.isfinite(quality) or quality <= 0:
         raise ValueError("curve quality must be finite and positive")
     steps_by_segment = {}
@@ -220,15 +254,21 @@ def _sampling_steps(polar_positions, winding, *, quality: float = constants.CURV
             math.floor(radial_level * span**2 / 2) + 1,
         )
         steps = steps_by_segment[u, v]
-        bands[inner, outer].append(((u, v), start, end + math.tau * offset, span / steps))
+        bands[inner, outer].append(
+            ((u, v), start, end + math.tau * offset, span / steps)
+        )
     for segments in bands.values():
         coupled = nx.Graph()
-        for (a, a_start, a_end, a_step), (b, b_start, b_end, b_step) in combinations(segments, 2):
+        for (a, a_start, a_end, a_step), (b, b_start, b_end, b_step) in combinations(
+            segments, 2
+        ):
             lower, upper = sorted((a_start - b_start, a_end - b_end))
             # Both the true angle and the chord angle lie between its sample
             # endpoints. A pair outside this error bound cannot change order.
             error = a_step + b_step
-            if math.ceil((lower - error) / math.tau) <= math.floor((upper + error) / math.tau):
+            if math.ceil((lower - error) / math.tau) <= math.floor(
+                (upper + error) / math.tau
+            ):
                 coupled.add_edge(a, b)
         # Use matching radii only for spirals that can affect one another.
         # Between matched samples, two outward chords can cross at most once.
@@ -249,8 +289,13 @@ class _EdgeEnd(ConnectionStyle.Arc3):
         self.marker_scale = marker_scale
 
     def connect(self, posA, posB):
-        distance = (2 * (constants.ARROW_SHRINK + constants.ARROW_SCALE)
-                    * self.marker_scale * self.axis.figure.dpi / 72)
+        distance = (
+            2
+            * (constants.ARROW_SHRINK + constants.ARROW_SCALE)
+            * self.marker_scale
+            * self.axis.figure.dpi
+            / 72
+        )
         transform = self.axis.transData
         for index in range(len(self.points) - 2, 0, -1):
             if math.dist(transform.transform(self.points[index]), posB) >= distance:
@@ -261,13 +306,24 @@ class _EdgeEnd(ConnectionStyle.Arc3):
         return PlotPath(ends, [PlotPath.MOVETO] + [PlotPath.LINETO] * (len(ends) - 1))
 
 
-def _draw_sampled_edge(axis, points: Sequence[Point], *, reversed_edge: bool, marker_scale: float) -> None:
+def _draw_sampled_edge(
+    axis, points: Sequence[Point], *, reversed_edge: bool, marker_scale: float
+) -> None:
     if len(points) < 2:
         return
     color = constants.REVERSED_EDGE_COLOR if reversed_edge else constants.EDGE_COLOR
-    linestyle = constants.REVERSED_EDGE_LINESTYLE if reversed_edge else constants.EDGE_LINESTYLE
+    linestyle = (
+        constants.REVERSED_EDGE_LINESTYLE if reversed_edge else constants.EDGE_LINESTYLE
+    )
     xs, ys = zip(*points)
-    line, = axis.plot(xs, ys, color=color, linestyle=linestyle, linewidth=constants.EDGE_WIDTH, zorder=1)
+    (line,) = axis.plot(
+        xs,
+        ys,
+        color=color,
+        linestyle=linestyle,
+        linewidth=constants.EDGE_WIDTH,
+        zorder=1,
+    )
     line.get_path().should_simplify = False
     axis.add_patch(
         FancyArrowPatch(
@@ -284,4 +340,3 @@ def _draw_sampled_edge(axis, points: Sequence[Point], *, reversed_edge: bool, ma
             zorder=2,
         )
     )
-

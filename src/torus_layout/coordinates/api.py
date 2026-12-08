@@ -134,8 +134,11 @@ def assign_coordinates(
     (proper layered edges only).
     """
     if method not in (
-        "brandes_koepf", "brandes_koepf_blocks", "brandes_koepf_blocks_unsplit",
-        "torus_qp", "torus_lp",
+        "brandes_koepf",
+        "brandes_koepf_blocks",
+        "brandes_koepf_blocks_unsplit",
+        "torus_qp",
+        "torus_lp",
     ):
         raise ValueError(f"unknown coordinate method: {method!r}")
     validate_min_gap(min_gap)
@@ -145,17 +148,29 @@ def assign_coordinates(
 
         order = complete_order(crossing.order, graph.layers, sorted(graph.layers))
         block_of, constraints = prepare_dummy_blocks(
-            graph, order, crossing.winding_numbers, split=method == "brandes_koepf_blocks",
+            graph,
+            order,
+            crossing.winding_numbers,
+            split=method == "brandes_koepf_blocks",
         )
         period = constraints.period * min_gap
         initial = compute_positions(
-            order, graph.layers, list(graph.graph.edges), graph.torus_flags,
-            crossing.winding_numbers, min_gap, graph.original_nodes, period=period,
+            order,
+            graph.layers,
+            list(graph.graph.edges),
+            graph.torus_flags,
+            crossing.winding_numbers,
+            min_gap,
+            graph.original_nodes,
+            period=period,
             project_periodic=False,
         )
         positions = place_dummy_blocks(
-            graph, initial, min_gap,
-            block_of, constraints,
+            graph,
+            initial,
+            min_gap,
+            block_of,
+            constraints,
         )
     elif method == "brandes_koepf":
         positions = compute_positions(

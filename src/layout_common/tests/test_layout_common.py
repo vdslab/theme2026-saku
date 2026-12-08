@@ -1,6 +1,5 @@
 """Contracts shared by layouts, and deliberate differences between them."""
 
-
 import networkx as nx
 import pytest
 
@@ -57,7 +56,13 @@ def test_longest_paths_distinguish_source_and_sink_alignment():
     nodes = (0, 1, 2, 3, 4)
     edges = ((0, 1), (1, 2), (0, 3))
     assert longest_path_layers(nodes, edges) == {0: 0, 4: 0, 1: 1, 3: 1, 2: 2}
-    assert radial_layers(nodes, edges, method="longest-path") == {0: 0, 1: 1, 2: 2, 3: 2, 4: 2}
+    assert radial_layers(nodes, edges, method="longest-path") == {
+        0: 0,
+        1: 1,
+        2: 2,
+        3: 2,
+        4: 2,
+    }
     assert radial_layers(nodes, edges) == {0: 0, 1: 1, 3: 1, 2: 2, 4: 2}
 
 
@@ -79,6 +84,8 @@ def test_graph_generators_keep_distinct_orientation_policies():
     nodes, random_edges = generate_watts_strogatz_digraph(10, 7, rewiring_probability=0)
     torus_nodes, clockwise_edges = generate_watts_strogatz_graph(10, p=0, seed=7)
     assert tuple(torus_nodes) == nodes
-    assert {frozenset(e) for e in random_edges} == {frozenset(e) for e in clockwise_edges}
+    assert {frozenset(e) for e in random_edges} == {
+        frozenset(e) for e in clockwise_edges
+    }
     assert all((v - u) % 10 <= (u - v) % 10 for u, v in clockwise_edges)
     assert set(random_edges) != set(clockwise_edges)

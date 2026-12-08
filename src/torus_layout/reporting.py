@@ -12,8 +12,12 @@ def count_radial_crossings(
 
 
 def print_phase_times(
-    step1_time: float, step2_time: float, crossing_time: float, coordinate_time: float,
-    *, subdivision_time: float = 0.0,
+    step1_time: float,
+    step2_time: float,
+    crossing_time: float,
+    coordinate_time: float,
+    *,
+    subdivision_time: float = 0.0,
 ) -> None:
     """描画前に各処理フェーズの実行時間をまとめて表示する。"""
     total = step1_time + step2_time + subdivision_time + crossing_time + coordinate_time
@@ -81,7 +85,7 @@ def print_crossing_details(
 
 
 def boundary_metrics(graph: SubdividedGraph, winding: Winding) -> dict[str, int]:
-    metrics = {}
+    metrics: dict[str, int] = {}
     for axis in ("x", "y"):
         offsets = graph.torus_flags if axis == "x" else winding
         events = [abs(offsets.get(edge, 0)) for edge in graph.graph.edges]
@@ -130,11 +134,15 @@ def report_pipeline(result: PipelineResult) -> None:
         print(f"  層調整の求解時間（内訳）: {result.assignment.solver_time:.5f}秒")
     if result.assignment.solver_status is not None:
         print(f"  層調整のソルバーステータス: {result.assignment.solver_status}")
-    print(f"  分割後: {len(edges)}線分、最大層幅 {max(map(len, graph.layers.values()))}")
+    print(
+        f"  分割後: {len(edges)}線分、最大層幅 {max(map(len, graph.layers.values()))}"
+    )
     metrics = boundary_metrics(graph, crossing.winding_numbers)
     for axis, label in (("x", "左右"), ("y", "上下")):
-        print(f"  {label}境界: {metrics.get(f'{axis}_seam_edges', '不明')}元辺、"
-              f"{metrics[f'{axis}_seam_segments']}線分、{metrics[f'{axis}_seam_events']}通過")
+        print(
+            f"  {label}境界: {metrics.get(f'{axis}_seam_edges', '不明')}元辺、"
+            f"{metrics[f'{axis}_seam_segments']}線分、{metrics[f'{axis}_seam_events']}通過"
+        )
     print_drawing_summary(
         len(result.original_graph.nodes),
         len(original_edges),

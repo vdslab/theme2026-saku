@@ -54,8 +54,12 @@ def ws_pair(nodes, density, seed):
             break
     else:
         raise ValueError("could not generate a cyclic random orientation")
-    metadata = {"rewiring": p, "neighbors": density * 2, "skeleton_attempts": skeleton_attempt,
-                "orientation_attempts": direction_attempt}
+    metadata = {
+        "rewiring": p,
+        "neighbors": density * 2,
+        "skeleton_attempts": skeleton_attempt,
+        "orientation_attempts": direction_attempt,
+    }
     return ring, random_edges, metadata
 
 
@@ -66,17 +70,21 @@ def non_ws(family, nodes, count, seed):
     blocks = dict.fromkeys(nodes, 0)
     if family == "scc_chain":
         block_count = (2, 6)[seed % 2]
-        groups = [nodes[i * n // block_count:(i + 1) * n // block_count]
-                  for i in range(block_count)]
+        groups = [
+            nodes[i * n // block_count : (i + 1) * n // block_count]
+            for i in range(block_count)
+        ]
         blocks = {node: i for i, group in enumerate(groups) for node in group}
         edges = [edge for group in groups for edge in cycle_arcs(group)]
-        edges.extend((rng.choice(left), rng.choice(right))
-                     for left, right in zip(groups, groups[1:]))
+        edges.extend(
+            (rng.choice(left), rng.choice(right))
+            for left, right in zip(groups, groups[1:])
+        )
         known = max(groups, key=len)
     elif family == "planted_cycle":
-        known = nodes[:round(n * (0.60, 0.85, 1.0)[seed % 3])]
+        known = nodes[: round(n * (0.60, 0.85, 1.0)[seed % 3])]
         edges = cycle_arcs(known)
-        for v in nodes[len(known):]:
+        for v in nodes[len(known) :]:
             u = rng.randrange(v)
             edges.append((u, v) if rng.randrange(2) else (v, u))
     else:
@@ -85,8 +93,11 @@ def non_ws(family, nodes, count, seed):
             u = rng.randrange(v)
             edges.append((u, v) if rng.randrange(2) else (v, u))
     present = set(edges)
-    candidates = [(u, v) for u, v in permutations(nodes, 2)
-                  if (u, v) not in present and blocks[u] <= blocks[v]]
+    candidates = [
+        (u, v)
+        for u, v in permutations(nodes, 2)
+        if (u, v) not in present and blocks[u] <= blocks[v]
+    ]
     for attempt in range(1, 1001):
         sample = edges + rng.sample(candidates, count - len(edges))
         if known or has_cycle(nodes, sample):
@@ -108,7 +119,11 @@ def witnessed_cycle(graph, seed, known):
         for start in starts:
             if start in visited:
                 continue
-            path, stack, index = [start], [iter(rng.sample(children[start], len(children[start])))], {start: 0}
+            path, stack, index = (
+                [start],
+                [iter(rng.sample(children[start], len(children[start])))],
+                {start: 0},
+            )
             visited.add(start)
             while stack:
                 v = next(stack[-1], None)
@@ -117,7 +132,7 @@ def witnessed_cycle(graph, seed, known):
                     stack.pop()
                 elif v in index:
                     if len(path) - index[v] > len(best):
-                        best = path[index[v]:]
+                        best = path[index[v] :]
                 elif v not in visited:
                     visited.add(v)
                     index[v] = len(path)
@@ -135,18 +150,28 @@ def manifest(cohort, family, n, density, seed, edges, known, metadata):
     edges = [(labels[u], labels[v]) for u, v in edges]
     rng.shuffle(edges)
     graph = directed(nodes, edges)
-    assert nx.is_weakly_connected(graph) and len(set(edges)) == len(edges) == density * n
+    assert (
+        nx.is_weakly_connected(graph) and len(set(edges)) == len(edges) == density * n
+    )
     known = [labels[u] for u in known]
     witness = witnessed_cycle(graph, seed, known)
     scc_sizes = sorted(map(len, nx.strongly_connected_components(graph)), reverse=True)
     name = f"{cohort}-{family}-{n}-{density}-{seed}"
     case = Case(name, family, seed, Graph(tuple(nodes), tuple(edges)))
     facts = case.manifest()
-    return {**facts, **metadata, "cohort": cohort, "edges_per_node": density,
-            "scc_sizes": scc_sizes, "witness_cycle": witness, "witness_length": len(witness),
-            "planted_length": len(known), "clustering": nx.average_clustering(graph.to_undirected()),
-            "ablation": cohort == "smoke" or
-            (cohort == "explore" and n <= 50 and density == 2 and seed in (0, 7))}
+    return {
+        **facts,
+        **metadata,
+        "cohort": cohort,
+        "edges_per_node": density,
+        "scc_sizes": scc_sizes,
+        "witness_cycle": witness,
+        "witness_length": len(witness),
+        "planted_length": len(known),
+        "clustering": nx.average_clustering(graph.to_undirected()),
+        "ablation": cohort == "smoke"
+        or (cohort == "explore" and n <= 50 and density == 2 and seed in (0, 7)),
+    }
 
 
 def build_cases(cohorts):
@@ -159,7 +184,15 @@ def build_cases(cohorts):
                     ring, oriented, ws = ws_pair(nodes, density, seed)
                     for family in FAMILIES:
                         if family.startswith("ws_"):
-                            edges, known, metadata = (ring if family == "ws_ring" else oriented), [], ws
+                            edges, known, metadata = (
+                                (ring if family == "ws_ring" else oriented),
+                                [],
+                                ws,
+                            )
                         else:
-                            edges, known, metadata = non_ws(family, nodes, density * n, seed)
-                        yield manifest(cohort, family, n, density, seed, edges, known, metadata)
+                            edges, known, metadata = non_ws(
+                                family, nodes, density * n, seed
+                            )
+                        yield manifest(
+                            cohort, family, n, density, seed, edges, known, metadata
+                        )

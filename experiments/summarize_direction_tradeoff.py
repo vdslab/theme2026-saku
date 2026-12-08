@@ -8,8 +8,12 @@ from pathlib import Path
 from statistics import median
 
 
-DIFFERENCES = ("geometric_crossings", "bends", "overlapping_edge_pairs",
-               "length_per_frame_diagonal")
+DIFFERENCES = (
+    "geometric_crossings",
+    "bends",
+    "overlapping_edge_pairs",
+    "length_per_frame_diagonal",
+)
 
 
 def summarize(rows):
@@ -21,8 +25,11 @@ def summarize(rows):
     for (family, _), variants in cases.items():
         by_family[family].append(variants)
     for family, cases in sorted(by_family.items()):
-        pairs = [(case["torus"], case["dot"]) for case in cases
-                 if case["torus"]["status"] == case["dot"]["status"] == "ok"]
+        pairs = [
+            (case["torus"], case["dot"])
+            for case in cases
+            if case["torus"]["status"] == case["dot"]["status"] == "ok"
+        ]
         result = {"family": family, "attempted": len(cases), "pairs": len(pairs)}
         if pairs:
             for metric in DIFFERENCES:
@@ -30,15 +37,24 @@ def summarize(rows):
                 result[f"{metric}_median_delta"] = median(delta)
                 result[f"{metric}_fewer"] = sum(d < 0 for d in delta)
                 result[f"{metric}_more"] = sum(d > 0 for d in delta)
-            result.update({
-                "torus_reverse_edges_total": sum(torus["reverse_direction_edges"] for torus, _ in pairs),
-                "dot_reverse_fraction_median": median(dot["reverse_direction_edges"] / dot["edges"]
-                                                     for _, dot in pairs),
-                "torus_x_seam_edge_fraction_median": median(torus["x_seam_edges"] / torus["edges"]
-                                                          for torus, _ in pairs),
-                "torus_either_seam_edge_fraction_median": median(torus["either_seam_edges"] / torus["edges"]
-                                                               for torus, _ in pairs),
-            })
+            result.update(
+                {
+                    "torus_reverse_edges_total": sum(
+                        torus["reverse_direction_edges"] for torus, _ in pairs
+                    ),
+                    "dot_reverse_fraction_median": median(
+                        dot["reverse_direction_edges"] / dot["edges"]
+                        for _, dot in pairs
+                    ),
+                    "torus_x_seam_edge_fraction_median": median(
+                        torus["x_seam_edges"] / torus["edges"] for torus, _ in pairs
+                    ),
+                    "torus_either_seam_edge_fraction_median": median(
+                        torus["either_seam_edges"] / torus["edges"]
+                        for torus, _ in pairs
+                    ),
+                }
+            )
         yield result
 
 

@@ -105,17 +105,25 @@ def insert_dummy_nodes(
     assignment: LayerAssignmentResult,
     *,
     layers: Layers | None = None,
-    w: Weights | None = None
+    w: Weights | None = None,
 ) -> SubdividedGraph:
     """明示した空レイヤーも保持する。省略時は階層割当から導出する。"""
     layer_map = assignment.layers if layers is None else layers
     segment_counts: list[int] = []
     nodes, edges, divided_layers, flags, weights = _insert_dummy_node(
-        list(graph.nodes), list(graph.edges), layer_map, assignment.torus_flags, w,
+        list(graph.nodes),
+        list(graph.edges),
+        layer_map,
+        assignment.torus_flags,
+        w,
         segment_counts=segment_counts,
     )
     return SubdividedGraph(
-        Graph(tuple(nodes), tuple(edges)), divided_layers, flags, weights, graph.nodes,
+        Graph(tuple(nodes), tuple(edges)),
+        divided_layers,
+        flags,
+        weights,
+        graph.nodes,
         tuple(segment_counts),
     )
 
@@ -137,7 +145,7 @@ def build_dummy_blocks(graph: SubdividedGraph) -> list[tuple[Node, ...]]:
     if following.keys() != dummy or incoming.keys() != dummy:
         raise ValueError("dummy blocks require complete dummy paths")
 
-    blocks = [(node,) for node in graph.original_nodes]
+    blocks: list[tuple[Node, ...]] = [(node,) for node in graph.original_nodes]
     for head in graph.graph.nodes:
         if head not in dummy or incoming[head] in dummy:
             continue

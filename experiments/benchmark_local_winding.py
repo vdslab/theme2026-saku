@@ -28,15 +28,23 @@ def benchmark_strips(vector=False):
         winding: Winding = {edge: rng.choice((-1, 0, 1)) for edge in segments}
         winding.update({(-u - 1, -u - 2): 0 for u in range(8000)})
         args = order, winding, (0, 1), segments, variable
-        options = {"baseline": {}, "local": {"local_winding": True},
-                   "integer": {"integer_scoring": True}}
+        options = {
+            "baseline": {},
+            "local": {"local_winding": True},
+            "integer": {"integer_scoring": True},
+        }
         if vector:
             from torus_study.vector_sifting import vector_parting_costs
 
-            options["vector"] = {"integer_scoring": True, "bulk_costs": vector_parting_costs}
+            options["vector"] = {
+                "integer_scoring": True,
+                "bulk_costs": vector_parting_costs,
+            }
         expected = _strip_score(*args, moving=variable)
-        assert all(_strip_score(*args, moving=variable, **kwargs) == expected
-                   for kwargs in options.values())
+        assert all(
+            _strip_score(*args, moving=variable, **kwargs) == expected
+            for kwargs in options.values()
+        )
 
         times = {name: [] for name in options}
         names = list(options)
@@ -47,11 +55,21 @@ def benchmark_strips(vector=False):
                 for _ in range(40):
                     _strip_score(*args, moving=variable, **options[name])
                 times[name].append((perf_counter() - start) / 40)
-        print(json.dumps({
-            "width": width, "segment_count": len(segments), "winding_entries": len(winding),
-            "repeats": 9, "calls_per_repeat": 40,
-            **{f"{name}_median_seconds": median(values) for name, values in times.items()},
-        }))
+        print(
+            json.dumps(
+                {
+                    "width": width,
+                    "segment_count": len(segments),
+                    "winding_entries": len(winding),
+                    "repeats": 9,
+                    "calls_per_repeat": 40,
+                    **{
+                        f"{name}_median_seconds": median(values)
+                        for name, values in times.items()
+                    },
+                }
+            )
+        )
 
 
 def check_fixed_ranks(vector=False):
@@ -76,28 +94,47 @@ def check_fixed_ranks(vector=False):
         layers = sorted(sub.layers)
         initial = initial_orders(sub.layers, layers, list(sub.graph.edges))[0]
         outcomes = []
-        configs: tuple[SiftingOptions, ...] = ({}, {"sparse_candidates": True, "integer_scoring": True})
+        configs: tuple[SiftingOptions, ...] = (
+            {},
+            {"sparse_candidates": True, "integer_scoring": True},
+        )
         if vector:
             from torus_study.vector_sifting import vector_parting_costs
+
             vector_options: SiftingOptions = {
-                "sparse_candidates": True, "integer_scoring": True, "cache_strip_scores": True,
+                "sparse_candidates": True,
+                "integer_scoring": True,
+                "cache_strip_scores": True,
             }
             configs += (vector_options,)
         for index, settings in enumerate(configs):
-            context = nullcontext() if index != 2 else patch.object(
-                global_sifting, "_strip_score",
-                partial(global_sifting._strip_score, bulk_costs=vector_parting_costs),
+            context = (
+                nullcontext()
+                if index != 2
+                else patch.object(
+                    global_sifting,
+                    "_strip_score",
+                    partial(
+                        global_sifting._strip_score, bulk_costs=vector_parting_costs
+                    ),
+                )
             )
             with context:
                 start = perf_counter()
                 result = global_sifting.sift_blocks(sub, initial, layers, 5, **settings)
                 outcomes.append((result, perf_counter() - start))
         assert all(outcomes[0][0] == result for result, _ in outcomes[1:])
-        print(json.dumps({
-            "case": trial.case.id, "equal_orders_and_windings": True,
-            "baseline_seconds": outcomes[0][1], "integer_sparse_seconds": outcomes[1][1],
-            **({"vector_cached_seconds": outcomes[2][1]} if vector else {}),
-        }))
+        print(
+            json.dumps(
+                {
+                    "case": trial.case.id,
+                    "equal_orders_and_windings": True,
+                    "baseline_seconds": outcomes[0][1],
+                    "integer_sparse_seconds": outcomes[1][1],
+                    **({"vector_cached_seconds": outcomes[2][1]} if vector else {}),
+                }
+            )
+        )
 
 
 def main():

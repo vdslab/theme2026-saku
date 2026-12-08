@@ -19,7 +19,9 @@ def profile(row):
     edges = tuple(map(tuple, row["graph"]["edges"]))
     ranks = dict(zip(nodes, row["specified_ranks"], strict=True))
     flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
-    proper = insert_dummy_nodes(Graph(nodes, edges), LayerAssignmentResult(ranks, flags, 0))
+    proper = insert_dummy_nodes(
+        Graph(nodes, edges), LayerAssignmentResult(ranks, flags, 0)
+    )
     if proper.dummy_nodes:
         raise ValueError(f"Expected unit spans in {row['id']}")
     layers = sorted(proper.layers)
@@ -32,8 +34,9 @@ def profile(row):
         return False
 
     profiler = cProfile.Profile()
-    actual = profiler.runcall(global_sifting.sift_blocks, proper, order, layers, 1,
-                              should_stop=count_check)
+    actual = profiler.runcall(
+        global_sifting.sift_blocks, proper, order, layers, 1, should_stop=count_check
+    )
     if actual != global_sifting.sift_blocks(proper, order, layers, 1):
         raise ValueError(f"Profiling changed the result for {row['id']}")
     stats = Stats(profiler).stats  # pyright: ignore[reportAttributeAccessIssue]
@@ -41,7 +44,9 @@ def profile(row):
     candidate_limit = sum(width * width for width in widths.values())
     candidates = checks - len(nodes)
     if not 0 <= candidates <= candidate_limit:
-        raise ValueError(f"Candidate count outside singleton-block bound for {row['id']}")
+        raise ValueError(
+            f"Candidate count outside singleton-block bound for {row['id']}"
+        )
 
     def calls(function):
         code = function.__code__
@@ -50,8 +55,11 @@ def profile(row):
     # In a full single pass, each singleton block contributes one check.
     # Every remaining check corresponds to a candidate about to be scored.
     return {
-        "case": row["id"], "seed": row["seed"], "condition": row["width_condition"],
-        "blocks": len(nodes), "candidates": candidates,
+        "case": row["id"],
+        "seed": row["seed"],
+        "condition": row["width_condition"],
+        "blocks": len(nodes),
+        "candidates": candidates,
         "candidate_limit": candidate_limit,
         "strip_scores": calls(global_sifting._strip_score),
         "edge_pair_tests": calls(crossings_between_edges),

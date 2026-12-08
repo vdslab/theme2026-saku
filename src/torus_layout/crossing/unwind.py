@@ -62,7 +62,9 @@ def unwind_levels(
         if include_non_inner and pair not in minimum:
             # Subtracting m makes precisely the segments with winding m zero.
             # Prefer no change on a tie, then the smallest absolute shift.
-            minimum[pair] = min(values, key=lambda value: (-values[value], abs(value), value))
+            minimum[pair] = min(
+                values, key=lambda value: (-values[value], abs(value), value)
+            )
     if not any(minimum.values()):
         return crossing
     winding = dict(crossing.winding_numbers)

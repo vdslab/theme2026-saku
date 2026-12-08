@@ -6,7 +6,10 @@ from ...models import Edge, Node, Flags
 
 
 def has_assignment(model: gp.Model) -> bool:
-    return model.Status in (GRB.OPTIMAL, GRB.TIME_LIMIT, GRB.SUBOPTIMAL) and model.SolCount > 0
+    return (
+        model.Status in (GRB.OPTIMAL, GRB.TIME_LIMIT, GRB.SUBOPTIMAL)
+        and model.SolCount > 0
+    )
 
 
 def read_assignment(

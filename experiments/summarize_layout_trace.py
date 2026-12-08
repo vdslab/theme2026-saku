@@ -10,11 +10,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rows", type=Path)
     args = parser.parse_args()
-    fields: tuple[str, ...] = ("case", "variant", "status", "nodes", "edges", "step", "phase",
-              "complete", "seconds", "seam_method", "segments", "dummy_nodes")
-    with args.rows.open(encoding="utf-8") as source, args.rows.with_name("layout_stages.csv").open(
-        "x", encoding="utf-8", newline=""
-    ) as target:
+    fields: tuple[str, ...] = (
+        "case",
+        "variant",
+        "status",
+        "nodes",
+        "edges",
+        "step",
+        "phase",
+        "complete",
+        "seconds",
+        "seam_method",
+        "segments",
+        "dummy_nodes",
+    )
+    with (
+        args.rows.open(encoding="utf-8") as source,
+        args.rows.with_name("layout_stages.csv").open(
+            "x", encoding="utf-8", newline=""
+        ) as target,
+    ):
         writer: csv.DictWriter[str] = csv.DictWriter(target, fieldnames=fields)
         writer.writeheader()
         for line in source:

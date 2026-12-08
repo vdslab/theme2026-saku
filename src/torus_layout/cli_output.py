@@ -61,7 +61,9 @@ def save_outputs(
         "original_edges": len(graph.edges),
         "subdivided_nodes": len(result.subdivided.graph.nodes),
         "segments": len(result.subdivided.graph.edges),
-        "max_proper_layer_size": max(map(len, result.subdivided.layers.values()), default=0),
+        "max_proper_layer_size": max(
+            map(len, result.subdivided.layers.values()), default=0
+        ),
         **boundary_metrics(result.subdivided, result.crossing.winding_numbers),
         "layers": len(result.crossing.order),
         "seam_segments": comparison.after_seams,

@@ -33,8 +33,15 @@ def torus_routes(chains, graph, crossing, coordinates):
     width, height = len(graph.layers), coordinates.period
     ymin, ymax = vertical_bounds(height, max(map(len, graph.layers.values())))
     bounds = (-0.5, ymin, width, height)
-    validate_positions(coordinates.positions, graph.layers, graph.graph.edges,
-                       -0.5, width - 0.5, ymin, ymax)
+    validate_positions(
+        coordinates.positions,
+        graph.layers,
+        graph.graph.edges,
+        -0.5,
+        width - 0.5,
+        ymin,
+        ymax,
+    )
     routes = []
     for edge, chain in chains.items():
         points = [coordinates.positions[chain[0]]]
@@ -45,16 +52,37 @@ def torus_routes(chains, graph, crossing, coordinates):
             wx.append(horizontal)
             wy.append(vertical)
             start, end = coordinates.positions[u], coordinates.positions[v]
-            pieces.extend(periodic_edge_segments(
-                start, end, x_min=-0.5, x_max=width - 0.5, y_min=ymin,
-                y_max=ymax, horizontal_winding=horizontal,
-                vertical_winding=vertical,
-            ))
+            pieces.extend(
+                periodic_edge_segments(
+                    start,
+                    end,
+                    x_min=-0.5,
+                    x_max=width - 0.5,
+                    y_min=ymin,
+                    y_max=ymax,
+                    horizontal_winding=horizontal,
+                    vertical_winding=vertical,
+                )
+            )
             dx, dy = displacement(start, end)
-            points.append((points[-1][0] + dx + horizontal * width,
-                           points[-1][1] + dy + vertical * height))
-        routes.append(Route(edge, points, pieces, points, sum(wx), sum(map(abs, wy)),
-                            sum(bool(v) for v in wx), sum(bool(v) for v in wy)))
+            points.append(
+                (
+                    points[-1][0] + dx + horizontal * width,
+                    points[-1][1] + dy + vertical * height,
+                )
+            )
+        routes.append(
+            Route(
+                edge,
+                points,
+                pieces,
+                points,
+                sum(wx),
+                sum(map(abs, wy)),
+                sum(bool(v) for v in wx),
+                sum(bool(v) for v in wy),
+            )
+        )
     return routes, bounds
 
 
@@ -72,7 +100,9 @@ def turns(points):
         left, right = displacement(a, b), displacement(b, c)
         if min(math.hypot(*left), math.hypot(*right)) <= EPS:
             continue
-        angle = math.atan2(abs(cross(left, right)), math.fsum(x*y for x, y in zip(left, right)))
+        angle = math.atan2(
+            abs(cross(left, right)), math.fsum(x * y for x, y in zip(left, right))
+        )
         count += angle > math.radians(1)
     return count
 
@@ -106,8 +136,11 @@ def hit(a, b, c, d):
 
 
 def rays(point, *ends):
-    return [math.atan2(y, x) % math.tau for x, y in
-            (displacement(point, end) for end in ends) if math.hypot(x, y) > EPS]
+    return [
+        math.atan2(y, x) % math.tau
+        for x, y in (displacement(point, end) for end in ends)
+        if math.hypot(x, y) > EPS
+    ]
 
 
 def alternate(left, right):
@@ -124,9 +157,10 @@ def alternate(left, right):
     if len(left) != 2 or len(right) != 2:
         return False
     order = sorted([(a, 0) for a in left] + [(a, 1) for a in right])
-    return all(order[i-1][1] != side and
-               (angle - order[i-1][0]) % math.tau > EPS
-               for i, (angle, side) in enumerate(order))
+    return all(
+        order[i - 1][1] != side and (angle - order[i - 1][0]) % math.tau > EPS
+        for i, (angle, side) in enumerate(order)
+    )
 
 
 def crossing_metrics(routes, bounds, *, multiplicities=None):
@@ -154,8 +188,17 @@ def crossing_metrics(routes, bounds, *, multiplicities=None):
                 continue
             endpoints[point_key(a)][route.edge].update(rays(a, b))
             endpoints[point_key(b)][route.edge].update(rays(b, a))
-            segments.append((min(a[0], b[0]), max(a[0], b[0]),
-                             min(a[1], b[1]), max(a[1], b[1]), route.edge, a, b))
+            segments.append(
+                (
+                    min(a[0], b[0]),
+                    max(a[0], b[0]),
+                    min(a[1], b[1]),
+                    max(a[1], b[1]),
+                    route.edge,
+                    a,
+                    b,
+                )
+            )
     for point, edges in endpoints.items():
         if len(edges) > 1:
             events[point].update(edges)
@@ -174,17 +217,24 @@ def crossing_metrics(routes, bounds, *, multiplicities=None):
                 contributions = events[key]
                 contributions[edge].update(endpoints.get(key, {}).get(edge, ()))
                 contributions[edge].update(rays(point, a, b))
-                contributions[other_edge].update(endpoints.get(key, {}).get(other_edge, ()))
+                contributions[other_edge].update(
+                    endpoints.get(key, {}).get(other_edge, ())
+                )
                 contributions[other_edge].update(rays(point, c, d))
         active.append(segment)
     pairs, crossings, touches, centerline_crossings = set(), 0, 0, 0
     route_endpoints = {
         route.edge: {point_key(route.pieces[0][0]), point_key(route.pieces[-1][-1])}
-        for route in routes if route.pieces
+        for route in routes
+        if route.pieces
     }
     for point, contributions in events.items():
         for (edge, a), (other, b) in combinations(contributions.items(), 2):
-            if point in route_endpoints[edge] and point in route_endpoints[other] and set(edge) & set(other):
+            if (
+                point in route_endpoints[edge]
+                and point in route_endpoints[other]
+                and set(edge) & set(other)
+            ):
                 continue
             weight = copies.get(edge, 1) * copies.get(other, 1)
             if alternate(a, b):
@@ -199,8 +249,10 @@ def crossing_metrics(routes, bounds, *, multiplicities=None):
 
     shared_pairs = sum(count * (count - 1) // 2 for count in copies.values())
     result = {
-        "geometric_crossings": crossings, "crossing_edge_pairs": original_pair_count(pairs),
-        "contact_events": touches, "overlapping_edge_pairs": original_pair_count(overlaps) + shared_pairs,
+        "geometric_crossings": crossings,
+        "crossing_edge_pairs": original_pair_count(pairs),
+        "contact_events": touches,
+        "overlapping_edge_pairs": original_pair_count(overlaps) + shared_pairs,
     }
     if multiplicities is not None:
         result["geometric_crossings_on_layout_edges"] = centerline_crossings
@@ -208,15 +260,19 @@ def crossing_metrics(routes, bounds, *, multiplicities=None):
 
 
 def route_metrics(routes, bounds=None, *, bends=True, geometry=True):
-    lengths = [sum(math.dist(a, b) for a, b in zip(route.points, route.points[1:]))
-               for route in routes]
+    lengths = [
+        sum(math.dist(a, b) for a, b in zip(route.points, route.points[1:]))
+        for route in routes
+    ]
     points = [point for route in routes for pair in route.pieces for point in pair]
     width = (max(x for x, _ in points) - min(x for x, _ in points)) if points else 0
     height = (max(y for _, y in points) - min(y for _, y in points)) if points else 0
     result = {
-        "total_edge_length": sum(lengths), "max_edge_length": max(lengths, default=0),
+        "total_edge_length": sum(lengths),
+        "max_edge_length": max(lengths, default=0),
         "centerline_bbox_area": width * height,
-        "centerline_bbox_width": width, "centerline_bbox_height": height,
+        "centerline_bbox_width": width,
+        "centerline_bbox_height": height,
         "x_seam_edges": sum(bool(r.x_wraps) for r in routes),
         "y_seam_edges": sum(bool(r.y_wraps) for r in routes),
         "either_seam_edges": sum(bool(r.x_wraps or r.y_wraps) for r in routes),

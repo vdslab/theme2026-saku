@@ -5,7 +5,11 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import PathCollection
 
 from radial_layout import (
-    DummyNode, assign_coordinates, count_crossings, insert_dummy_nodes, reduce_crossings,
+    DummyNode,
+    assign_coordinates,
+    count_crossings,
+    insert_dummy_nodes,
+    reduce_crossings,
 )
 from radial_layout.crossing_reduction import Edge, Node, RadialEmbedding, rotate_level
 from radial_layout.drawing import PolarPoint, _sample_chain, create_radial_figure
@@ -26,15 +30,19 @@ def test_clockwise_rotation_preserves_both_boundaries():
 
 def test_unwinding_and_compaction_align_long_edge_inner_segments():
     hierarchy = insert_dummy_nodes(
-        (0, 1, 2, 3, 4, 5), ((0, 4), (0, 5), (1, 2), (2, 3), (3, 4)),
+        (0, 1, 2, 3, 4, 5),
+        ((0, 4), (0, 5), (1, 2), (2, 3), (3, 4)),
         {0: 0, 1: 0, 2: 1, 3: 2, 4: 3, 5: 3},
     )
     winding = dict.fromkeys(hierarchy.edges, 0)
     inner = [edge for edge in hierarchy.edges if set(edge) <= hierarchy.dummy_nodes]
     for edge in inner:
         winding[edge] = 3
-    embedding = RadialEmbedding(hierarchy.layers, winding,
-                                count_crossings(hierarchy.layers, hierarchy.edges, winding))
+    embedding = RadialEmbedding(
+        hierarchy.layers,
+        winding,
+        count_crossings(hierarchy.layers, hierarchy.edges, winding),
+    )
     coords = assign_coordinates(embedding)
     assert coords.radii[0] == coords.radii[1] / 3
     for u, v in inner:
@@ -52,7 +60,9 @@ def test_sifting_optimizes_explicit_edge_offsets():
 
 
 def test_center_edges_are_straight_even_when_offset_was_nonzero():
-    embedding = RadialEmbedding({0: ("center",), 1: ("a", "b")}, {("center", "a"): 1}, 0)
+    embedding = RadialEmbedding(
+        {0: ("center",), 1: ("a", "b")}, {("center", "a"): 1}, 0
+    )
     coords = assign_coordinates(embedding)
     points = _sample_chain(("center", "a"), coords.polar, coords.winding)
     x, y = coords.cartesian["a"]
@@ -78,7 +88,9 @@ def test_center_spokes_have_zero_offset_after_coordinate_assignment():
     embedding = reduce_crossings(layers, edges)
     coordinates = assign_coordinates(embedding)
     assert all(coordinates.winding[edge] == 0 for edge in spokes)
-    assert embedding.crossings == count_crossings(embedding.order, edges, embedding.winding)
+    assert embedding.crossings == count_crossings(
+        embedding.order, edges, embedding.winding
+    )
 
 
 def test_reordered_dummy_chains_keep_sifting_result_drawable():
@@ -105,13 +117,20 @@ def test_crowded_ring_markers_fit_a_fixed_canvas():
     nodes = tuple(range(30))
     coords = assign_coordinates({0: nodes})
     fig = create_radial_figure(
-        nodes, (), coords.cartesian, coords.polar, coords.radii, {}, {}, frozenset(),
+        nodes,
+        (),
+        coords.cartesian,
+        coords.polar,
+        coords.radii,
+        {},
+        {},
+        frozenset(),
         figsize=(4, 4),
     )
     try:
         fig.canvas.draw()
-        axis, = fig.axes
-        marker_collection, = axis.collections
+        (axis,) = fig.axes
+        (marker_collection,) = axis.collections
         markers = cast(PathCollection, marker_collection)
         centers = axis.transData.transform([coords.cartesian[n] for n in nodes])
         neighbor_distance = min(math.dist(p, q) for p, q in zip(centers, centers[1:]))

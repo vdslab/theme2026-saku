@@ -64,7 +64,7 @@ def time_limit(seconds: float):
 
 def _peak_rss_mib() -> float:
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return rss / (1024 ** 2 if sys.platform == "darwin" else 1024)
+    return rss / (1024**2 if sys.platform == "darwin" else 1024)
 
 
 def _has_directed_cycle(nodes: list[int], edges: list[tuple[int, int]]) -> bool:
@@ -74,7 +74,9 @@ def _has_directed_cycle(nodes: list[int], edges: list[tuple[int, int]]) -> bool:
     return not nx.is_directed_acyclic_graph(g)
 
 
-def _shuffle_graph(nodes: list[int], edges: list[tuple[int, int]], rng: Random) -> Graph:
+def _shuffle_graph(
+    nodes: list[int], edges: list[tuple[int, int]], rng: Random
+) -> Graph:
     labels = nodes.copy()
     rng.shuffle(labels)
     relabeled = [(labels[u], labels[v]) for u, v in edges]
@@ -99,13 +101,15 @@ def _make_graph(family: str, n: int, density: int, seed: int) -> Graph:
             attempt += 1
     elif family == "scc_chain":
         rng = Random(seed)
-        blocks = [nodes[i:i + 5] for i in range(0, n, 5)]
+        blocks = [nodes[i : i + 5] for i in range(0, n, 5)]
         bidx = {u: idx for idx, b in enumerate(blocks) for u in b}
         edges = [(u, b[(i + 1) % len(b)]) for b in blocks for i, u in enumerate(b)]
         edges += [(l[-1], r[0]) for l, r in zip(blocks, blocks[1:])]
         present = set(edges)
         candidates = [
-            (u, v) for u in nodes for v in nodes
+            (u, v)
+            for u in nodes
+            for v in nodes
             if u != v and (u, v) not in present and bidx[u] <= bidx[v]
         ]
         edges += rng.sample(candidates, m - len(edges))
@@ -116,7 +120,9 @@ def _make_graph(family: str, n: int, density: int, seed: int) -> Graph:
             edges = [(rng.randrange(v), v) for v in nodes[1:]]
             edges = [(u, v) if rng.randrange(2) else (v, u) for u, v in edges]
             present = set(edges)
-            candidates = [(u, v) for u in nodes for v in nodes if u != v and (u, v) not in present]
+            candidates = [
+                (u, v) for u in nodes for v in nodes if u != v and (u, v) not in present
+            ]
             edges += rng.sample(candidates, m - len(edges))
             if _has_directed_cycle(nodes, edges):
                 break
@@ -125,7 +131,9 @@ def _make_graph(family: str, n: int, density: int, seed: int) -> Graph:
         rng = Random(seed)
         edges = [(rng.randrange(v), v) for v in nodes[1:]]
         present = set(edges)
-        candidates = [(u, v) for u in nodes for v in nodes if u < v and (u, v) not in present]
+        candidates = [
+            (u, v) for u in nodes for v in nodes if u < v and (u, v) not in present
+        ]
         edges += rng.sample(candidates, m - len(edges))
     return _shuffle_graph(nodes, edges, Random(seed * 37 + hash(family) % 997))
 
@@ -145,15 +153,20 @@ def generate_cases(smoke: bool) -> list[dict]:
             for seed in seeds:
                 for family in FAMILIES:
                     graph = _make_graph(family, n, density, seed)
-                    cases.append({
-                        "id": f"{family}-{n}-{density}-{seed}",
-                        "family": family,
-                        "nodes": n,
-                        "density": density,
-                        "edges": len(graph.edges),
-                        "seed": seed,
-                        "graph": {"nodes": list(graph.nodes), "edges": [list(e) for e in graph.edges]},
-                    })
+                    cases.append(
+                        {
+                            "id": f"{family}-{n}-{density}-{seed}",
+                            "family": family,
+                            "nodes": n,
+                            "density": density,
+                            "edges": len(graph.edges),
+                            "seed": seed,
+                            "graph": {
+                                "nodes": list(graph.nodes),
+                                "edges": [list(e) for e in graph.edges],
+                            },
+                        }
+                    )
     return cases
 
 
@@ -176,8 +189,17 @@ def _trace_solver(solve_seconds: float, *, local_license: bool):
         yield
 
 
-def measure_case(case: dict, solve_seconds: float, case_seconds: float, dot_exec: str, *, local_license: bool) -> dict:
-    graph = Graph(tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"])))
+def measure_case(
+    case: dict,
+    solve_seconds: float,
+    case_seconds: float,
+    dot_exec: str,
+    *,
+    local_license: bool,
+) -> dict:
+    graph = Graph(
+        tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"]))
+    )
     row = {
         "case_id": case["id"],
         "family": case["family"],
@@ -234,17 +256,31 @@ def measure_case(case: dict, solve_seconds: float, case_seconds: float, dot_exec
     try:
         with ExitStack() as stack:
             stack.enter_context(time_limit(case_seconds))
-            stack.enter_context(_trace_solver(solve_seconds, local_license=local_license))
-            stack.enter_context(patch.object(layering_router, "find_minimum_configuration", wrap_search))
-            stack.enter_context(patch.object(layering_router, "balance_layers", wrap_balance))
+            stack.enter_context(
+                _trace_solver(solve_seconds, local_license=local_license)
+            )
+            stack.enter_context(
+                patch.object(layering_router, "find_minimum_configuration", wrap_search)
+            )
+            stack.enter_context(
+                patch.object(layering_router, "balance_layers", wrap_balance)
+            )
             stack.enter_context(patch.object(pipeline, "insert_dummy_nodes", wrap_sub))
             stack.enter_context(patch.object(pipeline, "reduce_crossings", wrap_cross))
-            stack.enter_context(patch.object(crossing_api, "_process_boundaries", wrap_seam))
-            stack.enter_context(patch.object(pipeline, "assign_coordinates", wrap_coord))
+            stack.enter_context(
+                patch.object(crossing_api, "_process_boundaries", wrap_seam)
+            )
+            stack.enter_context(
+                patch.object(pipeline, "assign_coordinates", wrap_coord)
+            )
             result = pipeline.run_pipeline(graph, PipelineConfig())
         wall = perf_counter() - started
         if result is None:
-            row.update(torus_status="no_solution", stop_stage=current_stage, total_torus_seconds=wall)
+            row.update(
+                torus_status="no_solution",
+                stop_stage=current_stage,
+                total_torus_seconds=wall,
+            )
         else:
             _, sub_stats = subdivision_metrics(graph, result.subdivided)
             sifting_sec = max(0.0, result.crossing_time - seam_dp_total)
@@ -253,10 +289,14 @@ def measure_case(case: dict, solve_seconds: float, case_seconds: float, dot_exec
                 stop_stage="completed",
                 seam_method_used=result.seam_method_used,
                 model_layers=result.search.layer_count,
-                used_layers=len({result.assignment.node_to_layer[u] for u in graph.nodes}),
+                used_layers=len(
+                    {result.assignment.node_to_layer[u] for u in graph.nodes}
+                ),
                 dummy_nodes=sub_stats["dummy_nodes"],
                 segments=len(result.subdivided.graph.edges),
-                max_layer_width=max(len(nodes) for nodes in result.subdivided.layers.values()),
+                max_layer_width=max(
+                    len(nodes) for nodes in result.subdivided.layers.values()
+                ),
                 search_seconds=round(result.search.runtime, 6),
                 balance_seconds=round(max(0.0, result.balance_time), 6),
                 subdivision_seconds=round(result.subdivision_time, 6),
@@ -266,11 +306,25 @@ def measure_case(case: dict, solve_seconds: float, case_seconds: float, dot_exec
                 total_torus_seconds=round(wall, 6),
             )
     except CaseTimeout:
-        row.update(torus_status="timeout", stop_stage=current_stage, total_torus_seconds=round(perf_counter() - started, 6))
+        row.update(
+            torus_status="timeout",
+            stop_stage=current_stage,
+            total_torus_seconds=round(perf_counter() - started, 6),
+        )
     except GurobiError as exc:
-        row.update(torus_status="solver_error", stop_stage=current_stage, detail=str(exc), total_torus_seconds=round(perf_counter() - started, 6))
+        row.update(
+            torus_status="solver_error",
+            stop_stage=current_stage,
+            detail=str(exc),
+            total_torus_seconds=round(perf_counter() - started, 6),
+        )
     except Exception as exc:
-        row.update(torus_status="error", stop_stage=current_stage, detail=str(exc), total_torus_seconds=round(perf_counter() - started, 6))
+        row.update(
+            torus_status="error",
+            stop_stage=current_stage,
+            detail=str(exc),
+            total_torus_seconds=round(perf_counter() - started, 6),
+        )
 
     row["peak_rss_mib"] = round(_peak_rss_mib(), 2)
 
@@ -287,8 +341,12 @@ def measure_case(case: dict, solve_seconds: float, case_seconds: float, dot_exec
             t0 = perf_counter()
             from layout_common.cycle_removal import remove_cycles
             from layout_common.hierarchy import insert_dummy_nodes as rad_sub
-            from radial_layout import coordinate_assignment as rad_coord, crossing_reduction as rad_cross
+            from radial_layout import (
+                coordinate_assignment as rad_coord,
+                crossing_reduction as rad_cross,
+            )
             from radial_layout.layer_assignment import assign_layers as rad_assign
+
             acyclic = remove_cycles(graph.nodes, graph.edges)
             layout_edges = tuple(dict.fromkeys(acyclic.edges))
             ranks = rad_assign(acyclic.nodes, layout_edges)
@@ -306,7 +364,9 @@ def measure_case(case: dict, solve_seconds: float, case_seconds: float, dot_exec
 
 def _write_csv(path: Path, rows: list[dict], fieldnames: list[str]) -> None:
     with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n")
+        writer = csv.DictWriter(
+            stream, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
 
@@ -328,16 +388,42 @@ def summarize(rows: list[dict], out_dir: Path) -> list[dict]:
             "torus_ok": len(ok_torus),
             "dot_ok": len(ok_dot),
             "radial_ok": len(ok_rad),
-            "median_dummies": median(r["dummy_nodes"] for r in ok_torus) if ok_torus else None,
-            "median_search_s": round(median(r["search_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_balance_s": round(median(r["balance_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_subdiv_s": round(median(r["subdivision_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_sifting_s": round(median(r["sifting_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_seam_dp_s": round(median(r["seam_dp_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_coord_s": round(median(r["coordinate_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_torus_s": round(median(r["total_torus_seconds"] for r in ok_torus), 4) if ok_torus else None,
-            "median_dot_s": round(median(r["dot_seconds"] for r in ok_dot), 4) if ok_dot else None,
-            "median_radial_s": round(median(r["radial_seconds"] for r in ok_rad), 4) if ok_rad else None,
+            "median_dummies": median(r["dummy_nodes"] for r in ok_torus)
+            if ok_torus
+            else None,
+            "median_search_s": round(median(r["search_seconds"] for r in ok_torus), 4)
+            if ok_torus
+            else None,
+            "median_balance_s": round(median(r["balance_seconds"] for r in ok_torus), 4)
+            if ok_torus
+            else None,
+            "median_subdiv_s": round(
+                median(r["subdivision_seconds"] for r in ok_torus), 4
+            )
+            if ok_torus
+            else None,
+            "median_sifting_s": round(median(r["sifting_seconds"] for r in ok_torus), 4)
+            if ok_torus
+            else None,
+            "median_seam_dp_s": round(median(r["seam_dp_seconds"] for r in ok_torus), 4)
+            if ok_torus
+            else None,
+            "median_coord_s": round(
+                median(r["coordinate_seconds"] for r in ok_torus), 4
+            )
+            if ok_torus
+            else None,
+            "median_torus_s": round(
+                median(r["total_torus_seconds"] for r in ok_torus), 4
+            )
+            if ok_torus
+            else None,
+            "median_dot_s": round(median(r["dot_seconds"] for r in ok_dot), 4)
+            if ok_dot
+            else None,
+            "median_radial_s": round(median(r["radial_seconds"] for r in ok_rad), 4)
+            if ok_rad
+            else None,
             "max_rss_mib": max(r["peak_rss_mib"] for r in items),
         }
         summary_rows.append(rec)
@@ -345,10 +431,25 @@ def summarize(rows: list[dict], out_dir: Path) -> list[dict]:
     _write_csv(
         out_dir / "summary.csv",
         summary_rows,
-        ["density", "nodes", "total", "torus_ok", "dot_ok", "radial_ok", "median_dummies",
-         "median_search_s", "median_balance_s", "median_subdiv_s", "median_sifting_s",
-         "median_seam_dp_s", "median_coord_s", "median_torus_s", "median_dot_s",
-         "median_radial_s", "max_rss_mib"],
+        [
+            "density",
+            "nodes",
+            "total",
+            "torus_ok",
+            "dot_ok",
+            "radial_ok",
+            "median_dummies",
+            "median_search_s",
+            "median_balance_s",
+            "median_subdiv_s",
+            "median_sifting_s",
+            "median_seam_dp_s",
+            "median_coord_s",
+            "median_torus_s",
+            "median_dot_s",
+            "median_radial_s",
+            "max_rss_mib",
+        ],
     )
     return summary_rows
 
@@ -356,7 +457,11 @@ def summarize(rows: list[dict], out_dir: Path) -> list[dict]:
 def _draw_charts(rows: list[dict], summary_rows: list[dict], out_dir: Path) -> None:
     # 1. Stage breakdown stacked bar chart
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.0), layout="constrained")
-    fig.suptitle("Torus Pipeline Stage Breakdown (Median Wall Seconds of Completed Runs)", fontsize=13, color="#17334a")
+    fig.suptitle(
+        "Torus Pipeline Stage Breakdown (Median Wall Seconds of Completed Runs)",
+        fontsize=13,
+        color="#17334a",
+    )
     stages = (
         ("median_search_s", "Step 1: Search", "#1f77b4"),
         ("median_balance_s", "Step 2: Balance (diff)", "#2ca02c"),
@@ -364,7 +469,10 @@ def _draw_charts(rows: list[dict], summary_rows: list[dict], out_dir: Path) -> N
         ("median_seam_dp_s", "Step 3a: Joint Seam DP", "#9467bd"),
         ("median_coord_s", "Step 4: Block BK", "#8c564b"),
     )
-    for ax, density, title in ((axes[0], 2, "Sparse (E = 2n)"), (axes[1], 4, "Dense (E = 4n)")):
+    for ax, density, title in (
+        (axes[0], 2, "Sparse (E = 2n)"),
+        (axes[1], 4, "Dense (E = 4n)"),
+    ):
         sub = [r for r in summary_rows if r["density"] == density]
         xs = list(range(len(sub)))
         bottom = [0.0] * len(sub)
@@ -373,7 +481,14 @@ def _draw_charts(rows: list[dict], summary_rows: list[dict], out_dir: Path) -> N
             ax.bar(xs, vals, bottom=bottom, label=label, color=color, width=0.55)
             bottom = [b + v for b, v in zip(bottom, vals)]
         for idx, r in enumerate(sub):
-            ax.text(idx, bottom[idx] + max(bottom) * 0.02 + 0.1, f"{r['torus_ok']}/{r['total']}", ha="center", va="bottom", fontsize=9)
+            ax.text(
+                idx,
+                bottom[idx] + max(bottom) * 0.02 + 0.1,
+                f"{r['torus_ok']}/{r['total']}",
+                ha="center",
+                va="bottom",
+                fontsize=9,
+            )
         ax.set_xticks(xs)
         ax.set_xticklabels([f"n={r['nodes']}" for r in sub])
         ax.set_ylabel("Median wall time (seconds)")
@@ -384,8 +499,14 @@ def _draw_charts(rows: list[dict], summary_rows: list[dict], out_dir: Path) -> N
     plt.close(fig)
 
     # 2. Log scaling comparison curves & dummy vs sifting scatter
-    fig, (ax_curve, ax_scat) = plt.subplots(1, 2, figsize=(13.4, 5.0), layout="constrained")
-    fig.suptitle("Runtime Scaling Comparison (E = 2n) and Sifting Bottleneck", fontsize=13, color="#17334a")
+    fig, (ax_curve, ax_scat) = plt.subplots(
+        1, 2, figsize=(13.4, 5.0), layout="constrained"
+    )
+    fig.suptitle(
+        "Runtime Scaling Comparison (E = 2n) and Sifting Bottleneck",
+        fontsize=13,
+        color="#17334a",
+    )
 
     sparse_ok = [r for r in rows if r["density"] == 2]
     sizes = sorted({r["nodes"] for r in sparse_ok})
@@ -393,17 +514,60 @@ def _draw_charts(rows: list[dict], summary_rows: list[dict], out_dir: Path) -> N
         meds = []
         valid_sizes = []
         for n in sizes:
-            vals = [r["total_torus_seconds"] for r in sparse_ok if r["family"] == fam and r["nodes"] == n and r.get("torus_status") == "ok"]
+            vals = [
+                r["total_torus_seconds"]
+                for r in sparse_ok
+                if r["family"] == fam
+                and r["nodes"] == n
+                and r.get("torus_status") == "ok"
+            ]
             if vals:
                 valid_sizes.append(n)
                 meds.append(median(vals))
         if valid_sizes:
-            ax_curve.plot(valid_sizes, meds, marker="o", label=f"Torus: {FAMILY_LABELS[fam]}", color=FAMILY_COLORS[fam], linewidth=1.8)
+            ax_curve.plot(
+                valid_sizes,
+                meds,
+                marker="o",
+                label=f"Torus: {FAMILY_LABELS[fam]}",
+                color=FAMILY_COLORS[fam],
+                linewidth=1.8,
+            )
 
-    dot_meds = [median(r["dot_seconds"] for r in sparse_ok if r["nodes"] == n and r.get("dot_status") == "ok") for n in sizes]
-    rad_meds = [median(r["radial_seconds"] for r in sparse_ok if r["nodes"] == n and r.get("radial_status") == "ok") for n in sizes]
-    ax_curve.plot(sizes, dot_meds, marker="s", linestyle="--", color="#111111", label="Graphviz dot (all)", linewidth=1.6)
-    ax_curve.plot(sizes, rad_meds, marker="^", linestyle=":", color="#8b5cf6", label="Radial (all)", linewidth=1.6)
+    dot_meds = [
+        median(
+            r["dot_seconds"]
+            for r in sparse_ok
+            if r["nodes"] == n and r.get("dot_status") == "ok"
+        )
+        for n in sizes
+    ]
+    rad_meds = [
+        median(
+            r["radial_seconds"]
+            for r in sparse_ok
+            if r["nodes"] == n and r.get("radial_status") == "ok"
+        )
+        for n in sizes
+    ]
+    ax_curve.plot(
+        sizes,
+        dot_meds,
+        marker="s",
+        linestyle="--",
+        color="#111111",
+        label="Graphviz dot (all)",
+        linewidth=1.6,
+    )
+    ax_curve.plot(
+        sizes,
+        rad_meds,
+        marker="^",
+        linestyle=":",
+        color="#8b5cf6",
+        label="Radial (all)",
+        linewidth=1.6,
+    )
     ax_curve.set_xscale("log")
     ax_curve.set_yscale("log")
     ax_curve.set_xlabel("Vertices (n)")
@@ -412,9 +576,20 @@ def _draw_charts(rows: list[dict], summary_rows: list[dict], out_dir: Path) -> N
     ax_curve.legend(loc="upper left", fontsize=8.5, frameon=True)
 
     for fam in FAMILIES:
-        pts = [(r["dummy_nodes"], max(1e-4, r["sifting_seconds"])) for r in rows if r["family"] == fam and r.get("torus_status") == "ok"]
+        pts = [
+            (r["dummy_nodes"], max(1e-4, r["sifting_seconds"]))
+            for r in rows
+            if r["family"] == fam and r.get("torus_status") == "ok"
+        ]
         if pts:
-            ax_scat.scatter([p[0] for p in pts], [p[1] for p in pts], label=FAMILY_LABELS[fam], color=FAMILY_COLORS[fam], alpha=0.8, s=34)
+            ax_scat.scatter(
+                [p[0] for p in pts],
+                [p[1] for p in pts],
+                label=FAMILY_LABELS[fam],
+                color=FAMILY_COLORS[fam],
+                alpha=0.8,
+                s=34,
+            )
     ax_scat.set_xscale("log")
     ax_scat.set_yscale("log")
     ax_scat.set_xlabel("Dummy nodes after subdivision (log scale)")
@@ -450,7 +625,9 @@ def main() -> None:
         "smoke": args.smoke,
         "total_cases": len(cases),
     }
-    (out_dir / "settings.json").write_text(json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "settings.json").write_text(
+        json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     with (out_dir / "inputs.jsonl").open("w", encoding="utf-8") as stream:
         for case in cases:
             stream.write(json.dumps(case, ensure_ascii=False) + "\n")
@@ -459,7 +636,13 @@ def main() -> None:
     log_path = out_dir / "run.log"
     with log_path.open("w", encoding="utf-8") as l_stream:
         for idx, case in enumerate(cases, 1):
-            rec = measure_case(case, args.solve_seconds, args.case_seconds, args.dot, local_license=args.local_license)
+            rec = measure_case(
+                case,
+                args.solve_seconds,
+                args.case_seconds,
+                args.dot,
+                local_license=args.local_license,
+            )
             rows.append(rec)
             msg = f"[{idx}/{len(cases)}] {case['id']} -> {rec.get('torus_status')} ({rec.get('total_torus_seconds')}s)"
             print(msg, flush=True)
@@ -467,12 +650,35 @@ def main() -> None:
             l_stream.flush()
 
     fieldnames = [
-        "case_id", "family", "nodes", "density", "edges", "seed", "torus_status", "stop_stage",
-        "seam_method_used", "model_layers", "used_layers", "dummy_nodes", "segments",
-        "max_layer_width", "search_seconds", "balance_seconds", "subdivision_seconds",
-        "sifting_seconds", "seam_dp_seconds", "coordinate_seconds", "total_torus_seconds",
-        "peak_rss_mib", "dot_status", "dot_seconds", "radial_status", "radial_seconds",
-        "detail", "dot_detail", "radial_detail",
+        "case_id",
+        "family",
+        "nodes",
+        "density",
+        "edges",
+        "seed",
+        "torus_status",
+        "stop_stage",
+        "seam_method_used",
+        "model_layers",
+        "used_layers",
+        "dummy_nodes",
+        "segments",
+        "max_layer_width",
+        "search_seconds",
+        "balance_seconds",
+        "subdivision_seconds",
+        "sifting_seconds",
+        "seam_dp_seconds",
+        "coordinate_seconds",
+        "total_torus_seconds",
+        "peak_rss_mib",
+        "dot_status",
+        "dot_seconds",
+        "radial_status",
+        "radial_seconds",
+        "detail",
+        "dot_detail",
+        "radial_detail",
     ]
     _write_csv(out_dir / "results.csv", rows, fieldnames)
     summary_rows = summarize(rows, out_dir)

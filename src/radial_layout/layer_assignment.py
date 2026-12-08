@@ -53,7 +53,8 @@ def assign_layers(
     distance_to_sink: dict[Node, int] = {}
     for node in outside_in:
         distance_to_sink[node] = max(
-            (distance_to_sink[target] + 1 for target in successors[node]), default=0,
+            (distance_to_sink[target] + 1 for target in successors[node]),
+            default=0,
         )
     outermost = max(distance_to_sink.values(), default=0)
     return {node: outermost - distance for node, distance in distance_to_sink.items()}
@@ -285,13 +286,17 @@ def _coffman_graham(successors: dict[Node, list[Node]], width: int) -> dict[Node
     index = {node: i for i, node in enumerate(nodes)}
     graph = nx.DiGraph()
     graph.add_nodes_from(range(len(nodes)))
-    graph.add_edges_from((index[u], index[v]) for u, targets in successors.items() for v in targets)
+    graph.add_edges_from(
+        (index[u], index[v]) for u, targets in successors.items() for v in targets
+    )
     reduced = nx.transitive_reduction(graph)
 
     # Insert each vertex in the queue once all its successors are numbered.
     # The input index makes otherwise equal priority keys deterministic.
     remaining = dict(reduced.out_degree())
-    ready: list[tuple[tuple[int, ...], int]] = [((), i) for i in reduced if not remaining[i]]
+    ready: list[tuple[tuple[int, ...], int]] = [
+        ((), i) for i in reduced if not remaining[i]
+    ]
     heapify(ready)
     numbers: dict[int, int] = {}
     while ready:
@@ -300,16 +305,19 @@ def _coffman_graham(successors: dict[Node, list[Node]], width: int) -> dict[Node
         for predecessor in reduced.predecessors(vertex):
             remaining[predecessor] -= 1
             if remaining[predecessor] == 0:
-                key = tuple(sorted((numbers[v] for v in reduced[predecessor]), reverse=True))
+                key = tuple(
+                    sorted((numbers[v] for v in reduced[predecessor]), reverse=True)
+                )
                 heappush(ready, (key, predecessor))
 
     ranks: dict[int, int] = {}
     rank = count = 0
     for vertex in reversed(numbers):
-        if count == width * (rank + 1) or any(ranks[p] == rank for p in reduced.predecessors(vertex)):
+        if count == width * (rank + 1) or any(
+            ranks[p] == rank for p in reduced.predecessors(vertex)
+        ):
             rank += 1
             count = 0
         ranks[vertex] = rank
         count += 1
     return {nodes[vertex]: rank for vertex, rank in ranks.items()}
-
