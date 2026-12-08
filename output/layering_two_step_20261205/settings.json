@@ -1,0 +1,33 @@
+{
+  "base_commit": "c9f60bc76cd0fa13224d0fb6273dbfbab44f1b26",
+  "experiment_sha256": {
+    "run_layering_two_step.py": "0e3ff31c81b9592d519f3fa2ea7697b25c35c91e3761f4e3b6915f5c94288cac",
+    "plot_layering_two_step.py": "7825e01bdc8e8eed396bc4dfad1cfa7474b0f95847aa5866ad38543b6561a4ee"
+  },
+  "license": "local",
+  "solver_seconds": 3.0,
+  "solver_seed": 0,
+  "solver_threads": 1,
+  "drawing_seconds": 30,
+  "jobs": 1,
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "python": "3.13.0",
+  "networkx": "3.6.1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "smoke": false,
+  "pipeline": {
+    "balance_method": "diff_square",
+    "rounds": 5,
+    "coordinate_method": "brandes_koepf_blocks_unsplit",
+    "coordinate_bend_weight": 0.0,
+    "optimize_seams": true,
+    "unwind_levels": true,
+    "sifting_method": "global",
+    "algo2": false,
+    "seam_method": "joint"
+  }
+}
