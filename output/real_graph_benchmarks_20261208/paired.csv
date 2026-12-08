@@ -1,0 +1,7 @@
+category,baseline,n_pairs,torus_fewer_crossings,ties_crossings,torus_more_crossings,median_crossing_diff,torus_fewer_bends,median_bend_diff
+cyclic,cylinder,44,33,6,5,-20.0,17,0.0
+cyclic,dot,44,8,2,34,23.5,44,-73.0
+cyclic,radial,44,3,3,38,21.0,7,9.0
+dag,cylinder,39,28,11,0,-4,16,0
+dag,dot,39,17,11,11,0,38,-34
+dag,radial,39,6,18,15,0,5,1

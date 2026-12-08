@@ -1,0 +1,9 @@
+category,method,n_ok,median_crossings,median_bends,median_rev_fraction,median_used_layers,median_norm_edge_len,median_x_seam_frac,median_y_seam_frac,median_seconds
+cyclic,torus,44,64.5,36.5,0.0,6.0,0.20488,0.1767,0.0417,1.009
+cyclic,cylinder,44,77.5,35.5,0.0,6.0,0.22929,0.1767,0.0,0.6036
+cyclic,dot,44,20.0,113.5,0.2155,10.5,0.19852,0.0,0.0,0.0958
+cyclic,radial,44,24.0,21.5,0.1891,7.0,0.22395,0.0,0.0,0.1098
+dag,torus,39,9,12,0.0,7,0.18569,0.0,0.0652,0.1824
+dag,cylinder,39,15,12,0.0,7,0.20967,0.0,0.0,0.1447
+dag,dot,39,8,46,0.0,7,0.21595,0.0,0.0,0.0952
+dag,radial,39,7,10,0.0,7,0.21965,0.0,0.0,0.0282
