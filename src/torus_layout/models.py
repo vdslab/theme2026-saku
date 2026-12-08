@@ -24,15 +24,6 @@ class Graph:
 
 
 @dataclass(frozen=True)
-class LayerSearchResult:
-    layer_count: int | None
-    torus_count: int | None
-    runtime: float
-    solver_time: float = 0.0
-    solver_status: int | None = None
-
-
-@dataclass(frozen=True)
 class LayerAssignmentResult:
     node_to_layer: dict[Node, int]
     torus_flags: Flags
@@ -46,6 +37,18 @@ class LayerAssignmentResult:
         for node, layer in self.node_to_layer.items():
             result.setdefault(layer, []).append(node)
         return result
+
+
+@dataclass(frozen=True)
+class LayerSearchResult:
+    layer_count: int | None
+    torus_count: int | None
+    runtime: float
+    solver_time: float = 0.0
+    solver_status: int | None = None
+    initial_assignment: LayerAssignmentResult | None = field(
+        default=None, compare=False, repr=False
+    )
 
 
 @dataclass(frozen=True)

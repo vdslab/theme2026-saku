@@ -23,7 +23,7 @@ PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout
 グラフ生成 → 階層割当 → ダミー挿入 → sifting → 必要に応じて層回転 → 切れ目と整数周の同時最適化 →
 BK系による座標割当 → 評価表示・描画保存、まで実行します。
 既定値はwatts_strogatz、25ノード、近傍数4、再配線率0.1、seed未指定、
-階層バランス`diff_square`、siftingは`global`で最大5回、UNWINDと境界最適化は有効、座標方式は`brandes_koepf_blocks_unsplit`です。
+階層バランス`diff`（探索解を初期解とする warm start あり）、siftingは`global`で最大5回、UNWINDと境界最適化は有効、座標方式は`brandes_koepf_blocks_unsplit`です。
 
 `radial` は原著のAlgorithm 1に沿い、片側の層を固定して、もう片側の頂点位置と辺の巻き数を差分で評価します。移動前の位置と巻き数を最初の最良候補とし、重み付き交差数が厳密に減った場合に更新します。最終層から第1層への接続も固有の層間として処理し、2層のときも両方向の帯を分けます。局所処理後は隣の層間や全体の交差が増えることがあります。
 
@@ -165,7 +165,7 @@ from torus_layout.drawing import DrawingOptions, draw_layout
 
 nodes, edges, used_seed = generate_graph("cyclic", n=8, num_cycles=2, edge_prob=0.01, seed=42)
 result = run_pipeline(Graph(tuple(nodes), tuple(edges)), PipelineConfig(
-    balance_method="diff_square", rounds=5,
+    balance_method="diff", rounds=5,
 ))
 if result is not None:
     report_pipeline(result)

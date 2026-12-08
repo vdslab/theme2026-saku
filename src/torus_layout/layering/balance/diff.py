@@ -15,12 +15,21 @@ def optimize_diff(
     layer_count: int,
     w: Weights,
     lam: dict[Edge, int],
+    *,
+    initial_assignment: LayerAssignmentResult | None = None,
 ) -> LayerAssignmentResult:
     if layer_count < 1:
         raise ValueError("layer_count must be positive")
     with create_gurobi_env() as env, gp.Model(name="Torus_Balance_Diff", env=env) as model:
         y, t = add_layer_variables_and_constraints(
-            model, V, A, layer_count, lam, torus_count, continuous=False
+            model,
+            V,
+            A,
+            layer_count,
+            lam,
+            torus_count,
+            continuous=False,
+            initial_assignment=initial_assignment,
         )
         objective = gp.quicksum(
             w[u, v] * (y[v] - y[u] + layer_count * t[u, v]) for u, v in A

@@ -2,7 +2,7 @@
 
 from .. import constants
 
-from collections.abc import Callable
+from typing import Protocol
 from ..models import (
     Node,
     Graph,
@@ -18,10 +18,19 @@ from .balance.qp import optimize_qp
 from .balance.barycenter import optimize_barycenter
 from .search import find_minimum_configuration
 
-type BalanceFunction = Callable[
-    [list[Node], list[Edge], int, int, Weights, dict[Edge, int]],
-    LayerAssignmentResult,
-]
+
+class BalanceFunction(Protocol):
+    def __call__(
+        self,
+        V: list[Node],
+        A: list[Edge],
+        torus_count: int,
+        layer_count: int,
+        w: Weights,
+        lam: dict[Edge, int],
+        *,
+        initial_assignment: LayerAssignmentResult | None = None,
+    ) -> LayerAssignmentResult: ...
 
 _METHODS: dict[str, BalanceFunction] = {
     "diff": optimize_diff,
@@ -39,6 +48,7 @@ def balance_layers(
     *,
     w: Weights | None = None,
     lam: dict[Edge, int] | None = None,
+    initial_assignment: LayerAssignmentResult | None = None,
 ) -> LayerAssignmentResult:
     edges = list(set(graph.edges))
     weights: Weights = {edge: 1 for edge in edges} if w is None else w
@@ -46,7 +56,13 @@ def balance_layers(
     if method not in _METHODS:
         raise ValueError(f"Unknown func_type: {method}")
     return _METHODS[method](
-        list(graph.nodes), edges, torus_count, layer_count, weights, spans
+        list(graph.nodes),
+        edges,
+        torus_count,
+        layer_count,
+        weights,
+        spans,
+        initial_assignment=initial_assignment,
     )
 
 
@@ -71,7 +87,13 @@ def assign_layers(
     if search.layer_count is None or search.torus_count is None:
         return None
     assignment = balance_layers(
-        graph, search.torus_count, search.layer_count, method, w=w, lam=lam,
+        graph,
+        search.torus_count,
+        search.layer_count,
+        method,
+        w=w,
+        lam=lam,
+        initial_assignment=search.initial_assignment,
     )
     if not assignment.node_to_layer:
         return None
