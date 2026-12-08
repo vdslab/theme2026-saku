@@ -1,0 +1,11 @@
+case_id,family,nodes,edges,binary_layers,binary_wraps,binary_calls,binary_seconds,linear_layers,linear_wraps,linear_calls,linear_seconds,exact_match
+oracle-ws_ring-12-2-3001,ws_ring,12,24,10,3,5,0.0931,10,3,12,0.2753,True
+oracle-ws_ring-12-2-3002,ws_ring,12,24,10,2,5,0.0829,10,2,12,0.2137,True
+oracle-ws_random-12-2-3001,ws_random,12,24,10,1,5,0.0827,10,1,12,0.2033,True
+oracle-ws_random-12-2-3002,ws_random,12,24,9,2,5,0.0788,9,2,12,0.22,True
+oracle-scc_chain-12-2-3001,scc_chain,12,24,6,4,5,0.077,6,4,12,0.1978,True
+oracle-scc_chain-12-2-3002,scc_chain,12,24,6,5,5,0.0801,6,5,12,0.1979,True
+oracle-random-12-2-3001,random,12,24,5,4,5,0.0813,5,4,12,0.2046,True
+oracle-random-12-2-3002,random,12,24,6,3,5,0.0859,6,3,12,0.205,True
+oracle-dag-12-2-3001,dag,12,24,7,0,4,0.0684,7,0,12,0.2096,True
+oracle-dag-12-2-3002,dag,12,24,6,0,5,0.0873,6,0,12,0.2094,True
