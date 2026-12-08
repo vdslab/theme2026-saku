@@ -10,8 +10,10 @@ The tests exercise the ordinary layout pipeline.
 import cmath
 from itertools import pairwise
 from math import degrees, radians, sqrt, tau
+from typing import cast
 
 import matplotlib.pyplot as plt
+from numpy.typing import NDArray
 import pytest
 
 from radial_layout import assign_coordinates, assign_layers, insert_dummy_nodes, reduce_crossings
@@ -109,7 +111,7 @@ def test_fig1_drawn_centerlines_match_embedding(figure_layout):
     try:
         axis = figure.axes[0]
         routes = [
-            planar_route(edge, list(map(tuple, line.get_xydata())))
+            planar_route(edge, list(map(tuple, cast(NDArray, line.get_xydata()))))
             for edge, line in zip(EDGES, axis.lines, strict=True)
         ]
         assert crossing_metrics(routes, None)["geometric_crossings"] == embedding.crossings

@@ -1,5 +1,5 @@
 {
-  "include": ["experiments"],
+  "include": ["experiments", "src/radial_layout"],
   "extraPaths": ["src", "experiments"],
   "pythonVersion": "3.13",
   "typeCheckingMode": "basic"

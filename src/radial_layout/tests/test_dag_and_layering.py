@@ -20,10 +20,9 @@ def test_coffman_graham_uses_capacity_that_grows_outward():
 def test_coffman_graham_keeps_original_edges_valid_after_transitive_reduction():
     nodes = tuple(range(6))
     edges = ((0, 1), (1, 2), (2, 3), (1, 5), (0, 4))
-    options = dict(method="coffman-graham", width=1)
-    reduced = assign_layers(nodes, edges, **options)
+    reduced = assign_layers(nodes, edges, method="coffman-graham", width=1)
     original_edges = edges + ((0, 2), (0, 3), (0, 5), (1, 3))
-    assert assign_layers(nodes, original_edges, **options) == reduced
+    assert assign_layers(nodes, original_edges, method="coffman-graham", width=1) == reduced
     assert all(reduced[u] < reduced[v] for u, v in original_edges)
     assert all(list(reduced.values()).count(i) <= i + 1 for i in set(reduced.values()))
 

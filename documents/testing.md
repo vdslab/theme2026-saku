@@ -34,10 +34,10 @@ PYTHONPATH=src ./theme2026-saku/bin/python -m pytest experiments/tests -q
 Gurobiを利用するテストでは、小規模問題をローカル環境で求解する既存fixtureを利用する。
 アプリケーションの `.env` やライセンス設定は変更しない。
 
-## 実験コードの型検査
+## 実験コードと放射型描画の型検査
 
 リポジトリルートを VS Code で開くと、Pylance はルートの `pyrightconfig.json` を使います。
-Pyright CLI から同じ設定で `experiments/` とそのテストを検査するには、リポジトリルートで以下を実行します。
+Pyright CLI から同じ設定で `experiments/`、`src/radial_layout/` とそれぞれのテストを検査するには、リポジトリルートで以下を実行します。
 
 ```sh
 pyright --pythonpath ./theme2026-saku/bin/python

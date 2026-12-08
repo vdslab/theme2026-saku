@@ -371,7 +371,7 @@ def assign_winding_numbers(
 def count_crossings(
     order: Mapping[int, Iterable[Node]],
     edges: Iterable[Edge],
-    winding: dict[Edge, int] | None = None,
+    winding: Mapping[Edge, int] | None = None,
 ) -> int:
     """Count radial crossings, with zero offsets for an initial order."""
 
@@ -397,7 +397,7 @@ def _pair_crossings(
     first: Edge,
     second: Edge,
     positions: dict[Node, int],
-    winding: dict[Edge, int],
+    winding: Mapping[Edge, int],
 ) -> int:
     source_sign = _sign(positions[second[0]] - positions[first[0]])
     target_sign = _sign(positions[second[1]] - positions[first[1]])
@@ -737,7 +737,7 @@ def _global_radial_sifting(
         winding.update(work_winding)
 
 
-def _copy_order(order: dict[int, list[Node]]) -> dict[int, list[Node]]:
+def _copy_order(order: Mapping[int, Iterable[Node]]) -> dict[int, list[Node]]:
     return {layer: list(nodes) for layer, nodes in order.items()}
 
 

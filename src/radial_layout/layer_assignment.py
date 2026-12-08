@@ -291,7 +291,7 @@ def _coffman_graham(successors: dict[Node, list[Node]], width: int) -> dict[Node
     # Insert each vertex in the queue once all its successors are numbered.
     # The input index makes otherwise equal priority keys deterministic.
     remaining = dict(reduced.out_degree())
-    ready = [((), i) for i in reduced if not remaining[i]]
+    ready: list[tuple[tuple[int, ...], int]] = [((), i) for i in reduced if not remaining[i]]
     heapify(ready)
     numbers: dict[int, int] = {}
     while ready:

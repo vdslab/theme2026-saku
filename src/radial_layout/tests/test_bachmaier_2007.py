@@ -1,19 +1,21 @@
 import math
+from typing import cast
 
 import matplotlib.pyplot as plt
+from matplotlib.collections import PathCollection
 
 from radial_layout import (
     DummyNode, assign_coordinates, count_crossings, insert_dummy_nodes, reduce_crossings,
 )
-from radial_layout.crossing_reduction import RadialEmbedding, rotate_level
-from radial_layout.drawing import _sample_chain, create_radial_figure
+from radial_layout.crossing_reduction import Edge, Node, RadialEmbedding, rotate_level
+from radial_layout.drawing import PolarPoint, _sample_chain, create_radial_figure
 
 
 def test_clockwise_rotation_preserves_both_boundaries():
     order = {0: ["a", "b"], 1: ["c", "d"], 2: ["e", "f"]}
     incoming = (("a", "c"), ("b", "d"))
     outgoing = (("c", "f"), ("d", "e"))
-    winding = dict.fromkeys(incoming + outgoing, 0)
+    winding: dict[Edge, int] = dict.fromkeys(incoming + outgoing, 0)
     before = count_crossings(order, incoming + outgoing, winding)
     rotate_level(order, winding, 1, 1, incoming, outgoing)
     assert order[1] == ["d", "c"]
@@ -43,7 +45,7 @@ def test_unwinding_and_compaction_align_long_edge_inner_segments():
 
 def test_sifting_optimizes_explicit_edge_offsets():
     layers = {0: ("a", "b", "c"), 1: ("x", "y", "z")}
-    edges = tuple(map(tuple, ("ax", "az", "bx", "by", "cy", "cz")))
+    edges = (("a", "x"), ("a", "z"), ("b", "x"), ("b", "y"), ("c", "y"), ("c", "z"))
     result = reduce_crossings(layers, edges)
     assert result.crossings == 0
     assert result.crossings == count_crossings(result.order, edges, result.winding)
@@ -92,7 +94,7 @@ def test_reordered_dummy_chains_keep_sifting_result_drawable():
 
 
 def test_long_spiral_chords_stay_in_the_band_and_move_outwards():
-    polar = {"a": (20.0, 1.0), "b": (21.0, 2.0)}
+    polar: dict[Node, PolarPoint] = {"a": (20.0, 1.0), "b": (21.0, 2.0)}
     points = _sample_chain(("a", "b"), polar, {("a", "b"): 3})
     for a, b in zip(points, points[1:]):
         # The derivative of the squared radius of the chord is increasing.
@@ -109,10 +111,13 @@ def test_crowded_ring_markers_fit_a_fixed_canvas():
     try:
         fig.canvas.draw()
         axis, = fig.axes
-        markers, = axis.collections
+        marker_collection, = axis.collections
+        markers = cast(PathCollection, marker_collection)
         centers = axis.transData.transform([coords.cartesian[n] for n in nodes])
         neighbor_distance = min(math.dist(p, q) for p, q in zip(centers, centers[1:]))
-        diameter = (math.sqrt(markers.get_sizes()[0]) + markers.get_linewidths()[0]) * fig.dpi / 72
+        # Matplotlib exposes the plural alias at runtime.
+        linewidths = markers.get_linewidths()  # pyright: ignore[reportAttributeAccessIssue]
+        diameter = (math.sqrt(markers.get_sizes()[0]) + linewidths[0]) * fig.dpi / 72
         assert diameter < neighbor_distance
     finally:
         plt.close(fig)

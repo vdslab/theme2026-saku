@@ -1,6 +1,7 @@
 """Four-direction Brandes–Köpf coordinates for a proper hierarchy."""
 
 from collections import defaultdict
+from collections.abc import Mapping
 from typing import Hashable, Iterable, TypeAlias
 
 import networkx as nx
@@ -12,7 +13,7 @@ Edge: TypeAlias = tuple[Node, Node]
 
 
 def assign_within_layer_coordinates(
-    layers: dict[int, Iterable[Node]],
+    layers: Mapping[int, Iterable[Node]],
     edges: Iterable[Edge],
     *,
     dummy_nodes: Iterable[Node] = (),

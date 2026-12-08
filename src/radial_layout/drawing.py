@@ -200,7 +200,7 @@ def _sample_chain(
     return sampled
 
 
-def _sampling_steps(polar_positions, winding, *, quality=constants.CURVE_SAMPLES_PER_TURN):
+def _sampling_steps(polar_positions, winding, *, quality: float = constants.CURVE_SAMPLES_PER_TURN):
     if not math.isfinite(quality) or quality <= 0:
         raise ValueError("curve quality must be finite and positive")
     steps_by_segment = {}
@@ -273,7 +273,8 @@ def _draw_sampled_edge(axis, points: Sequence[Point], *, reversed_edge: bool, ma
         FancyArrowPatch(
             points[0],
             points[-1],
-            connectionstyle=_EdgeEnd(axis, points, marker_scale),
+            # Matplotlib accepts callable connection styles.
+            connectionstyle=_EdgeEnd(axis, points, marker_scale),  # pyright: ignore[reportCallIssue]
             arrowstyle="-|>",
             mutation_scale=constants.ARROW_SCALE * marker_scale,
             color=color,

@@ -1,6 +1,7 @@
 """Assign polar and Cartesian coordinates to a radial hierarchy."""
 
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
 import math
@@ -31,7 +32,7 @@ class RadialCoordinates:
 
 
 def assign_coordinates(
-    layers: dict[int, Iterable[Node]] | RadialEmbedding,
+    layers: Mapping[int, Iterable[Node]] | RadialEmbedding,
     *,
     inner_radius: float = constants.DEFAULT_INNER_RADIUS,
     layer_gap: float = constants.DEFAULT_LAYER_GAP,
