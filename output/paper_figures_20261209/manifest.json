@@ -1,0 +1,837 @@
+[
+  {
+    "id": "diag_flat_torus_concept",
+    "category": "diagram",
+    "width_rec": "2col",
+    "metrics": {
+      "torus_cross": 0,
+      "torus_bends": 4,
+      "dot_cross": 1,
+      "dot_rev": 2
+    },
+    "pdf": "output/paper_figures_20261209/pdf/diag_flat_torus_concept.pdf",
+    "png": "output/paper_figures_20261209/png/diag_flat_torus_concept.png"
+  },
+  {
+    "id": "teaser_ws_ring_20",
+    "category": "teaser",
+    "width_rec": "2col",
+    "metrics": {
+      "torus_cross": 1,
+      "torus_bends": 12,
+      "dot_cross": 3,
+      "dot_bends": 42,
+      "dot_rev": 6
+    },
+    "pdf": "output/paper_figures_20261209/pdf/teaser_ws_ring_20.pdf",
+    "png": "output/paper_figures_20261209/png/teaser_ws_ring_20.png"
+  },
+  {
+    "id": "teaser_tfl",
+    "category": "teaser",
+    "width_rec": "2col",
+    "metrics": {
+      "torus_cross": 0,
+      "torus_bends": 0,
+      "dot_cross": 0,
+      "dot_bends": 4,
+      "dot_rev": 1
+    },
+    "pdf": "output/paper_figures_20261209/pdf/teaser_tfl.pdf",
+    "png": "output/paper_figures_20261209/png/teaser_tfl.png"
+  },
+  {
+    "id": "teaser_student_gov",
+    "category": "teaser",
+    "width_rec": "2col",
+    "metrics": {
+      "torus_cross": 10,
+      "torus_bends": 26,
+      "dot_cross": 15,
+      "dot_bends": 50,
+      "dot_rev": 8
+    },
+    "pdf": "output/paper_figures_20261209/pdf/teaser_student_gov.pdf",
+    "png": "output/paper_figures_20261209/png/teaser_student_gov.png"
+  },
+  {
+    "id": "teaser_aquanet",
+    "category": "teaser",
+    "width_rec": "2col",
+    "metrics": {
+      "torus_cross": 26,
+      "torus_bends": 30,
+      "dot_cross": 38,
+      "dot_bends": 111,
+      "dot_rev": 10
+    },
+    "pdf": "output/paper_figures_20261209/pdf/teaser_aquanet.pdf",
+    "png": "output/paper_figures_20261209/png/teaser_aquanet.png"
+  },
+  {
+    "id": "diag_pipeline_ws_ring",
+    "category": "diagram",
+    "width_rec": "2col",
+    "metrics": {
+      "init_cross": 1,
+      "sift_cross": 1,
+      "dp_y_seam": 5,
+      "final_bends": 12
+    },
+    "pdf": "output/paper_figures_20261209/pdf/diag_pipeline_ws_ring.pdf",
+    "png": "output/paper_figures_20261209/png/diag_pipeline_ws_ring.png"
+  },
+  {
+    "id": "diag_pipeline_s27",
+    "category": "diagram",
+    "width_rec": "2col",
+    "metrics": {
+      "init_cross": 4,
+      "sift_cross": 3,
+      "dp_y_seam": 0,
+      "final_bends": 3
+    },
+    "pdf": "output/paper_figures_20261209/pdf/diag_pipeline_s27.pdf",
+    "png": "output/paper_figures_20261209/png/diag_pipeline_s27.png"
+  },
+  {
+    "id": "diag_pipeline_scc",
+    "category": "diagram",
+    "width_rec": "2col",
+    "metrics": {
+      "init_cross": 58,
+      "sift_cross": 28,
+      "dp_y_seam": 4,
+      "final_bends": 29
+    },
+    "pdf": "output/paper_figures_20261209/pdf/diag_pipeline_scc.pdf",
+    "png": "output/paper_figures_20261209/png/diag_pipeline_scc.png"
+  },
+  {
+    "id": "diag_seam_greedy_counterexample",
+    "category": "diagram",
+    "width_rec": "1col",
+    "metrics": {
+      "greedy_y_seam": 1,
+      "dp_y_seam": 0
+    },
+    "pdf": "output/paper_figures_20261209/pdf/diag_seam_greedy_counterexample.pdf",
+    "png": "output/paper_figures_20261209/png/diag_seam_greedy_counterexample.png"
+  },
+  {
+    "id": "diag_coord_comparison_random",
+    "category": "diagram",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/diag_coord_comparison_random.pdf",
+    "png": "output/paper_figures_20261209/png/diag_coord_comparison_random.png"
+  },
+  {
+    "id": "diag_coord_comparison_ws",
+    "category": "diagram",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/diag_coord_comparison_ws.pdf",
+    "png": "output/paper_figures_20261209/png/diag_coord_comparison_ws.png"
+  },
+  {
+    "id": "real_4m_s27",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 17,
+    "edges": 21,
+    "metrics": {
+      "torus": {
+        "cross": 3,
+        "bends": 3,
+        "x_seam": 3,
+        "y_seam": 0
+      },
+      "cylinder": {
+        "cross": 3,
+        "bends": 3,
+        "x_seam": 3,
+        "y_seam": 0
+      },
+      "dot_cross": 0,
+      "dot_rev": 3
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_s27.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_s27.png"
+  },
+  {
+    "id": "real_4m_tfl",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 47,
+    "edges": 47,
+    "metrics": {
+      "torus": {
+        "cross": 0,
+        "bends": 0,
+        "x_seam": 1,
+        "y_seam": 0
+      },
+      "cylinder": {
+        "cross": 0,
+        "bends": 0,
+        "x_seam": 1,
+        "y_seam": 0
+      },
+      "dot_cross": 0,
+      "dot_rev": 1
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_tfl.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_tfl.png"
+  },
+  {
+    "id": "real_4m_student_gov",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 11,
+    "edges": 29,
+    "metrics": {
+      "torus": {
+        "cross": 10,
+        "bends": 26,
+        "x_seam": 4,
+        "y_seam": 3
+      },
+      "cylinder": {
+        "cross": 28,
+        "bends": 24,
+        "x_seam": 4,
+        "y_seam": 0
+      },
+      "dot_cross": 15,
+      "dot_rev": 8
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_student_gov.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_student_gov.png"
+  },
+  {
+    "id": "real_4m_aquanet_arctic",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 22,
+    "edges": 57,
+    "metrics": {
+      "torus": {
+        "cross": 26,
+        "bends": 30,
+        "x_seam": 3,
+        "y_seam": 2
+      },
+      "cylinder": {
+        "cross": 27,
+        "bends": 30,
+        "x_seam": 3,
+        "y_seam": 0
+      },
+      "dot_cross": 38,
+      "dot_rev": 10
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_aquanet_arctic.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_aquanet_arctic.png"
+  },
+  {
+    "id": "real_4m_mcgrew",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 17,
+    "edges": 32,
+    "metrics": {
+      "torus": {
+        "cross": 6,
+        "bends": 17,
+        "x_seam": 5,
+        "y_seam": 4
+      },
+      "cylinder": {
+        "cross": 22,
+        "bends": 23,
+        "x_seam": 5,
+        "y_seam": 0
+      },
+      "dot_cross": 3,
+      "dot_rev": 5
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_mcgrew.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_mcgrew.png"
+  },
+  {
+    "id": "real_4m_bank_wiring",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 12,
+    "edges": 24,
+    "metrics": {
+      "torus": {
+        "cross": 9,
+        "bends": 12,
+        "x_seam": 4,
+        "y_seam": 4
+      },
+      "cylinder": {
+        "cross": 7,
+        "bends": 12,
+        "x_seam": 4,
+        "y_seam": 0
+      },
+      "dot_cross": 3,
+      "dot_rev": 7
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_bank_wiring.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_bank_wiring.png"
+  },
+  {
+    "id": "real_4m_dutch13_w1",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 19,
+    "edges": 23,
+    "metrics": {
+      "torus": {
+        "cross": 3,
+        "bends": 7,
+        "x_seam": 3,
+        "y_seam": 0
+      },
+      "cylinder": {
+        "cross": 11,
+        "bends": 7,
+        "x_seam": 3,
+        "y_seam": 0
+      },
+      "dot_cross": 3,
+      "dot_rev": 3
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_dutch13_w1.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_dutch13_w1.png"
+  },
+  {
+    "id": "real_4m_dutch4_w2",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 14,
+    "edges": 20,
+    "metrics": {
+      "torus": {
+        "cross": 3,
+        "bends": 5,
+        "x_seam": 5,
+        "y_seam": 0
+      },
+      "cylinder": {
+        "cross": 3,
+        "bends": 5,
+        "x_seam": 5,
+        "y_seam": 0
+      },
+      "dot_cross": 2,
+      "dot_rev": 5
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_dutch4_w2.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_dutch4_w2.png"
+  },
+  {
+    "id": "real_4m_aquanet_maspalomas",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 21,
+    "edges": 55,
+    "metrics": {
+      "torus": {
+        "cross": 31,
+        "bends": 46,
+        "x_seam": 6,
+        "y_seam": 3
+      },
+      "cylinder": {
+        "cross": 42,
+        "bends": 45,
+        "x_seam": 6,
+        "y_seam": 0
+      },
+      "dot_cross": 35,
+      "dot_rev": 12
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_aquanet_maspalomas.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_aquanet_maspalomas.png"
+  },
+  {
+    "id": "real_4m_itc99_b02_opt",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 27,
+    "edges": 48,
+    "metrics": {
+      "torus": {
+        "cross": 41,
+        "bends": 17,
+        "x_seam": 3,
+        "y_seam": 6
+      },
+      "cylinder": {
+        "cross": 58,
+        "bends": 17,
+        "x_seam": 3,
+        "y_seam": 0
+      },
+      "dot_cross": 43,
+      "dot_rev": 8
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_itc99_b02_opt.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_itc99_b02_opt.png"
+  },
+  {
+    "id": "real_4m_north_g20_45",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 20,
+    "edges": 41,
+    "metrics": {
+      "torus": {
+        "cross": 25,
+        "bends": 15,
+        "x_seam": 0,
+        "y_seam": 4
+      },
+      "cylinder": {
+        "cross": 33,
+        "bends": 15,
+        "x_seam": 0,
+        "y_seam": 0
+      },
+      "dot_cross": 27,
+      "dot_rev": 0
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_north_g20_45.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_north_g20_45.png"
+  },
+  {
+    "id": "real_4m_gallery_pprof",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 20,
+    "edges": 28,
+    "metrics": {
+      "torus": {
+        "cross": 2,
+        "bends": 9,
+        "x_seam": 0,
+        "y_seam": 1
+      },
+      "cylinder": {
+        "cross": 2,
+        "bends": 10,
+        "x_seam": 0,
+        "y_seam": 0
+      },
+      "dot_cross": 3,
+      "dot_rev": 0
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_4m_gallery_pprof.pdf",
+    "png": "output/paper_figures_20261209/png/real_4m_gallery_pprof.png"
+  },
+  {
+    "id": "real_limit_dutch9_w2",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 39,
+    "edges": 98,
+    "metrics": {
+      "torus": {
+        "cross": 212,
+        "bends": 83,
+        "x_seam": 27,
+        "y_seam": 0
+      },
+      "cylinder": {
+        "cross": 287,
+        "bends": 90,
+        "x_seam": 27,
+        "y_seam": 0
+      },
+      "dot_cross": 58,
+      "dot_rev": 28
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_limit_dutch9_w2.pdf",
+    "png": "output/paper_figures_20261209/png/real_limit_dutch9_w2.png"
+  },
+  {
+    "id": "real_limit_aquanet_salt",
+    "category": "real",
+    "width_rec": "2col",
+    "nodes": 45,
+    "edges": 89,
+    "metrics": {
+      "torus": {
+        "cross": 81,
+        "bends": 37,
+        "x_seam": 9,
+        "y_seam": 5
+      },
+      "cylinder": {
+        "cross": 83,
+        "bends": 34,
+        "x_seam": 9,
+        "y_seam": 0
+      },
+      "dot_cross": 20,
+      "dot_rev": 18
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_limit_aquanet_salt.pdf",
+    "png": "output/paper_figures_20261209/png/real_limit_aquanet_salt.png"
+  },
+  {
+    "id": "real_single_tfl",
+    "category": "real",
+    "width_rec": "2col",
+    "metrics": {
+      "cross": 0,
+      "bends": 0,
+      "x_seam": 1,
+      "y_seam": 0
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_single_tfl.pdf",
+    "png": "output/paper_figures_20261209/png/real_single_tfl.png"
+  },
+  {
+    "id": "real_single_s27",
+    "category": "real",
+    "width_rec": "1col",
+    "metrics": {
+      "cross": 3,
+      "bends": 3,
+      "x_seam": 3,
+      "y_seam": 0
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_single_s27.pdf",
+    "png": "output/paper_figures_20261209/png/real_single_s27.png"
+  },
+  {
+    "id": "real_3x3_student_gov",
+    "category": "real",
+    "width_rec": "1col",
+    "metrics": {
+      "cross": 10,
+      "bends": 26,
+      "x_seam": 4,
+      "y_seam": 3
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_3x3_student_gov.pdf",
+    "png": "output/paper_figures_20261209/png/real_3x3_student_gov.png"
+  },
+  {
+    "id": "real_3x3_aquanet_arctic",
+    "category": "real",
+    "width_rec": "1col",
+    "metrics": {
+      "cross": 26,
+      "bends": 30,
+      "x_seam": 3,
+      "y_seam": 2
+    },
+    "pdf": "output/paper_figures_20261209/pdf/real_3x3_aquanet_arctic.pdf",
+    "png": "output/paper_figures_20261209/png/real_3x3_aquanet_arctic.png"
+  },
+  {
+    "id": "synth_4m_ws_ring_20",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "nodes": 20,
+    "edges": 40,
+    "metrics": {
+      "torus": {
+        "cross": 1,
+        "bends": 12,
+        "x_seam": 2,
+        "y_seam": 5
+      },
+      "cylinder": {
+        "cross": 5,
+        "bends": 17,
+        "x_seam": 2,
+        "y_seam": 0
+      },
+      "dot_cross": 3,
+      "dot_rev": 6
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_4m_ws_ring_20.pdf",
+    "png": "output/paper_figures_20261209/png/synth_4m_ws_ring_20.png"
+  },
+  {
+    "id": "synth_4m_ws_ring_50",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "nodes": 50,
+    "edges": 100,
+    "metrics": {
+      "torus": {
+        "cross": 35,
+        "bends": 49,
+        "x_seam": 4,
+        "y_seam": 7
+      },
+      "cylinder": {
+        "cross": 43,
+        "bends": 52,
+        "x_seam": 4,
+        "y_seam": 0
+      },
+      "dot_cross": 42,
+      "dot_rev": 10
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_4m_ws_ring_50.pdf",
+    "png": "output/paper_figures_20261209/png/synth_4m_ws_ring_50.png"
+  },
+  {
+    "id": "synth_3x3_ws_ring_20",
+    "category": "synthetic",
+    "width_rec": "1col",
+    "metrics": {
+      "cross": 1,
+      "bends": 12,
+      "x_seam": 2,
+      "y_seam": 5
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_3x3_ws_ring_20.pdf",
+    "png": "output/paper_figures_20261209/png/synth_3x3_ws_ring_20.png"
+  },
+  {
+    "id": "synth_4m_cycle_ring_20",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "nodes": 20,
+    "edges": 40,
+    "metrics": {
+      "torus": {
+        "cross": 0,
+        "bends": 13,
+        "x_seam": 2,
+        "y_seam": 2
+      },
+      "cylinder": {
+        "cross": 1,
+        "bends": 18,
+        "x_seam": 2,
+        "y_seam": 0
+      },
+      "dot_cross": 5,
+      "dot_rev": 5
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_4m_cycle_ring_20.pdf",
+    "png": "output/paper_figures_20261209/png/synth_4m_cycle_ring_20.png"
+  },
+  {
+    "id": "synth_cyl_vs_torus_ws_ring",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "metrics": {
+      "left": {
+        "cross": 5,
+        "bends": 17,
+        "x_seam": 2,
+        "y_seam": 0
+      },
+      "right": {
+        "cross": 1,
+        "bends": 12,
+        "x_seam": 2,
+        "y_seam": 5
+      }
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_cyl_vs_torus_ws_ring.pdf",
+    "png": "output/paper_figures_20261209/png/synth_cyl_vs_torus_ws_ring.png"
+  },
+  {
+    "id": "synth_cyl_vs_torus_ws_random",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "metrics": {
+      "left": {
+        "cross": 21,
+        "bends": 22,
+        "x_seam": 2,
+        "y_seam": 0
+      },
+      "right": {
+        "cross": 17,
+        "bends": 21,
+        "x_seam": 2,
+        "y_seam": 2
+      }
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_cyl_vs_torus_ws_random.pdf",
+    "png": "output/paper_figures_20261209/png/synth_cyl_vs_torus_ws_random.png"
+  },
+  {
+    "id": "synth_orient_ws_pair",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "metrics": {
+      "left": {
+        "cross": 1,
+        "bends": 12,
+        "x_seam": 2,
+        "y_seam": 5
+      },
+      "right": {
+        "cross": 12,
+        "bends": 24,
+        "x_seam": 5,
+        "y_seam": 2
+      }
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_orient_ws_pair.pdf",
+    "png": "output/paper_figures_20261209/png/synth_orient_ws_pair.png"
+  },
+  {
+    "id": "synth_orient_cycle_pair",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "metrics": {
+      "left": {
+        "cross": 0,
+        "bends": 13,
+        "x_seam": 2,
+        "y_seam": 2
+      },
+      "right": {
+        "cross": 19,
+        "bends": 25,
+        "x_seam": 7,
+        "y_seam": 4
+      }
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_orient_cycle_pair.pdf",
+    "png": "output/paper_figures_20261209/png/synth_orient_cycle_pair.png"
+  },
+  {
+    "id": "synth_limit_scc_chain_20",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "nodes": 20,
+    "edges": 40,
+    "metrics": {
+      "torus": {
+        "cross": 28,
+        "bends": 29,
+        "x_seam": 6,
+        "y_seam": 4
+      },
+      "cylinder": {
+        "cross": 46,
+        "bends": 30,
+        "x_seam": 6,
+        "y_seam": 0
+      },
+      "dot_cross": 12,
+      "dot_rev": 7
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_limit_scc_chain_20.pdf",
+    "png": "output/paper_figures_20261209/png/synth_limit_scc_chain_20.png"
+  },
+  {
+    "id": "synth_limit_random_20",
+    "category": "synthetic",
+    "width_rec": "2col",
+    "nodes": 20,
+    "edges": 40,
+    "metrics": {
+      "torus": {
+        "cross": 29,
+        "bends": 25,
+        "x_seam": 4,
+        "y_seam": 4
+      },
+      "cylinder": {
+        "cross": 41,
+        "bends": 29,
+        "x_seam": 4,
+        "y_seam": 0
+      },
+      "dot_cross": 14,
+      "dot_rev": 6
+    },
+    "pdf": "output/paper_figures_20261209/pdf/synth_limit_random_20.pdf",
+    "png": "output/paper_figures_20261209/png/synth_limit_random_20.png"
+  },
+  {
+    "id": "chart_synthetic_4methods",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_synthetic_4methods.pdf",
+    "png": "output/paper_figures_20261209/png/chart_synthetic_4methods.png"
+  },
+  {
+    "id": "chart_cycle_control_slope",
+    "category": "chart",
+    "width_rec": "1col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_cycle_control_slope.pdf",
+    "png": "output/paper_figures_20261209/png/chart_cycle_control_slope.png"
+  },
+  {
+    "id": "chart_real_graphs_4methods",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_real_graphs_4methods.pdf",
+    "png": "output/paper_figures_20261209/png/chart_real_graphs_4methods.png"
+  },
+  {
+    "id": "chart_pipeline_ablation",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_pipeline_ablation.pdf",
+    "png": "output/paper_figures_20261209/png/chart_pipeline_ablation.png"
+  },
+  {
+    "id": "chart_layer_balance_5methods",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_layer_balance_5methods.pdf",
+    "png": "output/paper_figures_20261209/png/chart_layer_balance_5methods.png"
+  },
+  {
+    "id": "chart_layer_count_tradeoff",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_layer_count_tradeoff.pdf",
+    "png": "output/paper_figures_20261209/png/chart_layer_count_tradeoff.png"
+  },
+  {
+    "id": "chart_sifting_convergence",
+    "category": "chart",
+    "width_rec": "1col",
+    "geom_c": [
+      44.5,
+      39.5,
+      32.5,
+      30.0,
+      28.5,
+      28.5
+    ],
+    "pdf": "output/paper_figures_20261209/pdf/chart_sifting_convergence.pdf",
+    "png": "output/paper_figures_20261209/png/chart_sifting_convergence.png"
+  },
+  {
+    "id": "chart_postproc_decomposition",
+    "category": "chart",
+    "width_rec": "1col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_postproc_decomposition.pdf",
+    "png": "output/paper_figures_20261209/png/chart_postproc_decomposition.png"
+  },
+  {
+    "id": "chart_coordinates_7methods",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_coordinates_7methods.pdf",
+    "png": "output/paper_figures_20261209/png/chart_coordinates_7methods.png"
+  },
+  {
+    "id": "chart_scaling_comprehensive",
+    "category": "chart",
+    "width_rec": "2col",
+    "pdf": "output/paper_figures_20261209/pdf/chart_scaling_comprehensive.pdf",
+    "png": "output/paper_figures_20261209/png/chart_scaling_comprehensive.png"
+  }
+]

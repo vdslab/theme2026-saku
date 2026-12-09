@@ -1,0 +1,10 @@
+{
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "gurobi": "13.0.0",
+  "solve_seconds": 30.0,
+  "case_seconds": 300.0,
+  "local_license": false,
+  "smoke": false,
+  "command": "experiments/run_paper_scaling_supplement.py --output output/paper_scaling_supplement_20261209"
+}

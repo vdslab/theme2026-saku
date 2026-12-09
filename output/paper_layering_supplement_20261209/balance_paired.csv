@@ -1,0 +1,5 @@
+baseline,n_pairs,diff_fewer_crossings,median_crossing_diff,diff_fewer_bends,median_bend_diff,median_span_sum_diff,median_span_sq_diff,median_dummies_diff
+no_balance,40,29,-7.0,33,-6.0,-27.0,-196.0,-27.0
+diff_square,40,20,-0.5,29,-3.5,-1.0,8.5,-1.0
+qp,40,21,-1.0,30,-3.5,-1.5,8.5,-1.5
+barycenter,40,9,0.0,13,0.0,0.0,0.0,0.0

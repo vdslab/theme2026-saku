@@ -1,0 +1,8 @@
+{
+  "python": "3.13.0",
+  "gurobi": "13.0.0",
+  "solve_seconds": 10.0,
+  "case_seconds": 180.0,
+  "smoke": false,
+  "command": "experiments/run_paper_layering_supplement.py --output output/paper_layering_supplement_20261209"
+}

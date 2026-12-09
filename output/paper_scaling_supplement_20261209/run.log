@@ -1,0 +1,33 @@
+=== Part A1: retrying 4 n=100 WLS error cases ===
+[A1 1/4] random-100-2-4002: status=ok (46.012546s)
+[A1 2/4] dag-100-2-4002: status=ok (35.565183s)
+[A1 3/4] ws_ring-100-2-4003: status=ok (16.54287s)
+[A1 4/4] scc_chain-100-2-4003: status=ok (40.906006s)
+=== Part A2: sparse ring-oriented WS up to n=500 (limit 300s/case) ===
+[A2 p=0.0 n=100 seed=5001] status=ok stage=completed dummies=100 T=3.50808s dot=0.11338s
+[A2 p=0.0 n=100 seed=5002] status=ok stage=completed dummies=100 T=5.705613s dot=0.118823s
+[A2 p=0.0 n=150 seed=5001] status=ok stage=completed dummies=150 T=17.703351s dot=0.151821s
+[A2 p=0.0 n=150 seed=5002] status=ok stage=completed dummies=150 T=28.785541s dot=0.162885s
+[A2 p=0.0 n=200 seed=5001] status=ok stage=completed dummies=200 T=46.106775s dot=0.19968s
+[A2 p=0.0 n=200 seed=5002] status=ok stage=completed dummies=200 T=44.034405s dot=0.173745s
+[A2 p=0.0 n=350 seed=5001] status=ok stage=completed dummies=350 T=99.069121s dot=0.40684s
+[A2 p=0.0 n=350 seed=5002] status=ok stage=completed dummies=350 T=94.278882s dot=0.271481s
+[A2 p=0.0 n=500 seed=5001] status=ok stage=completed dummies=500 T=179.71485s dot=0.293236s
+[A2 p=0.0 n=500 seed=5002] status=ok stage=completed dummies=500 T=188.123729s dot=0.230628s
+[A2 p=0.05 n=100 seed=5001] status=ok stage=completed dummies=343 T=1.320678s dot=0.137278s
+[A2 p=0.05 n=100 seed=5002] status=ok stage=completed dummies=181 T=0.747962s dot=0.120787s
+[A2 p=0.05 n=150 seed=5001] status=ok stage=completed dummies=683 T=12.114943s dot=0.231346s
+[A2 p=0.05 n=150 seed=5002] status=ok stage=completed dummies=504 T=3.995781s dot=0.326137s
+[A2 p=0.05 n=200 seed=5001] status=ok stage=completed dummies=1195 T=19.945095s dot=0.297857s
+[A2 p=0.05 n=200 seed=5002] status=ok stage=completed dummies=1148 T=12.137514s dot=0.257876s
+[A2 p=0.05 n=350 seed=5001] status=ok stage=completed dummies=2612 T=188.342589s dot=2.548093s
+[A2 p=0.05 n=350 seed=5002] status=ok stage=completed dummies=3143 T=121.794478s dot=0.832416s
+[A2 p=0.05 n=500 seed=5001] status=timeout stage=search dummies= T=300.963336s dot=4.113039s
+[A2 p=0.05 n=500 seed=5002] status=timeout stage=search dummies= T=300.690381s dot=5.148964s
+Early stop for p=0.05 at n=500: all seeds timed out.
+[A2 p=0.15 n=100 seed=5001] status=ok stage=completed dummies=453 T=6.34231s dot=0.197629s
+[A2 p=0.15 n=100 seed=5002] status=ok stage=completed dummies=404 T=4.871267s dot=0.197398s
+[A2 p=0.15 n=150 seed=5001] status=ok stage=completed dummies=1383 T=53.468589s dot=0.388067s
+[A2 p=0.15 n=150 seed=5002] status=ok stage=completed dummies=1522 T=56.859123s dot=0.419379s
+[A2 p=0.15 n=200 seed=5001] status=ok stage=completed dummies=1413 T=237.395882s dot=0.892661s
+[A2 p=0.15 n=200 seed=5002] status=ok stage=completed dummies=2528 T=235.420962s dot=0.819877s

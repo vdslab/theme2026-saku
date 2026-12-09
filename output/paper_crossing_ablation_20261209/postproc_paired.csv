@@ -1,0 +1,5 @@
+variant,n_pairs,seams_reduced,median_seam_diff,crossings_preserved
+plus_algo2,40,34,-8.0,40
+plus_unwind,40,2,0.0,40
+plus_legacy_dp,40,40,-14.0,40
+plus_joint_dp,40,40,-16.5,40
