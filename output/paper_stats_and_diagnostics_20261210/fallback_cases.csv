@@ -1,0 +1,13 @@
+dataset,case_id,family,nodes,edges,seam_method_used,geometric_crossings,x_seam_edges,y_seam_edges
+synthetic,random-20-2-1003,random,20,40,legacy,21,3,7
+synthetic,cycle_random-20-2-2002,cycle_random,20,40,legacy,23,7,5
+synthetic,ws_ring-20-4-1002,ws_ring,20,80,legacy,74,11,26
+synthetic,scc_chain-50-2-1003,scc_chain,50,100,legacy,151,10,16
+synthetic,ws_random-50-2-1004,ws_random,50,100,legacy,105,11,15
+real,dutch_classrooms-school22-w1,dutch_classrooms,39,75,legacy,163,14,23
+ablation,random-20-2-1003,random,20,40,legacy,21,3,7
+ablation,scc_chain-50-2-1003,scc_chain,50,100,legacy,151,10,16
+ablation,ws_random-50-2-1004,ws_random,50,100,legacy,105,11,15
+scaling_merged,ws_ring-80-2-4001,ws_ring,80,160,legacy,,,
+scaling_sparse,ws_ring_p015-150-2-5001,ws_ring_p015,150,300,legacy,,,
+scaling_sparse,ws_ring_p015-150-2-5002,ws_ring_p015,150,300,legacy,,,
