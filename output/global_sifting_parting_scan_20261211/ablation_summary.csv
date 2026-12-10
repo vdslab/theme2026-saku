@@ -1,0 +1,4 @@
+method,cases,bk_ok,median_sifting_seconds,mean_sifting_seconds,median_embedding_crossings,mean_embedding_crossings,median_geometric_crossings,median_y_seam_edges
+paper_54,40,36,0.478643,1.62881,29.0,84.5,27.5,4.0
+current_default,40,37,0.399959,1.832495,28.5,80.05,28,4
+current_fast,40,37,0.118388,0.525307,28.5,80.05,28,4
