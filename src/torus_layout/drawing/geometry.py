@@ -112,14 +112,21 @@ def validate_positions(
 
 
 def paper_figure_size(
-    num_layers: int, max_layer_size: int, show_legend: bool
+    num_layers: int,
+    max_layer_size: int,
+    show_legend: bool,
+    *,
+    y_span: float | None = None,
+    min_y_gap: float = 1.0,
+    node_diameter_in: float = 0.24,
 ) -> tuple[float, float]:
-    width = min(7.2, max(3.4, 0.72 * num_layers + 1.2))
-    data_ratio = num_layers / max(max_layer_size, 1)
-    height = width / max(data_ratio, 0.65)
-    height = min(5.4, max(2.4, height))
+    effective_y_span = float(max_layer_size if y_span is None else y_span)
+    min_unit_x = max(0.85, node_diameter_in * 3.2)
+    min_unit_y = (node_diameter_in * 1.45) / max(min_y_gap, 0.25)
+    width = max(3.4, num_layers * min_unit_x)
+    height = max(2.4, effective_y_span * min_unit_y)
     if show_legend:
-        height = min(5.8, height + 0.3)
+        height += 0.35
     return (width, height)
 
 

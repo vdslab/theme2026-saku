@@ -83,6 +83,36 @@ def _inset_nodes(
     return replace(data, positions=positions), x_scale, x_shift
 
 
+def _min_vertical_node_gap(data: DrawingData, options: DrawingOptions) -> float:
+    """Return the smallest vertical gap between nodes in the same layer."""
+    nodes = list(data.original_nodes)
+    if options.draw_dummy_nodes:
+        nodes.extend(data.dummy_nodes)
+    by_x: dict[float, list[float]] = {}
+    for node in nodes:
+        pos = data.positions.get(node)
+        if pos is None:
+            continue
+        by_x.setdefault(round(pos[0], 6), []).append(pos[1])
+    y_span = data.y_max - data.y_min
+    min_gap = y_span if y_span > 0 else 1.0
+    found = False
+    for ys in by_x.values():
+        if len(ys) < 2:
+            continue
+        ys.sort()
+        for a, b in zip(ys, ys[1:]):
+            gap = b - a
+            if gap > 0:
+                min_gap = min(min_gap, gap)
+                found = True
+        wrap_gap = y_span - (ys[-1] - ys[0])
+        if wrap_gap > 0:
+            min_gap = min(min_gap, wrap_gap)
+            found = True
+    return min_gap if found else 1.0
+
+
 def create_figure(
     graph: SubdividedGraph,
     crossing: CrossingResult,
@@ -127,8 +157,15 @@ def create_figure(
     show_legend, tile_surroundings = (options.show_legend, options.tile_surroundings)
     show_layer_labels, font_size = (options.show_layer_labels, options.font_size)
     if figsize is None:
+        node_diameter_in = (sqrt(options.node_size) + NODE_OUTLINE_WIDTH) / 72.0
+        min_y_gap = _min_vertical_node_gap(data, options)
         figsize = paper_figure_size(
-            num_layers, max_layer_size, show_legend and (not tile_surroundings)
+            num_layers,
+            max_layer_size,
+            show_legend and (not tile_surroundings),
+            y_span=y_max - y_min,
+            min_y_gap=min_y_gap,
+            node_diameter_in=node_diameter_in,
         )
     fig, ax = plt.subplots(
         figsize=figsize, layout="none" if tile_surroundings else "constrained"
@@ -138,7 +175,10 @@ def create_figure(
     ax.set_facecolor("white")
     ax.set_xlim(x_min, x_max)
     ax.set_ylim(y_min, y_max)
-    ax.set_aspect(options.display_aspect, adjustable="box")
+    if options.display_aspect is None:
+        ax.set_aspect("auto")
+    else:
+        ax.set_aspect(options.display_aspect, adjustable="box")
     ax.set_yticks([])
     show_ticks = show_layer_labels and not tile_surroundings
     layer_labels = [f"L{layer}" for layer in sorted_layers]

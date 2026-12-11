@@ -40,9 +40,11 @@ from torus_layout.drawing import DrawingOptions, draw_layout
 from torus_layout.layering import minimize_wraps, router as layering_router
 from torus_layout.layering.balance import diff as diff_balance
 from torus_layout.models import (
+    CoordinateResult,
     CrossingResult,
     Graph,
     LayerAssignmentResult,
+    Node,
     SubdividedGraph,
 )
 from torus_layout.subdivision import insert_dummy_nodes
@@ -120,28 +122,33 @@ def _run_kernel(
     def on_round_end(ord_now, w_now) -> None:
         round_crossings.append(count_all_crossings(ord_now, w_now, layers, edges))
 
-    fast_kwargs = (
-        {
-            "sparse_candidates": True,
-            "incremental_orders": True,
-            "incremental_scores": True,
-            "integer_scoring": True,
-            "cache_strip_scores": True,
-        }
-        if method == "current_fast"
-        else {}
-    )
-    order, winding = sift_blocks(
-        sub,
-        copy.deepcopy(init_order),
-        layers,
-        rounds=rounds,
-        early_exit=True,
-        should_stop=should_stop if timeout_seconds is not None else None,
-        on_candidate=on_candidate,
-        on_round_end=on_round_end,
-        **fast_kwargs,
-    )
+    if method == "current_fast":
+        order, winding = sift_blocks(
+            sub,
+            copy.deepcopy(init_order),
+            layers,
+            rounds=rounds,
+            early_exit=True,
+            should_stop=should_stop if timeout_seconds is not None else None,
+            on_candidate=on_candidate,
+            on_round_end=on_round_end,
+            sparse_candidates=True,
+            incremental_orders=True,
+            incremental_scores=True,
+            integer_scoring=True,
+            cache_strip_scores=True,
+        )
+    else:
+        order, winding = sift_blocks(
+            sub,
+            copy.deepcopy(init_order),
+            layers,
+            rounds=rounds,
+            early_exit=True,
+            should_stop=should_stop if timeout_seconds is not None else None,
+            on_candidate=on_candidate,
+            on_round_end=on_round_end,
+        )
     elapsed = perf_counter() - start
     info = {
         "timed_out": timed_out,
@@ -157,7 +164,7 @@ def _run_kernel(
 
 def _eval_post_and_drawing(
     graph: Graph, sub: SubdividedGraph, order: dict[int, list], winding: dict
-) -> tuple[CrossingResult, dict | None, dict]:
+) -> tuple[CrossingResult, CoordinateResult | None, dict]:
     post = _process_boundaries(
         sub,
         CrossingResult(order, winding),
@@ -210,7 +217,7 @@ def _generate_scaling_graph(
 ) -> tuple[Graph, SubdividedGraph]:
     rng = Random(seed)
     nodes = tuple(range(n))
-    layer_of = {u: u % layers_count for u in nodes}
+    layer_of: dict[Node, int] = {u: u % layers_count for u in nodes}
     edges: set[tuple[int, int]] = set()
     for u in nodes:
         v = (u + 1) % n

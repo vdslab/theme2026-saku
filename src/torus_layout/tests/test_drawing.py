@@ -311,3 +311,41 @@ def test_short_boundary_piece_keeps_shaft_and_seam_endpoint():
         assert vertices[0, 0] == pytest.approx(start[0])
     finally:
         plt.close(fig)
+
+
+def test_default_figure_preserves_layer_and_vertical_node_spacing():
+    from torus_layout.drawing.artists import NODE_OUTLINE_WIDTH
+    from torus_layout.models import Graph, LayerAssignmentResult, Node
+    from torus_layout.subdivision import insert_dummy_nodes
+
+    nodes = tuple(range(20))
+    edges = tuple((i, (i + 5) % 20) for i in nodes)
+    layers: dict[Node, int] = {i: i % 4 for i in nodes}
+    sub = insert_dummy_nodes(
+        Graph(nodes, edges), LayerAssignmentResult(layers, {}, 0.0)
+    )
+    order = {layer: list(layer_nodes) for layer, layer_nodes in sub.layers.items()}
+    crossing = CrossingResult(
+        order=order, winding_numbers=dict.fromkeys(sub.graph.edges, 0)
+    )
+    positions: Positions = {
+        node: (float(layer), -0.5 + 4.0 * idx)
+        for layer, layer_nodes in order.items()
+        for idx, node in enumerate(layer_nodes)
+    }
+    coords = CoordinateResult(positions=positions, period=20.0)
+    options = DrawingOptions()
+    fig = create_figure(sub, crossing, coords, options=options)
+    try:
+        fig.canvas.draw()
+        axis = fig.axes[0]
+        diameter_px = (sqrt(options.node_size) + NODE_OUTLINE_WIDTH) * fig.dpi / 72.0
+        p00 = axis.transData.transform((0.0, -0.5))
+        p10 = axis.transData.transform((1.0, -0.5))
+        p01 = axis.transData.transform((0.0, 3.5))
+        layer_gap_px = p10[0] - p00[0]
+        vertical_gap_px = abs(p01[1] - p00[1])
+        assert layer_gap_px >= diameter_px * 2.5
+        assert vertical_gap_px > diameter_px * 1.1
+    finally:
+        plt.close(fig)

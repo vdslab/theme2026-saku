@@ -24,7 +24,7 @@ class DrawingOptions:
     surrounding_opacity: float = constants.DEFAULT_SURROUNDING_OPACITY
     gray_out_surroundings: bool = constants.DEFAULT_GRAY_OUT_SURROUNDINGS
     tile_gap: int = constants.DEFAULT_TILE_GAP
-    display_aspect: float = 1.0  # Displayed length of one y unit divided by one x unit.
+    display_aspect: float | None = None  # None preserves figsize layer/node spacing.
 
 
 @dataclass(frozen=True)

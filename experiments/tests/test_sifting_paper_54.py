@@ -7,7 +7,7 @@ from random import Random
 from generator.watts_strogatz import generate_watts_strogatz_graph
 from torus_layout.crossing.initialization import initial_orders
 from torus_layout.crossing.lib.crossings import count_all_crossings
-from torus_layout.models import Graph, LayerAssignmentResult, SubdividedGraph
+from torus_layout.models import Graph, LayerAssignmentResult, Node, SubdividedGraph
 from torus_layout.subdivision import insert_dummy_nodes
 
 from experiments.sifting_paper_54 import sift_blocks_paper_54
@@ -18,7 +18,7 @@ def _fixed_layer_graph(
 ) -> SubdividedGraph:
     rng = Random(seed)
     nodes = tuple(range(n))
-    layer_of = {u: u % layers_count for u in nodes}
+    layer_of: dict[Node, int] = {u: u % layers_count for u in nodes}
     edges: set[tuple[int, int]] = set()
     for u in nodes:
         v = (u + 1) % n
@@ -88,7 +88,7 @@ def test_paper_54_matches_exact_crossings_and_invariants() -> None:
 
 def test_paper_54_deterministic_on_watts_strogatz() -> None:
     nodes, edges = generate_watts_strogatz_graph(16, 4, 0.15, seed=7)
-    layer_of = {u: u % 4 for u in nodes}
+    layer_of: dict[Node, int] = {u: u % 4 for u in nodes}
     # Keep only forward-cyclic edges spanning 1 or 2 layers to form a valid torus layering.
     valid_edges = tuple(
         (u, v) for u, v in edges if (layer_of[v] - layer_of[u]) % 4 in (1, 2)
