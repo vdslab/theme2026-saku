@@ -1,0 +1,23 @@
+{
+  "source_rev": "92ce9601a0ed189da66d8ec84c768430f2c48d5a",
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "gurobi_license": "local",
+  "networkx": "3.6.1",
+  "graphviz": "dot - graphviz version 16.1.1 (20261108.1752)",
+  "python_hash_seed": "0",
+  "balance_method": "diff",
+  "threads": 1,
+  "gurobi_seed": 0,
+  "mip_gap": 0,
+  "solve_limit_seconds": null,
+  "case_limit_seconds": null,
+  "dag_repeats": 3,
+  "torus_repeats": 1,
+  "smoke": false
+}

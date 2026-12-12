@@ -124,7 +124,9 @@ def plot_metrics(output, pairs):
     plt.close(fig)
 
 
-def render_examples(output, cases, records, dot, dot_source, dag_preprocess):
+def render_examples(
+    output, cases, records, dot, dot_source, dag_preprocess, dot_timeout
+):
     folder = output / "drawings"
     folder.mkdir()
     examples = [
@@ -173,7 +175,7 @@ def render_examples(output, cases, records, dot, dot_source, dag_preprocess):
             input=dot_source(dag, reversed_edges, graph.edges),
             text=True,
             check=True,
-            timeout=15,
+            timeout=dot_timeout,
         )
 
         torus_path = folder / f"{case_id}_torus.png"
@@ -222,6 +224,51 @@ def render_examples(output, cases, records, dot, dot_source, dag_preprocess):
     plt.close(fig)
 
 
-def make_figures(output: Path, pairs, cases, records, dot, dot_source, dag_preprocess):
+def plot_edge_spans(output, pairs):
+    families = [
+        family for family in LABELS if any(row["family"] == family for row in pairs)
+    ]
+    fig, axes = plt.subplots(
+        1, 2, figsize=(11.5, 5.3), sharey=True, layout="constrained"
+    )
+    panels = (
+        ("forward_span", "Forward span including boundary wraps"),
+        ("absolute_gap", "Absolute difference between endpoint ranks"),
+    )
+    for ax, (metric, title) in zip(axes, panels, strict=True):
+        for i, method in enumerate(("gansner", "dot")):
+            key = f"{method}_minus_torus_mean_{metric}"
+            for y, family in enumerate(families):
+                values = [
+                    row[key]
+                    for row in pairs
+                    if row["family"] == family and row[key] is not None
+                ]
+                ax.scatter(
+                    values,
+                    [y + (i - 0.5) * 0.23] * len(values),
+                    s=25,
+                    alpha=0.67,
+                    color=COLORS[method],
+                    label=METHOD_LABELS[method] if y == 0 else None,
+                )
+        ax.axvline(0, color="#556270", linewidth=1, linestyle="--")
+        ax.set(title=title, xlabel="Mean steps saved (baseline − torus)")
+        ax.grid(axis="x", alpha=0.2)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set(yticks=range(len(families)), yticklabels=[LABELS[f] for f in families])
+    axes[0].invert_yaxis()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=2, frameon=False)
+    fig.savefig(output / "edge_span_comparison.png", dpi=170)
+    plt.close(fig)
+
+
+def make_figures(
+    output: Path, pairs, cases, records, dot, dot_source, dag_preprocess, dot_timeout
+):
     plot_metrics(output, pairs)
-    render_examples(output, cases, records, dot, dot_source, dag_preprocess)
+    plot_edge_spans(output, pairs)
+    render_examples(
+        output, cases, records, dot, dot_source, dag_preprocess, dot_timeout
+    )

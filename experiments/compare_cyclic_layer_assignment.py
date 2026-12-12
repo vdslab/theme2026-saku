@@ -12,7 +12,7 @@ from contextlib import ExitStack, nullcontext
 from math import isfinite
 from pathlib import Path
 from random import Random
-from statistics import median
+from statistics import mean, median
 from time import perf_counter
 from typing import cast
 from unittest.mock import patch
@@ -27,6 +27,7 @@ from layout_common.cycle_removal import remove_cycles
 from radial_layout.layer_assignment import assign_layers as assign_gansner
 from torus_layout import constants
 from torus_layout.layering import minimize_wraps, router
+from torus_layout.layering import search as layer_search
 from torus_layout.layering.balance import diff
 from torus_layout.layering.lib.solver import (
     create_gurobi_env,
@@ -185,7 +186,7 @@ def measure_dag(original, method, dot, case_limit):
     trials, first_result = [], None
     for _ in range(REPEATS):
         started = perf_counter()
-        with time_limit(case_limit):
+        with time_limit(case_limit) if case_limit is not None else nullcontext():
             graph, reversed_edges = dag_preprocess(original)
             dag_seconds = perf_counter() - started
             ranks = (
@@ -221,8 +222,15 @@ def measure_dag(original, method, dot, case_limit):
 def measure_torus(graph, env, solve_limit, case_limit):
     calls, searches = [], []
     started = perf_counter()
-    deadline = started + case_limit
+    deadline = started + case_limit if case_limit is not None else None
     search_impl = router.find_minimum_configuration
+    fixed_layer_impl = layer_search.solve_fixed_layers
+    candidate_layers = None
+
+    def trace_fixed_layers(nodes, edges, layer_count, minimum_spans=None):
+        nonlocal candidate_layers
+        candidate_layers = layer_count
+        return fixed_layer_impl(nodes, edges, layer_count, minimum_spans)
 
     def trace_search(*args, **kwargs):
         search = search_impl(*args, **kwargs)
@@ -230,16 +238,29 @@ def measure_torus(graph, env, solve_limit, case_limit):
         return search
 
     def trace_optimize(model):
-        remaining = deadline - perf_counter()
-        if remaining <= 0:
+        remaining = deadline - perf_counter() if deadline is not None else None
+        if remaining is not None and remaining <= 0:
             raise CaseTimeout()
-        model.Params.TimeLimit = min(remaining, solve_limit)
+        limit = min(
+            (value for value in (remaining, solve_limit) if value is not None),
+            default=None,
+        )
+        if limit is not None:
+            model.Params.TimeLimit = limit
         model.Params.Threads = 1
         model.Params.Seed = 0
         model.Params.MIPGap = 0
         phase = "search" if not searches else "balance"
-        call = {"phase": phase, "limit_seconds": min(remaining, solve_limit)}
+        call = {
+            "phase": phase,
+            "candidate_layers": candidate_layers
+            if phase == "search"
+            else searches[0].layer_count,
+            "limit_seconds": limit,
+        }
         calls.append(call)
+        if limit is None:
+            print(f"  {phase}: {call['candidate_layers']} layers", flush=True)
         try:
             optimize(model)
         except gp.GurobiError as error:
@@ -257,7 +278,9 @@ def measure_torus(graph, env, solve_limit, case_limit):
         ):
             return
         if model.Status == gp.GRB.TIME_LIMIT:
-            if remaining < solve_limit:
+            if remaining is not None and (
+                solve_limit is None or remaining < solve_limit
+            ):
                 raise CaseTimeout()
             raise IncompleteSolve("solve_timeout")
         raise IncompleteSolve(f"solve_status_{model.Status}")
@@ -266,7 +289,11 @@ def measure_torus(graph, env, solve_limit, case_limit):
     result = None
     try:
         with ExitStack() as stack:
-            stack.enter_context(time_limit(case_limit))
+            if case_limit is not None:
+                stack.enter_context(time_limit(case_limit))
+            stack.enter_context(
+                patch.object(layer_search, "solve_fixed_layers", trace_fixed_layers)
+            )
             stack.enter_context(
                 patch.object(router, "find_minimum_configuration", trace_search)
             )
@@ -321,6 +348,72 @@ def measure_torus(graph, env, solve_limit, case_limit):
     return row
 
 
+def collect_edge_spans(output, graphs, records):
+    """Measure each original arc, including both directions of reciprocal pairs."""
+    methods = ("gansner", "dot", "torus")
+    metrics = ("source_layer", "target_layer", "absolute_gap", "forward_span")
+    columns = ["case_id", "source", "target", "torus_wrap"]
+    columns.extend(f"{method}_{key}" for method in methods for key in metrics)
+    with (output / "edge_spans.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        for case_id, graph in graphs.items():
+            rows = records[case_id]
+            complete = [name for name in methods if rows[name]["status"] == "ok"]
+            wrapped = {tuple(edge) for edge in rows["torus"].get("wrapped_edges", [])}
+            spans = {method: [] for method in complete}
+            absolute_gaps = {method: [] for method in complete}
+            for u, v in graph.edges:
+                edge_row = {"case_id": case_id, "source": u, "target": v}
+                for method in complete:
+                    row = rows[method]
+                    rank_u, rank_v = row["ranks"][u], row["ranks"][v]
+                    delta = rank_v - rank_u
+                    gap = abs(delta)
+                    span = gap
+                    if method == "torus":
+                        wrap = (u, v) in wrapped
+                        span = delta + row["period"] * wrap
+                        edge_row["torus_wrap"] = int(wrap)
+                    if span < 1:
+                        raise ValueError(
+                            f"{case_id}: nonpositive {method} edge span for {u}->{v}"
+                        )
+                    values = (rank_u, rank_v, gap, span)
+                    edge_row.update(
+                        {
+                            f"{method}_{key}": value
+                            for key, value in zip(metrics, values, strict=True)
+                        }
+                    )
+                    spans[method].append(span)
+                    absolute_gaps[method].append(gap)
+                writer.writerow(edge_row)
+            for method in complete:
+                rows[method].update(
+                    mean_forward_span=mean(spans[method]),
+                    max_forward_span=max(spans[method]),
+                    sum_forward_span=sum(spans[method]),
+                    mean_absolute_gap=mean(absolute_gaps[method]),
+                )
+
+
+def compare_edge_spans(method, paired):
+    metric_columns = {}
+    for metric in ("forward_span", "absolute_gap"):
+        delta_key = f"{method}_minus_torus_mean_{metric}"
+        deltas = [row[delta_key] for row in paired]
+        metric_columns.update(
+            {
+                f"{metric}_torus_shorter": sum(delta > 1e-9 for delta in deltas),
+                f"{metric}_equal": sum(abs(delta) <= 1e-9 for delta in deltas),
+                f"{metric}_torus_longer": sum(delta < -1e-9 for delta in deltas),
+                f"median_saved_mean_{metric}": median(deltas) if deltas else None,
+            }
+        )
+    return metric_columns
+
+
 def save_tables(output, inputs, records):
     pairs = []
     summaries = []
@@ -331,7 +424,16 @@ def save_tables(output, inputs, records):
         pair["largest_scc"] = case["scc_sizes"][0]
         pair["cyclic_sccs"] = sum(size > 1 for size in case["scc_sizes"])
         for method, row in rows.items():
-            for key in ("status", "layers", "max_width", "seconds"):
+            for key in (
+                "status",
+                "layers",
+                "max_width",
+                "seconds",
+                "mean_forward_span",
+                "max_forward_span",
+                "sum_forward_span",
+                "mean_absolute_gap",
+            ):
                 pair[f"{method}_{key}"] = row.get(key)
         torus = rows["torus"]
         pair.update(
@@ -351,6 +453,11 @@ def save_tables(output, inputs, records):
             pair[f"{method}_minus_torus"] = (
                 rows[method]["layers"] - torus["layers"] if paired else None
             )
+            for metric in ("forward_span", "absolute_gap"):
+                key = f"mean_{metric}"
+                pair[f"{method}_minus_torus_{key}"] = (
+                    rows[method][key] - torus[key] if paired else None
+                )
         pairs.append(pair)
 
     for family in ("all", "synthetic", "real", *FAMILIES):
@@ -382,6 +489,7 @@ def save_tables(output, inputs, records):
                         r["torus_period"] is not None for r in group
                     ),
                     "paired": len(paired),
+                    **compare_edge_spans(method, paired),
                     "torus_smaller": sum(d > 0 for d in deltas),
                     "equal": sum(d == 0 for d in deltas),
                     "torus_larger": sum(d < 0 for d in deltas),
@@ -436,11 +544,18 @@ def main():
     parser.add_argument("--solve-limit", type=float, default=5)
     parser.add_argument("--case-limit", type=float, default=30)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument(
+        "--no-time-limits",
+        action="store_true",
+        help="disable per-solve and per-case time limits",
+    )
     args = parser.parse_args()
     dot = shutil.which("dot")
     if dot is None:
         parser.error("Graphviz dot is required on PATH")
-    if min(args.solve_limit, args.case_limit) <= 0:
+    if args.no_time_limits:
+        args.solve_limit = args.case_limit = None
+    elif min(args.solve_limit, args.case_limit) <= 0:
         parser.error("Time limits must be positive")
     cases = [
         (id_, family, seed, source, normalize(graph))
@@ -492,6 +607,7 @@ def main():
         (output / "trials.jsonl").open("w") as stream,
     ):
         for index, (case_id, _, _, _, graph) in enumerate(cases, 1):
+            print(f"[{index}/{len(cases)}] {case_id}: start", flush=True)
             rows = {}
             for method in ("gansner", "dot", "torus"):
                 started = perf_counter()
@@ -531,15 +647,11 @@ def main():
                 flush=True,
             )
 
+    graphs = {row[0]: row[-1] for row in cases}
+    collect_edge_spans(output, graphs, records)
     pairs = save_tables(output, metadata, records)
     make_figures(
-        output,
-        pairs,
-        {row[0]: row[-1] for row in cases},
-        records,
-        dot,
-        dot_source,
-        dag_preprocess,
+        output, pairs, graphs, records, dot, dot_source, dag_preprocess, args.case_limit
     )
 
 

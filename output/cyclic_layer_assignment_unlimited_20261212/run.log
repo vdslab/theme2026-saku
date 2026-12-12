@@ -1,0 +1,552 @@
+[1/59] cycle-12: start
+  search: 12 layers
+  search: 6 layers
+  search: 9 layers
+  search: 11 layers
+  search: 12 layers
+  balance: 12 layers
+[1/59] cycle-12: ok, torus 0.019s
+[2/59] cycle-20: start
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 18 layers
+  search: 19 layers
+  search: 20 layers
+  balance: 20 layers
+[2/59] cycle-20: ok, torus 0.026s
+[3/59] cycle-40: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[3/59] cycle-40: ok, torus 0.037s
+[4/59] cycle-80: start
+  search: 80 layers
+  search: 40 layers
+  search: 60 layers
+  search: 70 layers
+  search: 75 layers
+  search: 78 layers
+  search: 79 layers
+  search: 80 layers
+  balance: 80 layers
+[4/59] cycle-80: ok, torus 0.078s
+[5/59] cycle-160: start
+  search: 160 layers
+  search: 80 layers
+  search: 120 layers
+  search: 140 layers
+  search: 150 layers
+  search: 155 layers
+  search: 158 layers
+  search: 159 layers
+  search: 160 layers
+  balance: 160 layers
+[5/59] cycle-160: ok, torus 0.169s
+[6/59] forward_ring-20-40-701: start
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 18 layers
+  search: 19 layers
+  search: 20 layers
+  balance: 20 layers
+[6/59] forward_ring-20-40-701: ok, torus 0.041s
+[7/59] forward_ring-20-40-702: start
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 18 layers
+  search: 19 layers
+  search: 20 layers
+  balance: 20 layers
+[7/59] forward_ring-20-40-702: ok, torus 0.056s
+[8/59] forward_ring-20-40-703: start
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 18 layers
+  search: 19 layers
+  search: 20 layers
+  balance: 20 layers
+[8/59] forward_ring-20-40-703: ok, torus 0.049s
+[9/59] forward_ring-40-80-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[9/59] forward_ring-40-80-701: ok, torus 0.326s
+[10/59] forward_ring-40-80-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[10/59] forward_ring-40-80-702: ok, torus 0.225s
+[11/59] forward_ring-40-80-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[11/59] forward_ring-40-80-703: ok, torus 0.270s
+[12/59] forward_ring-80-160-701: start
+  search: 80 layers
+  search: 40 layers
+  search: 60 layers
+  search: 70 layers
+  search: 75 layers
+  search: 78 layers
+  search: 79 layers
+  search: 80 layers
+  balance: 80 layers
+[12/59] forward_ring-80-160-701: ok, torus 0.345s
+[13/59] forward_ring-80-160-702: start
+  search: 80 layers
+  search: 40 layers
+  search: 60 layers
+  search: 70 layers
+  search: 75 layers
+  search: 78 layers
+  search: 79 layers
+  search: 80 layers
+  balance: 80 layers
+[13/59] forward_ring-80-160-702: ok, torus 0.900s
+[14/59] forward_ring-80-160-703: start
+  search: 80 layers
+  search: 40 layers
+  search: 60 layers
+  search: 70 layers
+  search: 75 layers
+  search: 78 layers
+  search: 79 layers
+  search: 80 layers
+  balance: 80 layers
+[14/59] forward_ring-80-160-703: ok, torus 2.284s
+[15/59] forward_ring-40-160-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[15/59] forward_ring-40-160-701: ok, torus 0.742s
+[16/59] forward_ring-40-160-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[16/59] forward_ring-40-160-702: ok, torus 1.540s
+[17/59] forward_ring-40-160-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 38 layers
+  search: 39 layers
+  search: 40 layers
+  balance: 40 layers
+[17/59] forward_ring-40-160-703: ok, torus 4.524s
+[18/59] scc_chain-20-40-701: start
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  balance: 8 layers
+[18/59] scc_chain-20-40-701: ok, torus 0.053s
+[19/59] scc_chain-20-40-702: start
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  balance: 8 layers
+[19/59] scc_chain-20-40-702: ok, torus 0.068s
+[20/59] scc_chain-20-40-703: start
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  search: 9 layers
+  balance: 10 layers
+[20/59] scc_chain-20-40-703: ok, torus 0.205s
+[21/59] scc_chain-40-80-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 12 layers
+  search: 11 layers
+  balance: 12 layers
+[21/59] scc_chain-40-80-701: ok, torus 0.190s
+[22/59] scc_chain-40-80-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  search: 9 layers
+  balance: 9 layers
+[22/59] scc_chain-40-80-702: ok, torus 0.412s
+[23/59] scc_chain-40-80-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  search: 9 layers
+  balance: 10 layers
+[23/59] scc_chain-40-80-703: ok, torus 0.166s
+[24/59] scc_chain-80-160-701: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 12 layers
+  search: 11 layers
+  balance: 11 layers
+[24/59] scc_chain-80-160-701: ok, torus 2.495s
+[25/59] scc_chain-80-160-702: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 17 layers
+  search: 18 layers
+  search: 19 layers
+  balance: 19 layers
+[25/59] scc_chain-80-160-702: ok, torus 0.856s
+[26/59] scc_chain-80-160-703: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 12 layers
+  search: 11 layers
+  balance: 11 layers
+[26/59] scc_chain-80-160-703: ok, torus 1.333s
+[27/59] scc_chain-40-160-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 25 layers
+  search: 22 layers
+  search: 23 layers
+  balance: 23 layers
+[27/59] scc_chain-40-160-701: ok, torus 0.249s
+[28/59] scc_chain-40-160-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 17 layers
+  search: 18 layers
+  search: 19 layers
+  balance: 19 layers
+[28/59] scc_chain-40-160-702: ok, torus 2.195s
+[29/59] scc_chain-40-160-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 25 layers
+  search: 22 layers
+  search: 21 layers
+  balance: 22 layers
+[29/59] scc_chain-40-160-703: ok, torus 0.227s
+[30/59] random_ring-20-40-701: start
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  search: 9 layers
+  balance: 9 layers
+[30/59] random_ring-20-40-701: ok, torus 0.101s
+[31/59] random_ring-20-40-702: start
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 12 layers
+  search: 11 layers
+  balance: 11 layers
+[31/59] random_ring-20-40-702: ok, torus 0.058s
+[32/59] random_ring-20-40-703: start
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 7 layers
+  search: 8 layers
+  search: 9 layers
+  balance: 9 layers
+[32/59] random_ring-20-40-703: ok, torus 0.110s
+[33/59] random_ring-40-80-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 12 layers
+  search: 13 layers
+  search: 14 layers
+  balance: 14 layers
+[33/59] random_ring-40-80-701: ok, torus 0.187s
+[34/59] random_ring-40-80-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 17 layers
+  search: 16 layers
+  balance: 17 layers
+[34/59] random_ring-40-80-702: ok, torus 0.470s
+[35/59] random_ring-40-80-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 12 layers
+  search: 13 layers
+  search: 14 layers
+  balance: 14 layers
+[35/59] random_ring-40-80-703: ok, torus 1.535s
+[36/59] random_ring-80-160-701: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 35 layers
+  search: 32 layers
+  search: 33 layers
+  search: 34 layers
+  balance: 34 layers
+[36/59] random_ring-80-160-701: ok, torus 8.421s
+[37/59] random_ring-80-160-702: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 25 layers
+  search: 27 layers
+  search: 28 layers
+  search: 29 layers
+  balance: 29 layers
+[37/59] random_ring-80-160-702: ok, torus 39.405s
+[38/59] random_ring-80-160-703: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 25 layers
+  search: 27 layers
+  search: 28 layers
+  search: 29 layers
+  balance: 29 layers
+[38/59] random_ring-80-160-703: ok, torus 8.926s
+[39/59] random_ring-40-160-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 17 layers
+  search: 16 layers
+  balance: 17 layers
+[39/59] random_ring-40-160-701: ok, torus 14.810s
+[40/59] random_ring-40-160-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 15 layers
+  search: 17 layers
+  search: 18 layers
+  balance: 18 layers
+[40/59] random_ring-40-160-702: ok, torus 269.069s
+[41/59] random_ring-40-160-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 30 layers
+  search: 25 layers
+  search: 22 layers
+  search: 23 layers
+  search: 24 layers
+  balance: 25 layers
+[41/59] random_ring-40-160-703: ok, torus 10.771s
+[42/59] reciprocal_ring-20-40-701: start
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 2 layers
+  search: 1 layers
+  balance: 2 layers
+[42/59] reciprocal_ring-20-40-701: ok, torus 0.029s
+[43/59] reciprocal_ring-40-80-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 2 layers
+  search: 1 layers
+  balance: 2 layers
+[43/59] reciprocal_ring-40-80-701: ok, torus 0.045s
+[44/59] reciprocal_ring-80-160-701: start
+  search: 80 layers
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 2 layers
+  search: 1 layers
+  balance: 2 layers
+[44/59] reciprocal_ring-80-160-701: ok, torus 0.097s
+[45/59] reciprocal_ring-40-160-701: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 2 layers
+  search: 3 layers
+  balance: 3 layers
+[45/59] reciprocal_ring-40-160-701: ok, torus 0.086s
+[46/59] reciprocal_ring-40-160-702: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 2 layers
+  search: 3 layers
+  balance: 3 layers
+[46/59] reciprocal_ring-40-160-702: ok, torus 0.092s
+[47/59] reciprocal_ring-40-160-703: start
+  search: 40 layers
+  search: 20 layers
+  search: 10 layers
+  search: 5 layers
+  search: 2 layers
+  search: 3 layers
+  balance: 3 layers
+[47/59] reciprocal_ring-40-160-703: ok, torus 0.092s
+[48/59] sampson-time-1: start
+  search: 18 layers
+  search: 9 layers
+  search: 4 layers
+  search: 6 layers
+  search: 7 layers
+  search: 8 layers
+  balance: 8 layers
+[48/59] sampson-time-1: ok, torus 0.064s
+[49/59] sampson-time-2: start
+  search: 18 layers
+  search: 9 layers
+  search: 4 layers
+  search: 6 layers
+  search: 5 layers
+  balance: 6 layers
+[49/59] sampson-time-2: ok, torus 0.090s
+[50/59] sampson-time-3: start
+  search: 18 layers
+  search: 9 layers
+  search: 4 layers
+  search: 6 layers
+  search: 5 layers
+  balance: 6 layers
+[50/59] sampson-time-3: ok, torus 0.105s
+[51/59] UKfaculty-induced-0: start
+  search: 14 layers
+  search: 7 layers
+  search: 11 layers
+  search: 9 layers
+  search: 10 layers
+  balance: 11 layers
+[51/59] UKfaculty-induced-0: ok, torus 9.462s
+[52/59] UKfaculty-induced-1: start
+  search: 14 layers
+  search: 7 layers
+  search: 11 layers
+  search: 9 layers
+  search: 10 layers
+  balance: 11 layers
+[52/59] UKfaculty-induced-1: ok, torus 0.290s
+[53/59] UKfaculty-induced-2: start
+  search: 14 layers
+  search: 7 layers
+  search: 3 layers
+  search: 5 layers
+  search: 6 layers
+  balance: 7 layers
+[53/59] UKfaculty-induced-2: ok, torus 0.458s
+[54/59] UKfaculty-induced-3: start
+  search: 14 layers
+  search: 7 layers
+  search: 3 layers
+  search: 5 layers
+  search: 6 layers
+  balance: 7 layers
+[54/59] UKfaculty-induced-3: ok, torus 0.057s
+[55/59] macaque-induced-0: start
+  search: 14 layers
+  search: 7 layers
+  search: 3 layers
+  search: 5 layers
+  search: 6 layers
+  balance: 7 layers
+[55/59] macaque-induced-0: ok, torus 1.369s
+[56/59] macaque-induced-1: start
+  search: 14 layers
+  search: 7 layers
+  search: 3 layers
+  search: 5 layers
+  search: 6 layers
+  balance: 7 layers
+[56/59] macaque-induced-1: ok, torus 0.806s
+[57/59] macaque-induced-2: start
+  search: 14 layers
+  search: 7 layers
+  search: 3 layers
+  search: 5 layers
+  search: 6 layers
+  balance: 7 layers
+[57/59] macaque-induced-2: ok, torus 0.164s
+[58/59] macaque-induced-3: start
+  search: 14 layers
+  search: 7 layers
+  search: 3 layers
+  search: 5 layers
+  search: 4 layers
+  balance: 5 layers
+[58/59] macaque-induced-3: ok, torus 0.055s
+[59/59] tfl-circle-hammersmith-city-outbound: start
+  search: 47 layers
+  search: 24 layers
+  search: 36 layers
+  search: 30 layers
+  search: 27 layers
+  search: 25 layers
+  search: 26 layers
+  balance: 27 layers
+[59/59] tfl-circle-hammersmith-city-outbound: ok, torus 0.041s

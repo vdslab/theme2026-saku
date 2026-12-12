@@ -25,3 +25,19 @@ PYTHONHASHSEED=0 PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-l
 - `trials.jsonl` に個々の計測、頂点ごとの階層、求解ごとの終了状態と取得できた目的値・下界を保存する。
 - `paired.csv` に同じ入力の3方式を並べ、`summary.csv` に構造別の完走数・階層差・時間を集計する。
 - `paired_layers.png` と `layer_counts_and_runtime.png` は比較図。`representative_drawings.png` と `drawings/` は保存した階層に基づく完成図。
+
+## 時間上限なしの追試と辺の長さ
+
+前回と同じ59入力と3方式を使い、求解と1ケースの時間上限を外す。Gurobiのライセンス・スレッド数・Seed・MIPGap、各方式の反復数、入力順、最適性の判定は前回と同じ。入力リストを前回の `inputs.jsonl` と照合する。前回の未完走4件で最小階層数が確定するか、階層の短縮と辺の短縮が同時に起こるかを調べる。
+
+辺の単位は隣接階層1個分。同じ元の有向辺を各方式で1回ずつ評価する。相互辺は両方向をそれぞれ含める。
+
+- 端点の絶対階層差は3方式で `abs(rank[v] - rank[u])`。提案法では境界の切り方で変わるので、実際の進行階層数も別に集計する。
+- 進行階層数はDAG法で絶対差、提案法で `rank[v] - rank[u] + L * wrap[u,v]`。ここで `L` は周期の階層数、`wrap` は割当時の折返しフラグ。この値は境界を1回またぐ辺の階層方向の進行を数える。
+- `edge_spans.csv` に、元の各辺の両端の階層、絶対階層差、進行階層数、提案法の折返しフラグを記録する。`paired.csv` と `summary.csv` にグラフ内平均・最大、入力ごとの平均差の中央値、短縮・同値・増加の件数を保存する。`edge_span_comparison.png` に両方の定義による平均差を示す。
+
+```sh
+PYTHONHASHSEED=0 PYTHONPATH=src MPLBACKEND=Agg MPLCONFIGDIR=/private/tmp/torus-layout-mpl \
+  ./theme2026-saku/bin/python experiments/compare_cyclic_layer_assignment.py \
+  --no-time-limits --output output/cyclic_layer_assignment_unlimited_rerun
+```
