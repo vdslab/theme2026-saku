@@ -1,5 +1,6 @@
 """トーラス方式の既定値・調整値。値の変更は次回のプロセス起動から反映する。"""
 
+import math
 from typing import Final
 
 # CLIの入力グラフ設定。生成器そのものの既定値とは独立。
@@ -39,12 +40,12 @@ DEFAULT_DRAW_DUMMY_NODES: Final = False
 DEFAULT_ALIGN_EDGES: Final = True
 DEFAULT_DRAWING_ALIGNMENT_ITERATIONS: Final = 8  # 座標省略時の描画内整列
 DEFAULT_DPI: Final = 300
-DEFAULT_SHOW_LEGEND: Final = True
+DEFAULT_SHOW_LEGEND: Final = False
 DEFAULT_SHOW_LAYER_LABELS: Final = True
-DEFAULT_NODE_SIZE: Final = 260
+DEFAULT_NODE_SIZE: Final = math.pi * (0.42 * 72.0 / 2.0) ** 2
 DEFAULT_DUMMY_NODE_SIZE: Final = 28
-DEFAULT_FONT_SIZE: Final = 8
-DEFAULT_EDGE_WIDTH: Final = 0.9
+DEFAULT_FONT_SIZE: Final = 10.0
+DEFAULT_EDGE_WIDTH: Final = 1.0
 DEFAULT_TILE_SURROUNDINGS: Final = False
 DEFAULT_SURROUNDING_OPACITY: Final = 0.35
 DEFAULT_GRAY_OUT_SURROUNDINGS: Final = True

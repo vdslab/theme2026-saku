@@ -121,8 +121,8 @@ def paper_figure_size(
     node_diameter_in: float = 0.24,
 ) -> tuple[float, float]:
     effective_y_span = float(max_layer_size if y_span is None else y_span)
-    min_unit_x = max(0.85, node_diameter_in * 3.2)
-    min_unit_y = (node_diameter_in * 1.45) / max(min_y_gap, 0.25)
+    min_unit_x = max(1.05, node_diameter_in * 2.75)
+    min_unit_y = max(0.67, node_diameter_in * 1.59) / max(min_y_gap, 0.25)
     width = max(3.4, num_layers * min_unit_x)
     height = max(2.4, effective_y_span * min_unit_y)
     if show_legend:

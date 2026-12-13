@@ -21,6 +21,15 @@ class Axes:
     def set_xticklabels(self, labels: Iterable[str], *, fontsize: float) -> object: ...
     def tick_params(self, *, axis: str, length: float, pad: float) -> None: ...
     def add_patch(self, patch: FancyArrowPatch | Rectangle) -> object: ...
+    def axvline(
+        self,
+        x: float = ...,
+        *,
+        color: str = ...,
+        linewidth: float = ...,
+        linestyle: str | tuple[float, tuple[float, ...]] = ...,
+        zorder: float = ...,
+    ) -> object: ...
     def scatter(
         self,
         x: Sequence[float],
