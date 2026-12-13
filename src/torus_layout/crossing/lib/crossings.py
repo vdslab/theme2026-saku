@@ -8,6 +8,15 @@ from .embedding import edge_endpoints
 type CrossingWeights[E: EdgeLike] = dict[E, int] | Callable[[E, E], int]
 
 
+def integer_pair_terms(
+    a: tuple[int, int, int], b: tuple[int, int, int]
+) -> tuple[int, int]:
+    """Return the endpoint terms for doubled-integer crossing arithmetic."""
+    x = (b[0] > a[0]) - (b[0] < a[0])
+    y = (b[1] > a[1]) - (b[1] < a[1])
+    return y - x, abs(x) + abs(y) - 2
+
+
 def pair_positions(
     order: Layers, fixed_layer: int, free_layer: int
 ) -> tuple[dict[Node, int], dict[Node, int]]:

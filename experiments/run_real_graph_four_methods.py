@@ -34,7 +34,7 @@ from torus_study.geometry import crossing_metrics, route_metrics, torus_routes
 from torus_study.stages import assignment_metrics, subdivision_metrics
 
 METHODS = ("torus", "cylinder", "dot", "radial")
-DEFAULT_CONFIG = PipelineConfig()
+DEFAULT_CONFIG = PipelineConfig(sifting_method="global")
 CYLINDER_CONFIG = replace(DEFAULT_CONFIG, unwind_levels=False, optimize_seams=False)
 
 CASE_STUDIES = (

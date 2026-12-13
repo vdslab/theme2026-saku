@@ -90,7 +90,9 @@ def audit(row, rounds=0):
     }
     if rounds:
         reference = sift_blocks(proper, initial, layers, rounds)
-        embedding = crossing_api.reduce_crossings(proper, rounds=rounds)
+        embedding = crossing_api.reduce_crossings(
+            proper, rounds=rounds, sifting_method="global"
+        )
         coordinates = assign_coordinates(
             proper, embedding, method="brandes_koepf_blocks"
         )
@@ -107,7 +109,9 @@ def audit(row, rounds=0):
                     f"Final order or winding mismatch for {row['id']}, {rounds} passes"
                 )
             with patch.object(crossing_api, "sift_blocks", sift):
-                alternative = crossing_api.reduce_crossings(proper, rounds=rounds)
+                alternative = crossing_api.reduce_crossings(
+                    proper, rounds=rounds, sifting_method="global"
+                )
             if (
                 alternative != embedding
                 or assign_coordinates(
@@ -125,7 +129,7 @@ def audit(row, rounds=0):
             geometry=route_metrics(routes, bounds),
         )
         configuration = LayerSearchResult(len(layers), sum(flags.values()), 0)
-        config = PipelineConfig(rounds=rounds)
+        config = PipelineConfig(rounds=rounds, sifting_method="global")
         outcomes = []
         with patch.object(
             pipeline, "assign_layers", return_value=(configuration, assignment)

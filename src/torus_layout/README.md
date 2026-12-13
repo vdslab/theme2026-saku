@@ -23,19 +23,19 @@ PYTHONPATH=src ./theme2026-saku/bin/python -m torus_layout
 グラフ生成 → 階層割当 → ダミー挿入 → sifting → 必要に応じて層回転 → 切れ目と整数周の同時最適化 →
 BK系による座標割当 → 評価表示・描画保存、まで実行します。
 既定値はwatts_strogatz、25ノード、近傍数4、再配線率0.1、seed未指定、
-階層バランス`diff`（探索解を初期解とする warm start あり）、siftingは`global`で最大5回、UNWINDと境界最適化は有効、座標方式は`brandes_koepf_blocks_unsplit`です。
+階層バランス`diff`（探索解を初期解とする warm start あり）、siftingは`paper-54`で最大5回、UNWINDと境界最適化は有効、座標方式は`brandes_koepf_blocks_unsplit`です。
 
 `radial` は原著のAlgorithm 1に沿い、片側の層を固定して、もう片側の頂点位置と辺の巻き数を差分で評価します。移動前の位置と巻き数を最初の最良候補とし、重み付き交差数が厳密に減った場合に更新します。最終層から第1層への接続も固有の層間として処理し、2層のときも両方向の帯を分けます。局所処理後は隣の層間や全体の交差が増えることがあります。
 
 `--sifting-method parting` は全体最良の保存とダミー間線分の重み付けを行う従来方式、`--sifting-method shortest` は候補ごとに最短の巻き数を選び、前後両方の層間を評価する方式です。
 
-`--sifting-method global` は Bachmaier ら（2011）の Global Sifting §5.4 をトーラスに適用した方式です。
-元頂点を単独のブロック、元の長辺のダミー頂点列を一つのブロックとして、全層で共有する順序の中で動かします。
-各候補で影響する帯の交差を評価し、入辺側と出辺側の外部線分には帯ごとに parting を試します。
-内部線分の巻き数を共有の切れ目で 0 に保つことで、最終層と第1層の間も含め、内部線分同士の交差を予防します。
+`--sifting-method paper-54` は Bachmaier ら（2011）の放射型 Global Sifting §5.4 を循環階層に適用します。
+元頂点を単独のブロック、長辺のダミー頂点列を一つのブロックとして扱い、共通の円環順序上で各ブロックを現在位置から一周させます。
+隣接交換の差分で交差を数え、入辺側と出辺側の外部線分の parting を交差が増えない間だけ進めます。
+左右周期は最終層と第1層の間の帯を同じ採点に含めて扱います。共有の切れ目で内部線分の層内方向の巻き数を 0 に保ち、内部線分同士の交差を予防します。
+`--sifting-method global` は同じブロックと周期性を使い、候補位置ごとに parting を列挙する方式です。
 層回転（Algorithm 2）は既定で無効です。`--algo2`、`PipelineConfig(algo2=True)`、または `reduce_crossings(..., algo2=True)` で有効化できます。
 UNWINDとは独立した設定で、併用時は層回転を先に実行します。
-この実装は候補位置ごとに parting を列挙し、論文の差分高速化をそのまま再現したものではありません。
 
 `radial` では [原著 §V-A](https://www.infosun.fim.uni-passau.de/~chris/down/RadialVisualization.pdf#page=9) に従い、両方の線分がダミー頂点間の線分である交差（タイプ2）を、対象層間の辺数 `|E|` で重み付けします。タイプ0・1の交差は重み1です。採否に使うのは、この重み付き交差数です。
 `--seed` で乱数seedを固定すると同じ入力を再生成できます。

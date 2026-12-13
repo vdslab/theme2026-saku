@@ -37,7 +37,7 @@ from torus_study.stages import assignment_metrics, subdivision_metrics
 MAIN_FAMILIES = ("ws_ring", "ws_random", "scc_chain", "random", "dag")
 CYCLE_FAMILIES = ("cycle_ring", "cycle_random")
 METHODS = ("torus", "cylinder", "dot", "radial")
-DEFAULT_CONFIG = PipelineConfig()
+DEFAULT_CONFIG = PipelineConfig(sifting_method="global")
 CYLINDER_CONFIG = replace(DEFAULT_CONFIG, unwind_levels=False, optimize_seams=False)
 
 FAMILY_LABELS = {

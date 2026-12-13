@@ -1,0 +1,131 @@
+[1/22] n48_w6_d2_s20261213
+  paper_54_fast started
+  paper_54_fast: 0.133 s, 82 crossings
+  current_fast started
+  current_fast: 0.298 s, 69 crossings
+  paper_54 started
+  paper_54: 1.027 s, 82 crossings
+  current_default started
+  current_default: 0.922 s, 69 crossings
+[2/22] n48_w6_d4_s20261213
+  current_fast started
+  current_fast: 2.690 s, 655 crossings
+  paper_54_fast started
+  paper_54_fast: 1.023 s, 629 crossings
+  current_default started
+  current_default: 9.212 s, 655 crossings
+  paper_54 started
+  paper_54: 9.906 s, 629 crossings
+[3/22] n100_w5_d2_s20261213
+  paper_54_fast started
+  paper_54_fast: 0.253 s, 142 crossings
+  current_fast started
+  current_fast: 0.353 s, 122 crossings
+  paper_54 started
+  paper_54: 3.610 s, 142 crossings
+  current_default started
+  current_default: 1.600 s, 122 crossings
+[4/22] n100_w5_d2_s20261214
+  current_fast started
+  current_fast: 0.301 s, 138 crossings
+  paper_54_fast started
+  paper_54_fast: 0.208 s, 154 crossings
+[5/22] n100_w5_d4_s20261213
+  paper_54_fast started
+  paper_54_fast: 1.843 s, 1097 crossings
+  current_fast started
+  current_fast: 3.978 s, 1088 crossings
+[6/22] n100_w5_d4_s20261214
+  current_fast started
+  current_fast: 4.623 s, 1135 crossings
+  paper_54_fast started
+  paper_54_fast: 2.039 s, 1193 crossings
+[7/22] n100_w5_d8_s20261213
+  paper_54_fast started
+  paper_54_fast: 11.521 s, 6813 crossings
+  current_fast started
+  current_fast: 37.382 s, 6691 crossings
+[8/22] n100_w5_d8_s20261214
+  current_fast started
+  current_fast: 37.662 s, 6575 crossings
+  paper_54_fast started
+  paper_54_fast: 11.605 s, 6826 crossings
+[9/22] n250_w5_d2_s20261213
+  paper_54_fast started
+  paper_54_fast: 1.159 s, 390 crossings
+  current_fast started
+  current_fast: 1.356 s, 363 crossings
+[10/22] n250_w5_d2_s20261214
+  current_fast started
+  current_fast: 1.239 s, 346 crossings
+  paper_54_fast started
+  paper_54_fast: 1.091 s, 355 crossings
+[11/22] n250_w5_d4_s20261213
+  paper_54_fast started
+  paper_54_fast: 5.656 s, 2913 crossings
+  current_fast started
+  current_fast: 10.880 s, 2779 crossings
+[12/22] n250_w5_d4_s20261214
+  current_fast started
+  current_fast: 10.380 s, 2695 crossings
+  paper_54_fast started
+  paper_54_fast: 5.500 s, 2828 crossings
+[13/22] n250_w5_d8_s20261213
+  paper_54_fast started
+  paper_54_fast: 31.779 s, 16763 crossings
+  current_fast started
+  current_fast: 93.947 s, 16161 crossings
+[14/22] n250_w5_d8_s20261214
+  current_fast started
+  current_fast: 91.011 s, 15948 crossings
+  paper_54_fast started
+  paper_54_fast: 33.620 s, 16785 crossings
+[15/22] n500_w5_d2_s20261213
+  paper_54_fast started
+  paper_54_fast: 3.631 s, 699 crossings
+  current_fast started
+  current_fast: 2.717 s, 657 crossings
+  paper_54 started
+  paper_54: 122.291 s, 699 crossings
+  current_default started
+  current_default: 142.507 s, 657 crossings
+[16/22] n500_w5_d2_s20261214
+  current_fast started
+  current_fast: 2.764 s, 674 crossings
+  paper_54_fast started
+  paper_54_fast: 3.279 s, 736 crossings
+[17/22] n500_w5_d4_s20261213
+  paper_54_fast started
+  paper_54_fast: 13.949 s, 5683 crossings
+  current_fast started
+  current_fast: 23.264 s, 5413 crossings
+[18/22] n500_w5_d4_s20261214
+  current_fast started
+  current_fast: 21.462 s, 5354 crossings
+  paper_54_fast started
+  paper_54_fast: 13.477 s, 5466 crossings
+[19/22] n500_w5_d8_s20261213
+  paper_54_fast started
+  paper_54_fast: 74.801 s, 32981 crossings
+  current_fast started
+  current_fast: 186.773 s, 32094 crossings
+[20/22] n500_w5_d8_s20261214
+  current_fast started
+  current_fast: 181.437 s, 31982 crossings
+  paper_54_fast started
+  paper_54_fast: 74.688 s, 32876 crossings
+[21/22] n500_w25_d4_s20261213
+  paper_54_fast started
+  paper_54_fast: 107.263 s, 34187 crossings
+  current_fast started
+  current_fast: 406.519 s, 34158 crossings
+[22/22] n500_w25_d4_s20261214
+  current_fast started
+  current_fast: 398.020 s, 32297 crossings
+  paper_54_fast started
+  paper_54_fast: 131.017 s, 32771 crossings
+  drawing n48_w6_d2_s20261213: {'paper_54_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 211, 'bends': 36, 'x_seam_edges': 8, 'y_seam_edges': 9, 'y_seam_events': 9, 'total_edge_length': 463.7131, 'fundamental_area': 176.0}, 'current_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 181, 'bends': 35, 'x_seam_edges': 8, 'y_seam_edges': 8, 'y_seam_events': 8, 'total_edge_length': 412.2522, 'fundamental_area': 152.0}}
+  drawing n500_w5_d2_s20261213: {'paper_54_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 2033, 'bends': 338, 'x_seam_edges': 7, 'y_seam_edges': 100, 'y_seam_events': 100, 'total_edge_length': 4948.5724, 'fundamental_area': 2100.0}, 'current_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 1926, 'bends': 341, 'x_seam_edges': 7, 'y_seam_edges': 102, 'y_seam_events': 102, 'total_edge_length': 4540.4072, 'fundamental_area': 1800.0}}
+  drawing n500_w5_d2_s20261214: {'paper_54_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 2017, 'bends': 347, 'x_seam_edges': 13, 'y_seam_edges': 107, 'y_seam_events': 107, 'total_edge_length': 4732.9728, 'fundamental_area': 1800.0}, 'current_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 1813, 'bends': 339, 'x_seam_edges': 13, 'y_seam_edges': 97, 'y_seam_events': 97, 'total_edge_length': 4132.9939, 'fundamental_area': 1600.0}}
+  drawing n500_w25_d4_s20261213: {'paper_54_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 57287, 'bends': 1108, 'x_seam_edges': 102, 'y_seam_edges': 310, 'y_seam_events': 314, 'total_edge_length': 192945.6946, 'fundamental_area': 8360.0}, 'current_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 55883, 'bends': 1132, 'x_seam_edges': 102, 'y_seam_edges': 296, 'y_seam_events': 296, 'total_edge_length': 134800.4204, 'fundamental_area': 6740.0}}
+  drawing n500_w25_d4_s20261214: {'paper_54_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 52729, 'bends': 1092, 'x_seam_edges': 118, 'y_seam_edges': 297, 'y_seam_events': 300, 'total_edge_length': 99673.8822, 'fundamental_area': 5360.0}, 'current_fast': {'bk_status': 'ok_unsplit', 'geometric_crossings': 52296, 'bends': 1087, 'x_seam_edges': 118, 'y_seam_edges': 294, 'y_seam_events': 295, 'total_edge_length': 144821.2839, 'fundamental_area': 6960.0}}

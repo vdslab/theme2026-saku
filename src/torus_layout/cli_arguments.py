@@ -87,9 +87,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--sifting-method",
-        choices=["radial", "shortest", "parting", "global"],
+        choices=["radial", "shortest", "parting", "global", "paper-54"],
         default=constants.DEFAULT_SIFTING_METHOD,
-        help="sifting方式（radial: 片側探索、global: 全層の長辺ブロック、shortest: 最短巻き、parting: 層対ごとのguard付き探索）",
+        help="sifting方式（既定: %(default)s、global: parting列挙、radial: 片側探索、shortest: 最短巻き、parting: 層対ごとのguard付き探索）",
     )
     parser.add_argument(
         "--coordinate-method",
