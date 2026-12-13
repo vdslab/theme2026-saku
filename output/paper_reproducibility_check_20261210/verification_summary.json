@@ -1,0 +1,9 @@
+{
+  "total_checks": 80,
+  "exact_matches": 80,
+  "mismatches": 0,
+  "all_matched": true,
+  "git_commit": "bc5d08ad33622a3504400f6def41ce8b0f801477",
+  "git_dirty": true,
+  "code_dirty_src_experiments": false
+}

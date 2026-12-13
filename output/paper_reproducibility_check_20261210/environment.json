@@ -1,0 +1,55 @@
+{
+  "os": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "product_name": "macOS",
+    "product_version": "27.2.1",
+    "build_version": "26B131"
+  },
+  "hardware": {
+    "cpu_brand": "Apple M3 Pro",
+    "physical_cpus": 11,
+    "logical_cpus": 11,
+    "memory_bytes": 19327352832,
+    "memory_gib": 18.0
+  },
+  "python": {
+    "version": "3.13.0",
+    "implementation": "CPython",
+    "executable": "/Users/mitch/develop/vdslab/theme2026-saku/theme2026-saku/bin/python"
+  },
+  "gurobi": {
+    "version": "13.0.0",
+    "dotenv_present": true,
+    "dotenv_keys": [
+      "GRB_WLSACCESSID",
+      "GRB_WLSSECRET",
+      "GRB_LICENSEID"
+    ],
+    "solver_threads": 1,
+    "execution_mode": "single-process sequential"
+  },
+  "graphviz": {
+    "dot_version": "dot - graphviz version 16.1.1 (20261108.1752)"
+  },
+  "packages": {
+    "gurobipy": "13.0.0",
+    "networkx": "3.6.1",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.10.8",
+    "pillow": "12.0.0",
+    "pymupdf": "1.28.0",
+    "pypdf": "6.14.2",
+    "python-dotenv": "1.2.1",
+    "pytest": "9.1.1",
+    "ruff": "0.17.6",
+    "pyright": "1.1.414"
+  },
+  "git": {
+    "commit": "bc5d08ad33622a3504400f6def41ce8b0f801477",
+    "branch": "docs/paper-reproducibility-and-radial-spec",
+    "dirty": true,
+    "code_dirty_src_experiments": false
+  }
+}
