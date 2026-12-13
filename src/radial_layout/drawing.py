@@ -89,17 +89,20 @@ def create_radial_figure(
         math.sqrt(constants.NODE_SIZE) + constants.NODE_EDGE_WIDTH
     ) / 0.8
     if figsize is None:
-        space_for_nodes = (
-            2 * limit / nearest * marker_clearance / 72 if nearest else math.inf
-        )
-        side = min(
-            constants.FIGURE_MAX_SIDE,
-            max(
-                constants.FIGURE_MIN_SIDE,
-                outer_radius * constants.FIGURE_RADIUS_SCALE,
-                space_for_nodes,
-            ),
-        )
+        if paper_style:
+            space_for_nodes = (
+                2 * limit / nearest * marker_clearance / 72 if nearest else math.inf
+            )
+            side = min(
+                constants.FIGURE_MAX_SIDE,
+                max(
+                    constants.FIGURE_MIN_SIDE,
+                    outer_radius * constants.FIGURE_RADIUS_SCALE,
+                    space_for_nodes,
+                ),
+            )
+        else:
+            side = max(2.0, 2.0 * limit * constants.LAYER_STEP_IN)
         figsize = (side, side)
     figure, axis = plt.subplots(figsize=figsize)
     axis.set_xlim(-limit, limit)
@@ -194,10 +197,58 @@ def create_radial_figure(
         labels={node: node for node in nodes},
         ax=axis,
         font_size=constants.FONT_SIZE * marker_scale,
-        font_family="serif" if paper_style else "sans-serif",
+        font_color="#111111",
+        font_family="serif" if paper_style else "DejaVu Sans",
     )
 
+    if not paper_style:
+        label_angle = _choose_ring_label_angle(positions)
+        for layer_idx, (_, radius) in enumerate(sorted(radii.items())):
+            r = 0.42 if radius == 0 else radius
+            axis.text(
+                r * math.cos(label_angle),
+                r * math.sin(label_angle),
+                f"L{layer_idx}",
+                fontsize=8,
+                color="#555555",
+                ha="center",
+                va="center",
+                zorder=2,
+                bbox={
+                    "facecolor": "white",
+                    "edgecolor": "none",
+                    "alpha": 0.85,
+                    "pad": 1.0,
+                },
+            )
+
     return figure
+
+
+def _choose_ring_label_angle(positions: Mapping[Node, Point]) -> float:
+    node_angles = [
+        math.atan2(y, x) % math.tau
+        for x, y in positions.values()
+        if math.hypot(x, y) > 1e-6
+    ]
+    if not node_angles:
+        return math.pi * 0.75
+    best_angle = math.pi * 0.75
+    best_score = -1.0
+    preferred = math.pi * 0.65
+    for step in range(24):
+        cand = math.tau * step / 24
+        min_dist = min(
+            min(abs(cand - ang), math.tau - abs(cand - ang)) for ang in node_angles
+        )
+        pref_bias = 1e-4 * (
+            1.0 - min(abs(cand - preferred), math.tau - abs(cand - preferred)) / math.pi
+        )
+        score = min_dist + pref_bias
+        if score > best_score:
+            best_score = score
+            best_angle = cand
+    return best_angle
 
 
 def _sample_chain(

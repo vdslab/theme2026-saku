@@ -9,7 +9,7 @@ from .styles import EDGE_STYLES, EdgeStyle
 from .models import DrawingData, DrawingOptions
 from .geometry import periodic_edge_segments
 
-NODE_OUTLINE_WIDTH = 0.8
+NODE_OUTLINE_WIDTH = 1.0
 DUMMY_NODE_OUTLINE_WIDTH = 0.35
 
 
@@ -35,7 +35,7 @@ def add_edge_patch(
         ratio = length / (2 * shrink_total)
         shrink_a *= ratio
         shrink_b *= ratio
-    mutation_scale = min(9, (length - shrink_a - shrink_b) / 0.8) if arrow else 1
+    mutation_scale = min(11, (length - shrink_a - shrink_b) / 0.8) if arrow else 1
     patch = FancyArrowPatch(
         start,
         end,
@@ -46,7 +46,7 @@ def add_edge_patch(
         color=style["color"],
         linestyle=style["linestyle"],
         linewidth=edge_width,
-        alpha=0.86,
+        alpha=1.0,
         capstyle="round",
         joinstyle="round",
         zorder=1,
@@ -146,8 +146,8 @@ def draw_nodes(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:
             xs,
             ys,
             s=node_size,
-            c="#F2F7FA",
-            edgecolors="#1A1A1A",
+            c="#e8f1fa",
+            edgecolors="#2b5c8f",
             linewidths=NODE_OUTLINE_WIDTH,
             zorder=3,
             marker="o",

@@ -206,10 +206,19 @@ def create_figure(
     draw_legend(ax, data, options)
     ax.invert_yaxis()
     data, x_scale, x_shift = _inset_nodes(fig, ax, data, options)
+    layer_xs = [x_scale * layer + x_shift for layer in range(num_layers)]
     if show_ticks and (x_scale, x_shift) != (1.0, 0.0):
-        ax.set_xticks([x_scale * layer + x_shift for layer in range(num_layers)])
+        ax.set_xticks(layer_xs)
         ax.set_xticklabels(layer_labels, fontsize=max(6, font_size - 1))
         ax.set_xlim(x_min, x_max)
+    for x in layer_xs:
+        ax.axvline(
+            x,
+            color="#c7c7c7",
+            linewidth=0.8,
+            linestyle=(0, (2, 3)),
+            zorder=0,
+        )
     draw_edges(ax, data, options)
     draw_nodes(ax, data, options)
     return fig

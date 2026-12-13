@@ -1,0 +1,254 @@
+{
+  "saved": [
+    {
+      "id": "074_cyclic_n24_s885033160",
+      "pattern": "cyclic",
+      "nodes": 24,
+      "seed": 885033160,
+      "max_edge_ratio": 3,
+      "params": {
+        "num_cycles": 3,
+        "edge_prob": 0.017,
+        "used_seed": 885033160
+      },
+      "stats": {
+        "nodes": 24,
+        "edges": 38,
+        "scc_count": 1,
+        "largest_scc": 24,
+        "cyclic_node_fraction": 1,
+        "reciprocal_pairs": 1
+      },
+      "saved_at": "2026-12-13T15:26:10.372Z"
+    },
+    {
+      "id": "043_mixed_n32_s1699830949",
+      "pattern": "mixed",
+      "nodes": 32,
+      "seed": 1699830949,
+      "max_edge_ratio": 3,
+      "params": {
+        "cycle_prob": 0.75,
+        "edge_prob": 0.0091,
+        "used_seed": 1699830949
+      },
+      "stats": {
+        "nodes": 32,
+        "edges": 40,
+        "scc_count": 2,
+        "largest_scc": 31,
+        "cyclic_node_fraction": 0.969,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T15:27:44.288Z"
+    },
+    {
+      "id": "042_cyclic_n22_s1928837632",
+      "pattern": "cyclic",
+      "nodes": 22,
+      "seed": 1928837632,
+      "max_edge_ratio": 3,
+      "params": {
+        "num_cycles": 4,
+        "edge_prob": 0.0197,
+        "used_seed": 1928837632
+      },
+      "stats": {
+        "nodes": 22,
+        "edges": 38,
+        "scc_count": 2,
+        "largest_scc": 17,
+        "cyclic_node_fraction": 1,
+        "reciprocal_pairs": 2
+      },
+      "saved_at": "2026-12-13T15:27:51.046Z"
+    },
+    {
+      "id": "011_mixed_n34_s1776246360",
+      "pattern": "mixed",
+      "nodes": 34,
+      "seed": 1776246360,
+      "max_edge_ratio": 3,
+      "params": {
+        "cycle_prob": 0.75,
+        "edge_prob": 0.0095,
+        "used_seed": 1776246360
+      },
+      "stats": {
+        "nodes": 34,
+        "edges": 43,
+        "scc_count": 2,
+        "largest_scc": 33,
+        "cyclic_node_fraction": 0.971,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T15:29:36.862Z"
+    },
+    {
+      "id": "010_cyclic_n28_s439763110",
+      "pattern": "cyclic",
+      "nodes": 28,
+      "seed": 439763110,
+      "max_edge_ratio": 3,
+      "params": {
+        "num_cycles": 3,
+        "edge_prob": 0.0236,
+        "used_seed": 439763110
+      },
+      "stats": {
+        "nodes": 28,
+        "edges": 46,
+        "scc_count": 1,
+        "largest_scc": 28,
+        "cyclic_node_fraction": 1,
+        "reciprocal_pairs": 1
+      },
+      "saved_at": "2026-12-13T15:58:38.229Z"
+    },
+    {
+      "id": "011_mixed_n25_s349418623",
+      "pattern": "mixed",
+      "nodes": 25,
+      "seed": 349418623,
+      "max_edge_ratio": 3,
+      "params": {
+        "cycle_prob": 0.55,
+        "edge_prob": 0.0212,
+        "used_seed": 349418623
+      },
+      "stats": {
+        "nodes": 25,
+        "edges": 33,
+        "scc_count": 3,
+        "largest_scc": 23,
+        "cyclic_node_fraction": 0.92,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T15:58:47.243Z"
+    },
+    {
+      "id": "015_planted_cycle_n31_s2090029770",
+      "pattern": "planted_cycle",
+      "nodes": 31,
+      "seed": 2090029770,
+      "max_edge_ratio": 3,
+      "params": {
+        "cycle_fraction": 0.5,
+        "cycle_len": 16
+      },
+      "stats": {
+        "nodes": 31,
+        "edges": 49,
+        "scc_count": 10,
+        "largest_scc": 22,
+        "cyclic_node_fraction": 0.71,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T15:59:35.034Z"
+    },
+    {
+      "id": "026_cyclic_n31_s981526534",
+      "pattern": "cyclic",
+      "nodes": 31,
+      "seed": 981526534,
+      "max_edge_ratio": 3,
+      "params": {
+        "num_cycles": 3,
+        "edge_prob": 0.01,
+        "used_seed": 981526534
+      },
+      "stats": {
+        "nodes": 31,
+        "edges": 42,
+        "scc_count": 1,
+        "largest_scc": 31,
+        "cyclic_node_fraction": 1,
+        "reciprocal_pairs": 1
+      },
+      "saved_at": "2026-12-13T16:00:14.337Z"
+    },
+    {
+      "id": "027_mixed_n25_s999231049",
+      "pattern": "mixed",
+      "nodes": 25,
+      "seed": 999231049,
+      "max_edge_ratio": 3,
+      "params": {
+        "cycle_prob": 0.75,
+        "edge_prob": 0.04,
+        "used_seed": 999231049
+      },
+      "stats": {
+        "nodes": 25,
+        "edges": 32,
+        "scc_count": 2,
+        "largest_scc": 24,
+        "cyclic_node_fraction": 0.96,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T16:00:18.592Z"
+    },
+    {
+      "id": "030_scc_chain_n27_s407100692",
+      "pattern": "scc_chain",
+      "nodes": 27,
+      "seed": 407100692,
+      "max_edge_ratio": 3,
+      "params": {
+        "block_count": 4,
+        "target_edges": 41
+      },
+      "stats": {
+        "nodes": 27,
+        "edges": 41,
+        "scc_count": 4,
+        "largest_scc": 7,
+        "cyclic_node_fraction": 1,
+        "reciprocal_pairs": 1
+      },
+      "saved_at": "2026-12-13T16:00:35.900Z"
+    },
+    {
+      "id": "035_mixed_n22_s457018078",
+      "pattern": "mixed",
+      "nodes": 22,
+      "seed": 457018078,
+      "max_edge_ratio": 3,
+      "params": {
+        "cycle_prob": 0.35,
+        "edge_prob": 0.0438,
+        "used_seed": 457018078
+      },
+      "stats": {
+        "nodes": 22,
+        "edges": 30,
+        "scc_count": 3,
+        "largest_scc": 20,
+        "cyclic_node_fraction": 0.909,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T16:26:50.164Z"
+    },
+    {
+      "id": "036_watts_strogatz_n35_s1237361836",
+      "pattern": "watts_strogatz",
+      "nodes": 35,
+      "seed": 1237361836,
+      "max_edge_ratio": 3,
+      "params": {
+        "k": 4,
+        "p": 0.1,
+        "used_seed": 1237361836
+      },
+      "stats": {
+        "nodes": 35,
+        "edges": 70,
+        "scc_count": 1,
+        "largest_scc": 35,
+        "cyclic_node_fraction": 1,
+        "reciprocal_pairs": 0
+      },
+      "saved_at": "2026-12-13T16:27:01.521Z"
+    }
+  ]
+}
