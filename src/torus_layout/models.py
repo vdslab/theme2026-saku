@@ -13,7 +13,7 @@ type Weights = dict[Edge, float]
 type Winding = dict[Edge, int]
 type Positions = dict[Node, tuple[float, float]]
 type BalanceMethod = Literal["diff", "diff_square", "qp", "barycenter"]
-type SiftingMethod = Literal["radial", "shortest", "parting", "global"]
+type SiftingMethod = Literal["radial", "shortest", "parting", "global", "paper-54"]
 type SeamMethod = Literal["joint", "legacy"]
 
 

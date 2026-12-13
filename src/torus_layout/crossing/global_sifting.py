@@ -6,7 +6,7 @@ from itertools import chain, combinations, product
 
 from ..models import Edge, Layers, Node, SubdividedGraph, Winding
 from ..subdivision import build_dummy_blocks
-from .lib.crossings import crossings_between_edges, pair_positions
+from .lib.crossings import crossings_between_edges, integer_pair_terms, pair_positions
 from .lib.embedding import edges_by_directed_strip, map_node_layers
 
 
@@ -286,15 +286,6 @@ def _trial_orders(
         yield index, orders
 
 
-def _integer_pair_terms(
-    a: tuple[int, int, int],
-    b: tuple[int, int, int],
-) -> tuple[int, int]:
-    x = (b[0] > a[0]) - (b[0] < a[0])
-    y = (b[1] > a[1]) - (b[1] < a[1])
-    return y - x, abs(x) + abs(y) - 2
-
-
 def _strip_score(
     order: Layers,
     winding: Winding,
@@ -327,7 +318,7 @@ def _strip_score(
 
         def count(a: Edge, b: Edge) -> int:
             left, right = indexed[a], indexed[b]
-            shift, correction = _integer_pair_terms(left, right)
+            shift, correction = integer_pair_terms(left, right)
             return max(0, (abs(2 * (right[2] - left[2]) + shift) + correction) // 2)
     else:
 
@@ -362,7 +353,7 @@ def _strip_score(
                 left = indexed[edge]
                 for other in fixed:
                     right = indexed[other]
-                    shift, correction = _integer_pair_terms(left, right)
+                    shift, correction = integer_pair_terms(left, right)
                     center = 2 * right[2] + shift
                     low += max(0, (abs(center + 2 * sign) + correction) // 2)
                     middle += max(0, (abs(center) + correction) // 2)

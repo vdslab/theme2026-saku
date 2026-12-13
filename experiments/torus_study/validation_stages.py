@@ -117,6 +117,7 @@ def winding_ablation(trial, run):
 
     graph = trial.case.graph
     config = PipelineConfig(
+        sifting_method="global",
         optimize_seams=False,
         unwind_levels=False,
         algo2=False,
@@ -753,13 +754,17 @@ def fixed_rank_scaling(trial, run):
     variants = {"fixed_rank_default_pipeline": PipelineConfig()}
     if trial.group == "fixed_rank_rounds":
         variants = {
-            f"global_rounds_{rounds}": PipelineConfig(rounds=rounds)
+            f"global_rounds_{rounds}": PipelineConfig(
+                rounds=rounds, sifting_method="global"
+            )
             for rounds in (0, 1, PipelineConfig().rounds)
         }
     measure_geometry = trial.group in ("fixed_rank_width", "fixed_rank_width_variation")
     if measure_geometry:
         variants = {
-            f"global_rounds_{rounds}": PipelineConfig(rounds=rounds)
+            f"global_rounds_{rounds}": PipelineConfig(
+                rounds=rounds, sifting_method="global"
+            )
             for rounds in (0, 1)
         }
 
@@ -767,7 +772,8 @@ def fixed_rank_scaling(trial, run):
 
     if trial.group == "fixed_rank_sparse":
         variants = {
-            name: PipelineConfig() for name in ("baseline", "sparse_candidates")
+            name: PipelineConfig(sifting_method="global")
+            for name in ("baseline", "sparse_candidates")
         }
 
     results = {}
@@ -1195,7 +1201,9 @@ def wrap_bounds(trial, run):
         return
 
     def layout(rounds):
-        metrics, result = torus(graph, PipelineConfig(rounds=rounds), scaling=True)
+        metrics, result = torus(
+            graph, PipelineConfig(rounds=rounds, sifting_method="global"), scaling=True
+        )
         if result is not None:
             metrics["crossings"] = count_crossings(result.subdivided, result.crossing)
         return metrics, result

@@ -1,19 +1,19 @@
 """ダミー挿入済みの同じ入力に、現在の交差削減を適用する。"""
 
 from .. import constants
-
-from ..models import SubdividedGraph, CrossingResult, SeamMethod, SiftingMethod
+from ..models import CrossingResult, SeamMethod, SiftingMethod, SubdividedGraph
 from .global_sifting import sift_blocks
 from .initialization import initial_orders
-from .sifting import run_radial_sifting, run_sifting_with_global_guard
-from .shortest import sift_with_shortest_windings
+from .joint_seam import optimize_joint_seam
+from .lib.crossings import count_all_crossings
 from .lib.embedding import (
     compute_winding_numbers,
     postprocess_sifting_rotations,
 )
-from .lib.crossings import count_all_crossings
-from .joint_seam import optimize_joint_seam
+from .paper_sifting import sift_blocks_paper_54
 from .seam import optimize_seam, seam_score
+from .shortest import sift_with_shortest_windings
+from .sifting import run_radial_sifting, run_sifting_with_global_guard
 from .unwind import unwind_levels
 
 
@@ -40,7 +40,11 @@ def reduce_crossings(
     layers = sorted(graph.layers)
     edges = list(graph.graph.edges)
     order = initial_orders(graph.layers, layers, edges)[0]
-    if sifting_method == "global":
+    if sifting_method == "paper-54":
+        order, winding, _ = sift_blocks_paper_54(
+            graph, order, layers, rounds, optimize_work=True
+        )
+    elif sifting_method == "global":
         order, winding = sift_blocks(graph, order, layers, rounds)
     elif sifting_method == "shortest":
         winding = sift_with_shortest_windings(order, layers, edges, rounds)

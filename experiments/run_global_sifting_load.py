@@ -193,6 +193,7 @@ def main():
                 source.with_name("sifting_paper_54.py"),
                 source.with_name("run_global_sifting_parting_scan.py"),
                 source.parents[1] / "src/torus_layout/crossing/global_sifting.py",
+                source.parents[1] / "src/torus_layout/crossing/paper_sifting.py",
             )
         },
     }

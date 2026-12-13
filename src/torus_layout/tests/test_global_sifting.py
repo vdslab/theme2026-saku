@@ -24,7 +24,8 @@ from torus_layout.reporting import boundary_metrics
 from torus_layout.subdivision import insert_dummy_nodes
 
 
-def test_global_sifting_preserves_block_order_across_the_horizontal_cut():
+@pytest.mark.parametrize("method", ("global", "paper-54"))
+def test_global_sifting_preserves_block_order_across_the_horizontal_cut(method):
     ranks: dict[Node, int] = {"p": 3, "q": 3, "r": 2, "s": 2, "a": 0, "b": 1, "c": 4}
     edges = (("p", "s"), ("q", "r"), ("a", "b"), ("q", "c"))
     flags: Flags = {edge: ranks[edge[0]] > ranks[edge[1]] for edge in edges}
@@ -33,10 +34,10 @@ def test_global_sifting_preserves_block_order_across_the_horizontal_cut():
     )
 
     before = reduce_crossings(
-        graph, 0, sifting_method="global", unwind=False, optimize_seams=False
+        graph, 0, sifting_method=method, unwind=False, optimize_seams=False
     )
     after = reduce_crossings(
-        graph, 5, sifting_method="global", unwind=False, optimize_seams=False
+        graph, 5, sifting_method=method, unwind=False, optimize_seams=False
     )
     assert count_crossings(graph, after) <= count_crossings(graph, before)
 

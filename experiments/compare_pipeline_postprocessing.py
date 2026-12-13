@@ -36,7 +36,7 @@ from torus_layout.reporting import boundary_metrics
 from torus_study.geometry import crossing_metrics, route_metrics, torus_routes
 
 PREVIOUS = ROOT / "output/torus_goal_20261126/matched_split/measurements.csv"
-DEFAULT = PipelineConfig()
+DEFAULT = PipelineConfig(sifting_method="global")
 CONFIGS = {
     "radial": replace(
         DEFAULT,

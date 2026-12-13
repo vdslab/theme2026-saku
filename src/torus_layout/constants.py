@@ -16,7 +16,7 @@ DEFAULT_OUTPUT_DIR: Final = "output/torus_layout"
 # パイプライン・階層割当・交差削減・座標割当。
 DEFAULT_BALANCE_METHOD: Final = "diff"
 DEFAULT_ROUNDS: Final = 5
-DEFAULT_SIFTING_METHOD: Final = "global"
+DEFAULT_SIFTING_METHOD: Final = "paper-54"
 DEFAULT_COORDINATE_METHOD: Final = "brandes_koepf_blocks_unsplit"
 DEFAULT_BEND_WEIGHT: Final = 0.0
 DEFAULT_OPTIMIZE_SEAMS: Final = True

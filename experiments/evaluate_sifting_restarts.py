@@ -112,7 +112,10 @@ def evaluate(
 
     def measure():
         try:
-            layout = cast(PipelineResult, pipeline.run_pipeline(graph))
+            layout = cast(
+                PipelineResult,
+                pipeline.run_pipeline(graph, PipelineConfig(sifting_method="global")),
+            )
         except UnsplitBlockOrderError as error:
             return {"status": "unsplit_order_error", "error": str(error)}
         paths, _ = subdivision_metrics(graph, layout.subdivided)

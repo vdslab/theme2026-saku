@@ -47,7 +47,7 @@ def test_entrypoint_runs_full_pipeline_and_saves_comparison(
         if entrypoint == "script"
         else []
     )
-    expected_method = "radial" if entrypoint == "script" else "global"
+    expected_method = "radial" if entrypoint == "script" else "paper-54"
     if entrypoint == "script":
         environment.pop("PYTHONPATH", None)
     command = [

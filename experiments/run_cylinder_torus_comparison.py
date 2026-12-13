@@ -40,7 +40,7 @@ from torus_study.stages import (
     subdivision_metrics,
 )
 
-DEFAULT = PipelineConfig()
+DEFAULT = PipelineConfig(sifting_method="global")
 CYLINDER = replace(DEFAULT, unwind_levels=False, optimize_seams=False)
 PERIODIC_METHODS = ("cylinder", "torus")
 METRICS = (

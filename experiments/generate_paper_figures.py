@@ -46,6 +46,8 @@ from torus_study.framework import graphviz, radial_baseline
 from torus_study.geometry import crossing_metrics, route_metrics, torus_routes
 from torus_study.stages import subdivision_metrics
 
+FIGURE_CONFIG = PipelineConfig(sifting_method="global")
+
 
 def _eval_torus(graph: Graph, res) -> dict[str, Any]:
     paths, _ = subdivision_metrics(graph, res.subdivided)
@@ -66,7 +68,7 @@ def _run_cylinder(graph: Graph):
     def _fixed_winding(order, winding, pair, segments, _variable, **options):
         return score_fn(order, winding, pair, segments, set(), **options)
 
-    cfg = PipelineConfig(unwind_levels=False, optimize_seams=False)
+    cfg = replace(FIGURE_CONFIG, unwind_levels=False, optimize_seams=False)
     with patch.object(global_sifting, "_strip_score", _fixed_winding):
         res = run_pipeline(graph, cfg)
     assert res is not None
@@ -88,7 +90,7 @@ def _render_4methods_panel(
     n_rad = 5.0 if show_labels else 2.8
     f_sz = 4.6 if show_labels else 4.0
 
-    t_res = run_pipeline(graph, PipelineConfig())
+    t_res = run_pipeline(graph, FIGURE_CONFIG)
     assert t_res is not None
     tm = _eval_torus(graph, t_res)
 
@@ -197,7 +199,7 @@ def _render_single_torus(
     width_rec: str = "1col",
 ) -> dict[str, Any]:
     apply_ieee_style()
-    res = run_pipeline(graph, PipelineConfig())
+    res = run_pipeline(graph, FIGURE_CONFIG)
     assert res is not None
     tm = _eval_torus(graph, res)
     show_labels = len(graph.nodes) <= 28 and tile_mode != "3x3"
@@ -242,8 +244,8 @@ def _render_2panel_torus(
     left_cylinder: bool = False,
 ) -> dict[str, Any]:
     apply_ieee_style()
-    r1 = _run_cylinder(g1) if left_cylinder else run_pipeline(g1, PipelineConfig())
-    r2 = run_pipeline(g2, PipelineConfig())
+    r1 = _run_cylinder(g1) if left_cylinder else run_pipeline(g1, FIGURE_CONFIG)
+    r2 = run_pipeline(g2, FIGURE_CONFIG)
     assert r1 is not None and r2 is not None
     m1, m2 = _eval_torus(g1, r1), _eval_torus(g2, r2)
     show1 = len(g1.nodes) <= 22
