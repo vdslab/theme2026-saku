@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-13T17:37:00.888062+00:00",
+  "python": "3.13.0",
+  "gurobi": "13.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "pipeline_config": {
+    "balance_method": "diff",
+    "rounds": 5,
+    "coordinate_method": "brandes_koepf_blocks_unsplit",
+    "coordinate_bend_weight": 0.0,
+    "optimize_seams": true,
+    "unwind_levels": true,
+    "sifting_method": "paper-54",
+    "algo2": false,
+    "seam_method": "joint"
+  },
+  "tiers": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "smoke": false,
+  "jobs": 6,
+  "solve_seconds": 5.0,
+  "large_solve_seconds": 8.0,
+  "case_seconds": 60.0,
+  "radial_max_n": 120,
+  "local_license": false,
+  "total_cases": 714
+}

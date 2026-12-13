@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "01_rq1_cycle_folding",
+    "title": "RQ1 Success: Long Cycle Folding",
+    "case_id": "C-sweep_fold_feedback-fb12-n60-s2001",
+    "image": "output/graph_suitability_300_20261214/gallery/01_rq1_cycle_folding.png"
+  },
+  {
+    "slug": "02_rq1_chained_cycles",
+    "title": "RQ1 Success: Chained Cycles",
+    "case_id": "A-scc_chain_equal-low-n30-s1004",
+    "image": "output/graph_suitability_300_20261214/gallery/02_rq1_chained_cycles.png"
+  },
+  {
+    "slug": "03_rq2_parallel_cycles",
+    "title": "RQ2 Success: Parallel Cycles",
+    "case_id": "A-parallel_cycles-low-n16-s1002",
+    "image": "output/graph_suitability_300_20261214/gallery/03_rq2_parallel_cycles.png"
+  },
+  {
+    "slug": "04_rq2_ws_ring_or_grid",
+    "title": "RQ2 Success: Ring / Grid",
+    "case_id": "A-torus_grid-low-n30-s1001",
+    "image": "output/graph_suitability_300_20261214/gallery/04_rq2_ws_ring_or_grid.png"
+  },
+  {
+    "slug": "05a_ws_ring_pair",
+    "title": "Orientation Pair: WS Ring",
+    "case_id": "A-ws_ring-mid-n30-s1003",
+    "image": "output/graph_suitability_300_20261214/gallery/05a_ws_ring_pair.png"
+  },
+  {
+    "slug": "05b_ws_random_pair",
+    "title": "Orientation Pair: WS Random",
+    "case_id": "A-ws_random-mid-n30-s1003",
+    "image": "output/graph_suitability_300_20261214/gallery/05b_ws_random_pair.png"
+  },
+  {
+    "slug": "06_period_mismatch",
+    "title": "Period Mismatch: Mixed Cycles",
+    "case_id": "C-sweep_period_mismatch-asymmetric_chain-n48-s2201",
+    "image": "output/graph_suitability_300_20261214/gallery/06_period_mismatch.png"
+  },
+  {
+    "slug": "07_unsuitable_dense_random",
+    "title": "Unsuitable Case: General Random / Dense",
+    "case_id": "A-general_random-low-n16-s1002",
+    "image": "output/graph_suitability_300_20261214/gallery/07_unsuitable_dense_random.png"
+  },
+  {
+    "slug": "08_large_scale_case",
+    "title": "Large-Scale Case (n >= 80)",
+    "case_id": "B-ws_ring-low-n180-s3002",
+    "image": "output/graph_suitability_300_20261214/gallery/08_large_scale_case.png"
+  }
+]
