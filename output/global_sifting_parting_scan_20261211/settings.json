@@ -1,0 +1,49 @@
+{
+  "inputs": "experiments/paper_ablation_inputs.jsonl",
+  "smoke": false,
+  "solve_seconds": 10.0,
+  "scaling_timeout": 30.0,
+  "ablation_reps": 3,
+  "methods": [
+    "paper_54",
+    "current_default",
+    "current_fast"
+  ],
+  "python": "3.13.0",
+  "gurobi": "13.0.0",
+  "representative_figures": [
+    {
+      "tag": "max_current_gain",
+      "case_id": "ws_random-50-2-1003",
+      "path": "output/global_sifting_parting_scan_20261211/figures/rep_max_current_gain_ws_random-50-2-1003.png",
+      "paper_54_emb_cross": 190,
+      "current_default_emb_cross": 165,
+      "paper_54_geom_cross": 190,
+      "current_default_geom_cross": 165,
+      "paper_54_seconds": 3.795475,
+      "current_default_seconds": 4.267793
+    },
+    {
+      "tag": "paper54_best_or_fastest",
+      "case_id": "scc_chain-50-2-1001",
+      "path": "output/global_sifting_parting_scan_20261211/figures/rep_paper54_best_or_fastest_scc_chain-50-2-1001.png",
+      "paper_54_emb_cross": 178,
+      "current_default_emb_cross": 187,
+      "paper_54_geom_cross": 178,
+      "current_default_geom_cross": 187,
+      "paper_54_seconds": 3.47687,
+      "current_default_seconds": 3.792714
+    },
+    {
+      "tag": "max_geom_diff",
+      "case_id": "dag-50-2-1002",
+      "path": "output/global_sifting_parting_scan_20261211/figures/rep_max_geom_diff_dag-50-2-1002.png",
+      "paper_54_emb_cross": 165,
+      "current_default_emb_cross": 142,
+      "paper_54_geom_cross": 165,
+      "current_default_geom_cross": 142,
+      "paper_54_seconds": 3.900316,
+      "current_default_seconds": 4.050669
+    }
+  ]
+}
