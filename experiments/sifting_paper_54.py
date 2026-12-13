@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from torus_layout.crossing.global_sifting import _integer_pair_terms
 from torus_layout.crossing.lib.crossings import (
     count_all_crossings,
     crossings_between_edges,
@@ -38,6 +39,7 @@ def sift_blocks_paper_54(
     rounds: int,
     *,
     early_exit: bool = True,
+    optimize_work: bool = False,
     should_stop: Callable[[], bool] | None = None,
     on_round_end: Callable[[int, Layers, Winding, int], None] | None = None,
 ) -> tuple[Layers, Winding, Paper54Stats]:
@@ -134,12 +136,45 @@ def sift_blocks_paper_54(
         stats.edge_pair_evals += 1
         return crossings_between_edges(e1, e2, pos, pos, winding)
 
+    def pair_cross_integer(e1: Edge, e2: Edge) -> int:
+        stats.edge_pair_evals += 1
+        left = (pos[e1[0]], pos[e1[1]], winding[e1])
+        right = (pos[e2[0]], pos[e2[1]], winding[e2])
+        shift, correction = _integer_pair_terms(left, right)
+        return max(0, (abs(2 * (right[2] - left[2]) + shift) + correction) // 2)
+
+    count_pair = pair_cross_integer if optimize_work else pair_cross
+
     def edge_strip_crossings(edge: Edge, pair: tuple[int, int]) -> int:
         total = 0
         for other in strips[pair]:
             if other != edge:
-                total += pair_cross(edge, other)
+                total += count_pair(edge, other)
         return total
+
+    def try_parting_step(edge: Edge, pair: tuple[int, int], change: int) -> int:
+        """Return the crossing delta without updating the embedding."""
+        w = winding[edge]
+        if not optimize_work:
+            before = edge_strip_crossings(edge, pair)
+            winding[edge] = w + change
+            after = edge_strip_crossings(edge, pair)
+            winding[edge] = w
+            return after - before
+
+        # The two windings use the same endpoint ranks and pair terms.
+        left = (pos[edge[0]], pos[edge[1]], w)
+        delta = 0
+        for other in strips[pair]:
+            if other == edge:
+                continue
+            right = (pos[other[0]], pos[other[1]], winding[other])
+            shift, correction = _integer_pair_terms(left, right)
+            center = 2 * (right[2] - w) + shift
+            delta += max(0, (abs(center - 2 * change) + correction) // 2)
+            delta -= max(0, (abs(center) + correction) // 2)
+        stats.edge_pair_evals += 2 * (len(strips[pair]) - 1)
+        return delta
 
     def block_affected_crossings(block: int) -> int:
         total = 0
@@ -148,17 +183,17 @@ def sift_blocks_paper_54(
             others = [e for e in strips[pair] if e not in inc_set]
             for e1 in inc:
                 for e2 in others:
-                    total += pair_cross(e1, e2)
+                    total += count_pair(e1, e2)
             for i, e1 in enumerate(inc):
                 for e2 in inc[i + 1 :]:
-                    total += pair_cross(e1, e2)
+                    total += count_pair(e1, e2)
         return total
 
-    def swap_blocks(b1: int, b2: int) -> int:
+    def swap_blocks(b1: int, b2: int) -> tuple[int, set[tuple[int, int]]]:
         """Swap adjacent blocks b1 (left) and b2 (right) and return crossing delta."""
         shared = block_layers[b1].keys() & block_layers[b2].keys()
         if not shared:
-            return 0
+            return 0, set()
         affected_pairs: set[tuple[int, int]] = set()
         for layer in shared:
             affected_pairs.add((prev_layer[layer], layer))
@@ -172,7 +207,7 @@ def sift_blocks_paper_54(
                 for e1 in e1s:
                     for e2 in e2s:
                         if e1 != e2:
-                            delta -= pair_cross(e1, e2)
+                            delta -= count_pair(e1, e2)
 
         for layer in shared:
             n1 = block_layers[b1][layer]
@@ -188,8 +223,8 @@ def sift_blocks_paper_54(
                 for e1 in e1s:
                     for e2 in e2s:
                         if e1 != e2:
-                            delta += pair_cross(e1, e2)
-        return delta
+                            delta += count_pair(e1, e2)
+        return delta, affected_pairs
 
     def move_block_to_front_wrap(block: int) -> int:
         """Move block from the right end of sequence to index 0, shifting outer windings."""
@@ -264,7 +299,7 @@ def sift_blocks_paper_54(
                     orig_w[edge] = winding[edge]
 
             best_idx = orig_idx
-            best_w = orig_w.copy()
+            best_w = orig_w
             best_delta = 0
 
             # Initialize outer edges at orig_idx for monotonic parting scan:
@@ -290,10 +325,12 @@ def sift_blocks_paper_54(
                     winding.update(orig_w)
                     return order, winding, stats
 
+                changed_strips = None
                 if step > 0:
                     if cur_idx < n_blocks - 1:
                         other = sequence[cur_idx + 1]
-                        cur_delta += swap_blocks(block, other)
+                        delta, changed_strips = swap_blocks(block, other)
+                        cur_delta += delta
                         sequence[cur_idx], sequence[cur_idx + 1] = other, block
                         cur_idx += 1
                         stats.swap_steps += 1
@@ -306,6 +343,12 @@ def sift_blocks_paper_54(
 
                 # Monotonic parting update independently per strip (after <= before).
                 for pair, inc in in_strips:
+                    if (
+                        optimize_work
+                        and changed_strips is not None
+                        and pair not in changed_strips
+                    ):
+                        continue
                     m = len(inc)
                     ptr = in_ptr[pair]
                     # If wrap shifted some edges to +2, bring them back into [-1, +1] first.
@@ -313,33 +356,35 @@ def sift_blocks_paper_54(
                         edge = inc[ptr % m]
                         if winding[edge] <= -1:
                             break
-                        before = edge_strip_crossings(edge, pair)
-                        winding[edge] -= 1
-                        after = edge_strip_crossings(edge, pair)
+                        delta = try_parting_step(edge, pair, -1)
                         stats.parting_tests += 1
-                        if after > before and winding[edge] <= 1:
-                            winding[edge] += 1
+                        if delta > 0:
                             break
-                        cur_delta += after - before
+                        winding[edge] -= 1
+                        cur_delta += delta
                         ptr += 1
                         stats.parting_advances += 1
                     in_ptr[pair] = ptr
 
                 for pair, out in out_strips:
+                    if (
+                        optimize_work
+                        and changed_strips is not None
+                        and pair not in changed_strips
+                    ):
+                        continue
                     m = len(out)
                     ptr = out_ptr[pair]
                     while ptr < 3 * m:
                         edge = out[ptr % m]
                         if winding[edge] >= 1:
                             break
-                        before = edge_strip_crossings(edge, pair)
-                        winding[edge] += 1
-                        after = edge_strip_crossings(edge, pair)
+                        delta = try_parting_step(edge, pair, 1)
                         stats.parting_tests += 1
-                        if after > before and winding[edge] >= -1:
-                            winding[edge] -= 1
+                        if delta > 0:
                             break
-                        cur_delta += after - before
+                        winding[edge] += 1
+                        cur_delta += delta
                         ptr += 1
                         stats.parting_advances += 1
                     out_ptr[pair] = ptr

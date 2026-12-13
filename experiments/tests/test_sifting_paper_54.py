@@ -77,6 +77,13 @@ def test_paper_54_matches_exact_crossings_and_invariants() -> None:
         final_exact = count_all_crossings(order, winding, layers, edges)
         assert final_exact <= init_crossings
         assert stats.round_crossings[-1] == final_exact
+        fast_order, fast_winding, fast_stats = sift_blocks_paper_54(
+            sub, init_order, layers, rounds=5, optimize_work=True
+        )
+        assert (fast_order, fast_winding) == (order, winding)
+        assert fast_stats.round_crossings == stats.round_crossings
+        assert fast_stats.parting_advances == stats.parting_advances
+        assert fast_stats.parting_tests <= stats.parting_tests
 
         dummy = sub.dummy_nodes
         for edge, w in winding.items():

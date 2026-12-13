@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from contextlib import ExitStack
-import copy
 import json
 from pathlib import Path
 import platform
@@ -28,7 +27,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from paper_supplement_common import optimize_with_retry, write_csv
-from sifting_paper_54 import Paper54Stats, sift_blocks_paper_54
+from sifting_paper_54 import sift_blocks_paper_54
 from torus_layout.coordinates import assign_coordinates
 from torus_layout.coordinates.blocks import UnsplitBlockOrderError
 from torus_layout.crossing.api import _process_boundaries
@@ -93,7 +92,7 @@ def _run_kernel(
         round_crossings: list[int] = []
         order, winding, stats = sift_blocks_paper_54(
             sub,
-            copy.deepcopy(init_order),
+            init_order,
             layers,
             rounds=rounds,
             early_exit=True,
@@ -125,7 +124,7 @@ def _run_kernel(
     if method == "current_fast":
         order, winding = sift_blocks(
             sub,
-            copy.deepcopy(init_order),
+            init_order,
             layers,
             rounds=rounds,
             early_exit=True,
@@ -141,7 +140,7 @@ def _run_kernel(
     else:
         order, winding = sift_blocks(
             sub,
-            copy.deepcopy(init_order),
+            init_order,
             layers,
             rounds=rounds,
             early_exit=True,

@@ -1,0 +1,112 @@
+{
+  "n48_w6_d2_s20261213": {
+    "paper_54_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 211,
+      "bends": 36,
+      "x_seam_edges": 8,
+      "y_seam_edges": 9,
+      "y_seam_events": 9,
+      "total_edge_length": 463.7131,
+      "fundamental_area": 176.0
+    },
+    "current_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 181,
+      "bends": 35,
+      "x_seam_edges": 8,
+      "y_seam_edges": 8,
+      "y_seam_events": 8,
+      "total_edge_length": 412.2522,
+      "fundamental_area": 152.0
+    }
+  },
+  "n500_w5_d2_s20261213": {
+    "paper_54_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 2033,
+      "bends": 338,
+      "x_seam_edges": 7,
+      "y_seam_edges": 100,
+      "y_seam_events": 100,
+      "total_edge_length": 4948.5724,
+      "fundamental_area": 2100.0
+    },
+    "current_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 1926,
+      "bends": 341,
+      "x_seam_edges": 7,
+      "y_seam_edges": 102,
+      "y_seam_events": 102,
+      "total_edge_length": 4540.4072,
+      "fundamental_area": 1800.0
+    }
+  },
+  "n500_w5_d2_s20261214": {
+    "paper_54_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 2017,
+      "bends": 347,
+      "x_seam_edges": 13,
+      "y_seam_edges": 107,
+      "y_seam_events": 107,
+      "total_edge_length": 4732.9728,
+      "fundamental_area": 1800.0
+    },
+    "current_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 1813,
+      "bends": 339,
+      "x_seam_edges": 13,
+      "y_seam_edges": 97,
+      "y_seam_events": 97,
+      "total_edge_length": 4132.9939,
+      "fundamental_area": 1600.0
+    }
+  },
+  "n500_w25_d4_s20261213": {
+    "paper_54_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 57287,
+      "bends": 1108,
+      "x_seam_edges": 102,
+      "y_seam_edges": 310,
+      "y_seam_events": 314,
+      "total_edge_length": 192945.6946,
+      "fundamental_area": 8360.0
+    },
+    "current_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 55883,
+      "bends": 1132,
+      "x_seam_edges": 102,
+      "y_seam_edges": 296,
+      "y_seam_events": 296,
+      "total_edge_length": 134800.4204,
+      "fundamental_area": 6740.0
+    }
+  },
+  "n500_w25_d4_s20261214": {
+    "paper_54_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 52729,
+      "bends": 1092,
+      "x_seam_edges": 118,
+      "y_seam_edges": 297,
+      "y_seam_events": 300,
+      "total_edge_length": 99673.8822,
+      "fundamental_area": 5360.0
+    },
+    "current_fast": {
+      "bk_status": "ok_unsplit",
+      "geometric_crossings": 52296,
+      "bends": 1087,
+      "x_seam_edges": 118,
+      "y_seam_edges": 294,
+      "y_seam_events": 295,
+      "total_edge_length": 144821.2839,
+      "fundamental_area": 6960.0
+    }
+  }
+}
