@@ -2,7 +2,6 @@
 
 from . import constants
 
-from collections import defaultdict
 from collections.abc import Hashable, Mapping, Sequence
 from itertools import combinations
 import math
@@ -11,6 +10,8 @@ from typing import TypeAlias
 
 import matplotlib.pyplot as plt
 import networkx as nx
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.patches import Circle, ConnectionStyle, FancyArrowPatch
 from matplotlib.path import Path as PlotPath
 
@@ -76,7 +77,7 @@ def create_radial_figure(
     quality: float = constants.CURVE_SAMPLES_PER_TURN,
     paper_style: bool = False,
     ray_angle: float = 0.0,
-):
+) -> Figure:
     """Create a radial drawing without displaying or closing it."""
 
     outer_radius = max(radii.values(), default=1.0)
@@ -146,7 +147,7 @@ def create_radial_figure(
         ray_end = outer_radius + constants.DRAWING_MARGIN * 0.6
         axis.add_patch(
             FancyArrowPatch(
-                (0, 0),
+                (0.0, 0.0),
                 (ray_end * math.cos(ray_angle), ray_end * math.sin(ray_angle)),
                 arrowstyle="->",
                 mutation_scale=12,
@@ -161,23 +162,75 @@ def create_radial_figure(
         )
 
     steps_by_segment = _sampling_steps(polar_positions, winding, quality=quality)
+    grouped_edges: dict[Edge, list[Edge]] = {}
     for original_edge in original_edges:
         layout_edge = (
             (original_edge[1], original_edge[0])
             if original_edge in reversed_edges
             else original_edge
         )
-        sampled = _sample_chain(
+        grouped_edges.setdefault(layout_edge, []).append(original_edge)
+
+    base_chains = {
+        layout_edge: _sample_chain(
             chains[layout_edge], polar_positions, winding, steps_by_segment
         )
-        if original_edge in reversed_edges:
-            sampled.reverse()
-        _draw_sampled_edge(
-            axis,
-            sampled,
-            reversed_edge=original_edge in reversed_edges,
-            marker_scale=marker_scale,
+        for layout_edge in grouped_edges
+    }
+    node_radius_data = (
+        math.sqrt(constants.NODE_SIZE / math.pi) * marker_scale / points_per_unit
+        if points_per_unit > 0
+        else 0.0
+    )
+    min_offset = (
+        3.0 * constants.EDGE_WIDTH / points_per_unit if points_per_unit > 0 else 0.0
+    )
+    ramp_distance = max(0.5, 2.5 * node_radius_data)
+
+    for layout_edge, group in grouped_edges.items():
+        base_sampled = base_chains[layout_edge]
+        if len(group) == 1:
+            original_edge = group[0]
+            sampled = list(base_sampled)
+            if original_edge in reversed_edges:
+                sampled.reverse()
+            _draw_sampled_edge(
+                axis,
+                sampled,
+                reversed_edge=original_edge in reversed_edges,
+                marker_scale=marker_scale,
+                dpi=float(figure.dpi),
+            )
+            continue
+
+        total_length = sum(
+            math.dist(a, b) for a, b in zip(base_sampled, base_sampled[1:])
         )
+        max_offset = 0.14 * total_length
+        if math.isfinite(nearest):
+            max_offset = min(max_offset, 0.18 * nearest)
+        half_sep = min(max(0.42 * node_radius_data, min_offset), max_offset)
+        ordered_group = sorted(
+            group, key=lambda edge: (edge in reversed_edges, str(edge[0]), str(edge[1]))
+        )
+        k = len(ordered_group)
+        for idx, original_edge in enumerate(ordered_group):
+            if k == 2:
+                slot = 1.0 if original_edge not in reversed_edges else -1.0
+            else:
+                slot = 2.0 * idx - (k - 1)
+            sampled = offset_parallel_polyline(
+                base_sampled, slot * half_sep, ramp_distance=ramp_distance
+            )
+            if original_edge in reversed_edges:
+                sampled.reverse()
+            _draw_sampled_edge(
+                axis,
+                sampled,
+                reversed_edge=original_edge in reversed_edges,
+                marker_scale=marker_scale,
+                dpi=float(figure.dpi),
+            )
 
     graph = nx.DiGraph()
     graph.add_nodes_from(nodes)
@@ -194,7 +247,7 @@ def create_radial_figure(
     nx.draw_networkx_labels(
         graph,
         positions,
-        labels={node: node for node in nodes},
+        labels={node: str(node) for node in nodes},
         ax=axis,
         font_size=constants.FONT_SIZE * marker_scale,
         font_color="#111111",
@@ -283,13 +336,18 @@ def _sample_chain(
     return sampled
 
 
-def _sampling_steps(
-    polar_positions, winding, *, quality: float = constants.CURVE_SAMPLES_PER_TURN
-):
+def _sampling_steps[NodeT: Hashable](
+    polar_positions: Mapping[NodeT, PolarPoint],
+    winding: Mapping[tuple[NodeT, NodeT], int],
+    *,
+    quality: float = constants.CURVE_SAMPLES_PER_TURN,
+) -> dict[tuple[NodeT, NodeT], int]:
     if not math.isfinite(quality) or quality <= 0:
         raise ValueError("curve quality must be finite and positive")
-    steps_by_segment = {}
-    bands = defaultdict(list)
+    steps_by_segment: dict[tuple[NodeT, NodeT], int] = {}
+    bands: dict[
+        tuple[float, float], list[tuple[tuple[NodeT, NodeT], float, float, float]]
+    ] = {}
     for (u, v), offset in winding.items():
         inner, start = polar_positions[u]
         outer, end = polar_positions[v]
@@ -305,7 +363,7 @@ def _sampling_steps(
             math.floor(radial_level * span**2 / 2) + 1,
         )
         steps = steps_by_segment[u, v]
-        bands[inner, outer].append(
+        bands.setdefault((inner, outer), []).append(
             ((u, v), start, end + math.tau * offset, span / steps)
         )
     for segments in bands.values():
@@ -313,7 +371,13 @@ def _sampling_steps(
         for (a, a_start, a_end, a_step), (b, b_start, b_end, b_step) in combinations(
             segments, 2
         ):
-            lower, upper = sorted((a_start - b_start, a_end - b_end))
+            diff_start = a_start - b_start
+            diff_end = a_end - b_end
+            lower, upper = (
+                (diff_start, diff_end)
+                if diff_start <= diff_end
+                else (diff_end, diff_start)
+            )
             # Both the true angle and the chord angle lie between its sample
             # endpoints. A pair outside this error bound cannot change order.
             error = a_step + b_step
@@ -330,26 +394,176 @@ def _sampling_steps(
     return steps_by_segment
 
 
+def offset_parallel_polyline(
+    points: Sequence[Point],
+    offset: float,
+    *,
+    ramp_distance: float | None = None,
+) -> list[Point]:
+    """Offset a polyline smoothly in its normal direction while fixing both endpoints."""
+    clean: list[Point] = []
+    for pt in points:
+        if not clean or math.dist(clean[-1], pt) > 1e-12:
+            clean.append((float(pt[0]), float(pt[1])))
+    if len(clean) < 2 or abs(offset) <= 1e-12:
+        return list(points)
+
+    seg_len: list[float] = []
+    tangents: list[Point] = []
+    normals: list[Point] = []
+    cum_len: list[float] = [0.0]
+    for a, b in zip(clean, clean[1:]):
+        dx = b[0] - a[0]
+        dy = b[1] - a[1]
+        length = math.hypot(dx, dy)
+        seg_len.append(length)
+        cum_len.append(cum_len[-1] + length)
+        tx, ty = dx / length, dy / length
+        tangents.append((tx, ty))
+        normals.append((-ty, tx))
+
+    total_length = cum_len[-1]
+    if total_length <= 1e-12:
+        return list(points)
+
+    ramp = (
+        max(0.5, 4.0 * abs(offset))
+        if ramp_distance is None
+        else max(1e-9, ramp_distance)
+    )
+    effective_ramp = min(total_length / 2.0, ramp)
+
+    def envelope(s: float) -> float:
+        if effective_ramp <= 1e-12:
+            return 0.0
+        u = min(s, total_length - s)
+        if u <= 0.0:
+            return 0.0
+        if u < effective_ramp:
+            return math.sin(0.5 * math.pi * u / effective_ramp)
+        return 1.0
+
+    m = len(seg_len)
+    trim_start = [0.0] * m
+    trim_end = [0.0] * m
+    vertex_cross = [0.0] * (m + 1)
+    for j in range(1, m):
+        t_prev = tangents[j - 1]
+        t_next = tangents[j]
+        dot = t_prev[0] * t_next[0] + t_prev[1] * t_next[1]
+        cross = t_prev[0] * t_next[1] - t_prev[1] * t_next[0]
+        vertex_cross[j] = cross
+        phi = math.atan2(abs(cross), dot)
+        o_j = offset * envelope(cum_len[j])
+        if o_j * cross > 0.0 and phi > 1e-9:
+            trim = min(
+                abs(o_j) * math.tan(min(phi, math.pi * 0.9) / 2.0),
+                0.45 * seg_len[j - 1],
+                0.45 * seg_len[j],
+            )
+            trim_end[j - 1] = trim
+            trim_start[j] = trim
+
+    target_step = max(min(0.12, total_length / 24.0), 1e-6)
+    raw_out: list[Point] = [clean[0]]
+
+    for j in range(m):
+        a = clean[j]
+        t_j = tangents[j]
+        n_j = normals[j]
+        s_lo = trim_start[j]
+        s_hi = seg_len[j] - trim_end[j]
+        if s_hi > s_lo + 1e-12:
+            substeps = max(1, math.ceil((s_hi - s_lo) / target_step))
+            start_k = 1 if (j == 0 and s_lo <= 1e-12) else 0
+            for k in range(start_k, substeps + 1):
+                local_s = s_lo + (s_hi - s_lo) * (k / substeps)
+                if j == m - 1 and local_s >= seg_len[j] - 1e-12:
+                    continue
+                if j < m - 1 and trim_end[j] <= 1e-12 and local_s >= seg_len[j] - 1e-12:
+                    continue
+                s_global = cum_len[j] + local_s
+                o_s = offset * envelope(s_global)
+                px = a[0] + local_s * t_j[0] + o_s * n_j[0]
+                py = a[1] + local_s * t_j[1] + o_s * n_j[1]
+                raw_out.append((px, py))
+
+        if j < m - 1:
+            q = clean[j + 1]
+            o_v = offset * envelope(cum_len[j + 1])
+            if abs(o_v) <= 1e-12:
+                raw_out.append(q)
+                continue
+            n_prev = normals[j]
+            n_next = normals[j + 1]
+            denom = 1.0 + n_prev[0] * n_next[0] + n_prev[1] * n_next[1]
+            is_outer = o_v * vertex_cross[j + 1] < 0.0
+            if denom > 1e-6:
+                miter = (
+                    (n_prev[0] + n_next[0]) / denom,
+                    (n_prev[1] + n_next[1]) / denom,
+                )
+                miter_len = math.hypot(miter[0], miter[1])
+                if miter_len > 2.0:
+                    if is_outer:
+                        raw_out.append((q[0] + o_v * n_prev[0], q[1] + o_v * n_prev[1]))
+                        raw_out.append((q[0] + o_v * n_next[0], q[1] + o_v * n_next[1]))
+                    else:
+                        scale = 2.0 / miter_len
+                        raw_out.append(
+                            (
+                                q[0] + o_v * miter[0] * scale,
+                                q[1] + o_v * miter[1] * scale,
+                            )
+                        )
+                else:
+                    raw_out.append((q[0] + o_v * miter[0], q[1] + o_v * miter[1]))
+            else:
+                if is_outer:
+                    raw_out.append((q[0] + o_v * n_prev[0], q[1] + o_v * n_prev[1]))
+                    raw_out.append((q[0] + o_v * n_next[0], q[1] + o_v * n_next[1]))
+                else:
+                    raw_out.append((q[0] + o_v * n_prev[0], q[1] + o_v * n_prev[1]))
+
+    raw_out.append(clean[-1])
+
+    deduped: list[Point] = [raw_out[0]]
+    for pt in raw_out[1:-1]:
+        if math.dist(deduped[-1], pt) > 1e-9 and math.dist(pt, raw_out[-1]) > 1e-9:
+            deduped.append(pt)
+    deduped.append(raw_out[-1])
+    return deduped
+
+
 class _EdgeEnd(ConnectionStyle.Arc3):
     """Follow the sampled centerline into the arrowhead."""
 
-    def __init__(self, axis, points, marker_scale):
+    def __init__(
+        self, axis: Axes, points: Sequence[Point], marker_scale: float, dpi: float
+    ) -> None:
         super().__init__()
         self.axis = axis
         self.points = points
         self.marker_scale = marker_scale
+        self.dpi = dpi
 
-    def connect(self, posA, posB):
+    def connect(self, posA: tuple[float, float], posB: tuple[float, float]) -> PlotPath:
         distance = (
             2
             * (constants.ARROW_SHRINK + constants.ARROW_SCALE)
             * self.marker_scale
-            * self.axis.figure.dpi
+            * self.dpi
             / 72
         )
         transform = self.axis.transData
         for index in range(len(self.points) - 2, 0, -1):
-            if math.dist(transform.transform(self.points[index]), posB) >= distance:
+            pt = transform.transform(self.points[index])
+            if (
+                math.dist(
+                    (float(pt[0]), float(pt[1])), (float(posB[0]), float(posB[1]))
+                )
+                >= distance
+            ):
                 break
         else:
             index = 0
@@ -358,7 +572,12 @@ class _EdgeEnd(ConnectionStyle.Arc3):
 
 
 def _draw_sampled_edge(
-    axis, points: Sequence[Point], *, reversed_edge: bool, marker_scale: float
+    axis: Axes,
+    points: Sequence[Point],
+    *,
+    reversed_edge: bool,
+    marker_scale: float,
+    dpi: float,
 ) -> None:
     if len(points) < 2:
         return
@@ -366,22 +585,23 @@ def _draw_sampled_edge(
     linestyle = (
         constants.REVERSED_EDGE_LINESTYLE if reversed_edge else constants.EDGE_LINESTYLE
     )
-    xs, ys = zip(*points)
-    (line,) = axis.plot(
+    xs = [pt[0] for pt in points]
+    ys = [pt[1] for pt in points]
+    line = axis.plot(
         xs,
         ys,
         color=color,
         linestyle=linestyle,
         linewidth=constants.EDGE_WIDTH,
         zorder=1,
-    )
+    )[0]
     line.get_path().should_simplify = False
     axis.add_patch(
         FancyArrowPatch(
             points[0],
             points[-1],
             # Matplotlib accepts callable connection styles.
-            connectionstyle=_EdgeEnd(axis, points, marker_scale),  # pyright: ignore[reportCallIssue]
+            connectionstyle=_EdgeEnd(axis, points, marker_scale, dpi),  # pyright: ignore[reportCallIssue]
             arrowstyle="-|>",
             mutation_scale=constants.ARROW_SCALE * marker_scale,
             color=color,

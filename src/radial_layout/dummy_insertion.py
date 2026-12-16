@@ -37,7 +37,7 @@ class ProperHierarchy:
 def insert_dummy_nodes(
     nodes: Iterable[Node],
     edges: Iterable[Edge],
-    ranks: dict[Node, int],
+    ranks: Mapping[Node, int],
 ) -> ProperHierarchy:
     """各長辺を、ダミー頂点を経由する辺の連鎖に置き換える。"""
 

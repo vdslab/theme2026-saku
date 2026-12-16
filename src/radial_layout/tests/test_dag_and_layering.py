@@ -183,3 +183,51 @@ def test_cli_draws_ws_with_original_edge_directions(monkeypatch):
         "generator": (3, 7, 2, 0.4),
         "draw": (nodes, edges, frozenset({(2, 0)})),
     }
+
+
+def test_cli_ws_deduplicates_reciprocal_edges_for_layout(monkeypatch):
+    nodes = (0, 1, 2, 3)
+    edges = ((0, 1), (1, 0), (1, 2), (2, 3), (3, 0))
+    captured = {}
+
+    def ws(size, seed, *, neighbor_count, rewiring_probability):
+        return nodes, edges
+
+    def draw(
+        nodes,
+        original_edges,
+        positions,
+        polar,
+        radii,
+        chains,
+        winding,
+        reversed_edges,
+        **kwargs,
+    ):
+        captured["chains"] = chains
+        captured["original_edges"] = original_edges
+        captured["reversed_edges"] = reversed_edges
+
+    monkeypatch.setattr(radial_main, "generate_watts_strogatz_digraph", ws)
+    monkeypatch.setattr(radial_main, "draw_radial_graph", draw)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "radial_layout",
+            "--graph",
+            "ws",
+            "--size",
+            "4",
+            "--neighbors",
+            "2",
+            "--seed",
+            "5",
+            "--no-show",
+        ],
+    )
+    radial_main.main()
+    assert captured["original_edges"] == edges
+    assert len(captured["chains"]) == len(
+        {e[::-1] if e in captured["reversed_edges"] else e for e in edges}
+    )

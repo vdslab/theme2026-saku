@@ -1,5 +1,6 @@
 """複数レイヤーにまたがる辺を分割し、階層を正規化する。"""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Hashable, Iterable, TypeAlias
 
@@ -28,7 +29,7 @@ class ProperHierarchy:
 def insert_dummy_nodes(
     nodes: Iterable[Node],
     edges: Iterable[Edge],
-    ranks: dict[Node, int],
+    ranks: Mapping[Node, int],
 ) -> ProperHierarchy:
     """各長辺を、ダミー頂点を経由する辺の連鎖に置き換える。"""
 

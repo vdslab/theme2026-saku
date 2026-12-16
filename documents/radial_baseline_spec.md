@@ -68,6 +68,8 @@
 - **共通評価器（`framework.py::radial_drawing_metrics`）**:
   - トーラス描画・`dot` と同一の幾何交差判定器（`crossing_metrics`）で折れ線中心線間の幾何交差数を計測する。
   - 折れ数（`bends`）はダミー頂点前後での螺旋接線角 $\arctan(r \cdot \Delta\theta / \Delta r)$ の差が $1^\circ$ を超える箇所をカウントする。
+- **相互辺の可視化分離（`create_radial_figure` / `draw_radial_graph` / `draw_radial_axes`）**:
+  - 閉路除去後に同一の `layout_edge` を共有する相互辺 `(u, v)`・`(v, u)` は、図の可視化描画時に `offset_parallel_polyline` によって中心線から両側へ滑らかにオフセットして分離描画する。一方、比較実験の幾何評価（`radial_baseline` / `radial_drawing_metrics`）は引き続き式 (4) の解析中心線と多重度重み付けで計測する。
 
 ---
 
