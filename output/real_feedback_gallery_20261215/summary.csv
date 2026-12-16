@@ -1,0 +1,25 @@
+id,name,pool,n,m,mixed_loops,long_witness,touching_short,dot_back,radial_back,torus_layer_wrap,torus_within_wrap,dot_cross,radial_cross,torus_cross,torus_status
+elk_ptolemy-ptango-chat-chatserver,ptango_chat_ChatServer,previous,20,26,False,8,1,4,4,3,0,1,0,0,ok
+elk_ptolemy-ptides-controller-controller,ptides_controller_Controller,previous,27,34,True,9,2,7,2,2,0,0,1,2,ok
+elk-f3c7793691,modal_abp_ABP,new,17,25,True,10,3,4,3,3,1,0,0,0,ok
+polybench-durbin,durbin (kernel CFG),new,17,20,True,9,3,4,4,4,1,0,0,0,ok
+elk-9b86d81fa4,de_decg_DECGPi,new,19,29,False,4,2,5,4,4,2,2,0,7,ok
+polybench-fdtd-2d,fdtd-2d (kernel CFG),new,33,40,False,11,1,8,8,8,6,0,1,8,ok
+polybench-gramschmidt,gramschmidt (kernel CFG),new,25,30,True,9,2,6,6,6,1,0,0,9,ok
+elk-7a2a672538,de_printingpress_PrintingPress-Validation,new,54,70,False,24,1,4,3,1,1,7,18,3,ok
+polybench-3mm,3mm (kernel CFG),new,37,45,False,5,0,9,9,9,3,0,4,24,ok
+elk-764d307e35,ptides_trex_TREX,new,63,81,False,25,1,6,3,2,2,6,5,13,ok
+polybench-ludcmp,ludcmp (kernel CFG),new,37,45,False,7,0,9,9,9,3,0,7,29,ok
+elk-11a3961e89,ptolemy_electricpowersystem_GeneratorRegulatorProtectorWithBusNotAsAspect,new,15,20,False,7,0,4,2,2,2,1,1,0,ok
+polybench-correlation,correlation (kernel CFG),new,40,49,False,7,1,9,9,9,5,0,0,29,ok
+elk-9aca4a33cb,algebraic_heateropentank_HeaterOpenTankRefactored,new,15,24,False,4,4,5,2,2,0,3,4,2,ok
+polybench-deriche,deriche (kernel CFG),new,49,60,False,5,1,12,12,12,8,0,0,44,ok
+elk-a23746bd45,ptides_printingpress_PrintingPress,new,57,73,False,24,1,4,2,1,1,5,6,5,ok
+polybench-adi,adi (kernel CFG),new,29,35,False,7,0,7,7,7,0,0,1,5,ok
+polybench-covariance,covariance (kernel CFG),new,29,35,False,5,0,7,7,7,0,0,0,2,ok
+elk_ptolemy_scope-ptides-printingpress-printingpress-g1,ptides_printingpress_PrintingPress — G1,previous,24,42,True,8,7,6,4,4,5,9,15,47,ok
+elk_ptolemy-petrinet-petrinetdiningphilosophers-petrinetdiningphilosophers,petrinet_petrinetdiningphilosophers_PetriNetDiningPhilosophers,previous,20,30,True,20,10,9,5,5,2,0,5,0,ok
+itc99-b06,b06,previous,56,98,True,15,6,10,3,3,11,135,145,167,ok
+dutch_classrooms-school10-w2,school10_w2,previous,29,78,True,14,53,30,20,19,4,31,45,150,ok
+elk_ptolemy_scope-gr-inversekinematics-inversekinematics-n7,gr_inversekinematics_InverseKinematics — N7,previous,33,72,False,5,6,12,5,5,8,87,54,132,ok
+elk_ptolemy-aspect-cartrackingattackmodeling-cartrackingattackmodelingallattacksinonemodel,aspect_cartrackingattackmodeling_CarTrackingAttackModelingAllAttacksInOneModel,previous,39,54,False,3,1,6,7,6,3,4,4,25,ok

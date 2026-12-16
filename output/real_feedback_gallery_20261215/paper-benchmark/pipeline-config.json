@@ -1,0 +1,11 @@
+{
+  "balance_method": "diff",
+  "rounds": 5,
+  "coordinate_method": "brandes_koepf_blocks_unsplit",
+  "coordinate_bend_weight": 0.0,
+  "optimize_seams": true,
+  "unwind_levels": true,
+  "sifting_method": "paper-54",
+  "algo2": false,
+  "seam_method": "joint"
+}

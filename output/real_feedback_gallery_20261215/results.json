@@ -1,0 +1,4975 @@
+[
+  {
+    "id": "elk_ptolemy-ptango-chat-chatserver",
+    "name": "ptango_chat_ChatServer",
+    "family": "elk_ptolemy",
+    "pool": "previous",
+    "nodes": 20,
+    "edges": 26,
+    "graph_sha256": "e8ef310df780cc862cd2b43afe348cab6c118bcb073199aaab9964f632d77a56",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/ptango_chat_ChatServer.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.16267883405089378,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 4,
+        "same_rank_edges": 0,
+        "total_edge_length": 4611.744493329392,
+        "max_edge_length": 638.5606509015797,
+        "centerline_bbox_area": 313200.0,
+        "centerline_bbox_width": 900.0,
+        "centerline_bbox_height": 348.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 17,
+        "geometric_crossings": 1,
+        "crossing_edge_pairs": 1,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 4.77932035151277,
+        "max_length_per_frame_diagonal": 0.6617638767593323,
+        "frame_aspect": 2.586206896551724
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 20,
+        "layout_input_edges": 26,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.006759207928553224,
+        "layers": 11,
+        "dummy_nodes": 23,
+        "proper_edges": 49,
+        "reverse_direction_edges": 4,
+        "total_edge_length": 101.44324615235172,
+        "max_edge_length": 18.2330554177142,
+        "centerline_bbox_area": 191.6857003144872,
+        "centerline_bbox_width": 11.424457251508564,
+        "centerline_bbox_height": 16.778538892005194,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 4.997522043771468,
+        "max_length_per_frame_diagonal": 0.8982371900686767,
+        "frame_aspect": 0.6808970271512856,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 9,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.2985436893203883
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 8,
+        "dummy_nodes": 14,
+        "seam_method_used": "joint",
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 42.60112615949154,
+        "max_edge_length": 5.118033988749895,
+        "centerline_bbox_area": 32.0,
+        "centerline_bbox_width": 8.0,
+        "centerline_bbox_height": 4.0,
+        "x_seam_edges": 3,
+        "y_seam_edges": 0,
+        "either_seam_edges": 3,
+        "x_seam_segments": 3,
+        "y_seam_segments": 0,
+        "x_seam_events": 3,
+        "y_seam_events": 0,
+        "fundamental_area": 40.0,
+        "bends": 4
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.015398979187011719,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002306222915649414,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0013110637664794922,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.007478952407836914,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0018489360809326172,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.003239154815673828,
+        "objective": 40.0,
+        "bound": 40.0
+      }
+    ]
+  },
+  {
+    "id": "elk_ptolemy-ptides-controller-controller",
+    "name": "ptides_controller_Controller",
+    "family": "elk_ptolemy",
+    "pool": "previous",
+    "nodes": 27,
+    "edges": 34,
+    "graph_sha256": "d528df8c4cd62e5ef65f1d7843306b34d54438e93a88deb4519fcdb06c4b7b0f",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/ptides_controller_Controller.json",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10211245901882648,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 7,
+        "same_rank_edges": 0,
+        "total_edge_length": 5774.62673772983,
+        "max_edge_length": 742.321377569021,
+        "centerline_bbox_area": 436320.0,
+        "centerline_bbox_width": 1440.0,
+        "centerline_bbox_height": 303.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 25,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 3.924225437825134,
+        "max_length_per_frame_diagonal": 0.5044544981348779,
+        "frame_aspect": 4.752475247524752
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 27,
+        "layout_input_edges": 34,
+        "combinatorial_crossings": 1,
+        "layout_seconds": 0.0434066669549793,
+        "layers": 9,
+        "dummy_nodes": 38,
+        "proper_edges": 72,
+        "reverse_direction_edges": 2,
+        "total_edge_length": 147.94704720128215,
+        "max_edge_length": 24.104508074295858,
+        "centerline_bbox_area": 250.41525977944698,
+        "centerline_bbox_width": 16.671969301304898,
+        "centerline_bbox_height": 15.020136808903986,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 6.592969858631908,
+        "max_length_per_frame_diagonal": 1.0741701047589736,
+        "frame_aspect": 1.109974530419836,
+        "geometric_crossings": 1,
+        "crossing_edge_pairs": 1,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 1,
+        "bends": 11,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.31517509727626475
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 9,
+        "dummy_nodes": 24,
+        "seam_method_used": "joint",
+        "geometric_crossings": 2,
+        "crossing_edge_pairs": 2,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 74.21536417788798,
+        "max_edge_length": 8.692582403567252,
+        "centerline_bbox_area": 72.0,
+        "centerline_bbox_width": 9.0,
+        "centerline_bbox_height": 8.0,
+        "x_seam_edges": 2,
+        "y_seam_edges": 0,
+        "either_seam_edges": 2,
+        "x_seam_segments": 2,
+        "y_seam_segments": 0,
+        "x_seam_events": 2,
+        "y_seam_events": 0,
+        "fundamental_area": 81.0,
+        "bends": 6
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 7,
+        "runtime": 0.0027151107788085938,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 7,
+        "runtime": 0.0024628639221191406,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 7,
+        "runtime": 0.003615856170654297,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.001958131790161133,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.003201007843017578,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.0019829273223876953,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0020639896392822266,
+        "objective": 58.0,
+        "bound": 58.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            5,
+            17
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            8,
+            26
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            8
+          ],
+          [
+            19,
+            22
+          ],
+          [
+            22,
+            24
+          ],
+          [
+            24,
+            18
+          ],
+          [
+            26,
+            6
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            17,
+            19
+          ],
+          [
+            19,
+            20
+          ],
+          [
+            20,
+            17
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          7
+        ]
+      },
+      {
+        "edges": [
+          [
+            17,
+            19
+          ],
+          [
+            19,
+            22
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            23,
+            17
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elk-f3c7793691",
+    "name": "modal_abp_ABP",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 17,
+    "edges": 25,
+    "graph_sha256": "63e1432d1676c641c0ac767058f12680f1e6b0969060ea3e9c1aa6ceb00218fa",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/modal_abp_ABP.json",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09260766697116196,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 4,
+        "same_rank_edges": 0,
+        "total_edge_length": 4557.829115778694,
+        "max_edge_length": 888.0654672763922,
+        "centerline_bbox_area": 297000.0,
+        "centerline_bbox_width": 900.0,
+        "centerline_bbox_height": 330.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 29,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 4.754708676292244,
+        "max_length_per_frame_diagonal": 0.9264262602028652,
+        "frame_aspect": 2.727272727272727
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 17,
+        "layout_input_edges": 24,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.014024999924004078,
+        "layers": 10,
+        "dummy_nodes": 19,
+        "proper_edges": 43,
+        "reverse_direction_edges": 3,
+        "total_edge_length": 88.13480337683025,
+        "max_edge_length": 33.33161121346304,
+        "centerline_bbox_area": 197.6885654626138,
+        "centerline_bbox_width": 11.707141724905114,
+        "centerline_bbox_height": 16.88615121503674,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 4.289322501821392,
+        "max_length_per_frame_diagonal": 1.622174493186135,
+        "frame_aspect": 0.693298406239556,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 1,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 7,
+        "max_bends_per_edge": 1,
+        "max_segment_turns": 0.4739583333333333
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 10,
+        "dummy_nodes": 19,
+        "seam_method_used": "joint",
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 54.642563231595155,
+        "max_edge_length": 9.53224755112299,
+        "centerline_bbox_area": 50.0,
+        "centerline_bbox_width": 10.0,
+        "centerline_bbox_height": 5.0,
+        "x_seam_edges": 3,
+        "y_seam_edges": 1,
+        "either_seam_edges": 4,
+        "x_seam_segments": 3,
+        "y_seam_segments": 1,
+        "x_seam_events": 3,
+        "y_seam_events": 1,
+        "fundamental_area": 50.0,
+        "bends": 7
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002218008041381836,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0015609264373779297,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0017418861389160156,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.001705169677734375,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0017740726470947266,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002488851547241211,
+        "objective": 44.0,
+        "bound": 44.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            1,
+            16
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            1
+          ],
+          [
+            16,
+            9
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            10,
+            6
+          ]
+        ],
+        "spans": [
+          2,
+          5,
+          3
+        ]
+      },
+      {
+        "edges": [
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            10,
+            6
+          ]
+        ],
+        "spans": [
+          1,
+          5,
+          1,
+          3
+        ]
+      },
+      {
+        "edges": [
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            10
+          ]
+        ],
+        "spans": [
+          1,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "polybench-durbin",
+    "name": "durbin (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 17,
+    "edges": 20,
+    "graph_sha256": "d123f3c829c12886761e82b1a1755bb10c7f715001903d2c7fae873e2ea2718d",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/linear-algebra/solvers/durbin/durbin.c",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.11127266706898808,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 4,
+        "same_rank_edges": 0,
+        "total_edge_length": 2830.569950831124,
+        "max_edge_length": 734.4820593969245,
+        "centerline_bbox_area": 170100.0,
+        "centerline_bbox_width": 810.0,
+        "centerline_bbox_height": 210.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 9,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 3.3826949783282116,
+        "max_length_per_frame_diagonal": 0.8777485867341387,
+        "frame_aspect": 3.857142857142857
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 17,
+        "layout_input_edges": 20,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.003133332822471857,
+        "layers": 10,
+        "dummy_nodes": 10,
+        "proper_edges": 30,
+        "reverse_direction_edges": 4,
+        "total_edge_length": 72.94148818443438,
+        "max_edge_length": 12.749030369559646,
+        "centerline_bbox_area": 181.94877824963783,
+        "centerline_bbox_width": 13.57704322105277,
+        "centerline_bbox_height": 13.401207854115487,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 3.823548480655076,
+        "max_length_per_frame_diagonal": 0.6682964237869451,
+        "frame_aspect": 1.0131208596158954,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 5,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.4615384615384615
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 9,
+        "dummy_nodes": 18,
+        "seam_method_used": "joint",
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 43.81222871041952,
+        "max_edge_length": 8.21698920010509,
+        "centerline_bbox_area": 45.0,
+        "centerline_bbox_width": 9.0,
+        "centerline_bbox_height": 5.0,
+        "x_seam_edges": 4,
+        "y_seam_edges": 1,
+        "either_seam_edges": 5,
+        "x_seam_segments": 4,
+        "y_seam_segments": 1,
+        "x_seam_events": 4,
+        "y_seam_events": 1,
+        "fundamental_area": 45.0,
+        "bends": 3
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0037870407104492188,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.00209808349609375,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.001477956771850586,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0014929771423339844,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.003222942352294922,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002171039581298828,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.001934051513671875,
+        "objective": 38.0,
+        "bound": 38.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            14,
+            16
+          ],
+          [
+            16,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            7,
+            4
+          ]
+        ],
+        "spans": [
+          1,
+          7,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            11,
+            8
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          7
+        ]
+      },
+      {
+        "edges": [
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            15,
+            12
+          ]
+        ],
+        "spans": [
+          7,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elk-9b86d81fa4",
+    "name": "de_decg_DECGPi",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 19,
+    "edges": 29,
+    "graph_sha256": "c6ad6da6bc649124675ee8c5ea3cbe2656481cb7b80875a93766216cd9399438",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/de_decg_DECGPi.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.1022412080783397,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 5,
+        "same_rank_edges": 0,
+        "total_edge_length": 4313.978711101026,
+        "max_edge_length": 542.943637881116,
+        "centerline_bbox_area": 226080.0,
+        "centerline_bbox_width": 720.0,
+        "centerline_bbox_height": 314.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 31,
+        "geometric_crossings": 2,
+        "crossing_edge_pairs": 2,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.492079602993574,
+        "max_length_per_frame_diagonal": 0.6912156686144053,
+        "frame_aspect": 2.2929936305732483
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 19,
+        "layout_input_edges": 27,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.005293083842843771,
+        "layers": 11,
+        "dummy_nodes": 22,
+        "proper_edges": 49,
+        "reverse_direction_edges": 4,
+        "total_edge_length": 115.50540742393753,
+        "max_edge_length": 22.009376351079485,
+        "centerline_bbox_area": 222.07113179901268,
+        "centerline_bbox_width": 15.44615979130743,
+        "centerline_bbox_height": 14.377109572826425,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 5.473728081891475,
+        "max_length_per_frame_diagonal": 1.043010401717823,
+        "frame_aspect": 1.0743577986288406,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 2,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 12,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.2826923076923077
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 9,
+        "dummy_nodes": 34,
+        "seam_method_used": "joint",
+        "geometric_crossings": 7,
+        "crossing_edge_pairs": 7,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 101.26258902110766,
+        "max_edge_length": 15.245040190466598,
+        "centerline_bbox_area": 81.0,
+        "centerline_bbox_width": 9.0,
+        "centerline_bbox_height": 9.0,
+        "x_seam_edges": 4,
+        "y_seam_edges": 2,
+        "either_seam_edges": 5,
+        "x_seam_segments": 4,
+        "y_seam_segments": 2,
+        "x_seam_events": 4,
+        "y_seam_events": 2,
+        "fundamental_area": 81.0,
+        "bends": 13
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0024099349975585938,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0020890235900878906,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.0026619434356689453,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0021200180053710938,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0021190643310546875,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0020020008087158203,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0027141571044921875,
+        "objective": 63.0,
+        "bound": 63.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-fdtd-2d",
+    "name": "fdtd-2d (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 33,
+    "edges": 40,
+    "graph_sha256": "b85860927d86b3bc499463ff561ff02a83283057645713c2db4b99131f725ebb",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/stencils/fdtd-2d/fdtd-2d.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09102704096585512,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 8,
+        "same_rank_edges": 0,
+        "total_edge_length": 6022.7036626373165,
+        "max_edge_length": 955.3761213563599,
+        "centerline_bbox_area": 579150.0,
+        "centerline_bbox_width": 1170.0,
+        "centerline_bbox_height": 495.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 30,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 4.740780201862932,
+        "max_length_per_frame_diagonal": 0.7520257437795801,
+        "frame_aspect": 2.3636363636363638
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 33,
+        "layout_input_edges": 40,
+        "combinatorial_crossings": 1,
+        "layout_seconds": 0.018476791912689805,
+        "layers": 14,
+        "dummy_nodes": 22,
+        "proper_edges": 62,
+        "reverse_direction_edges": 8,
+        "total_edge_length": 191.1018407831418,
+        "max_edge_length": 20.64528734880076,
+        "centerline_bbox_area": 446.3411396621697,
+        "centerline_bbox_width": 19.02549163496041,
+        "centerline_bbox_height": 23.46016324971034,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 6.326805265731823,
+        "max_length_per_frame_diagonal": 0.6835031634214477,
+        "frame_aspect": 0.8109701297664804,
+        "geometric_crossings": 1,
+        "crossing_edge_pairs": 1,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 1,
+        "bends": 11,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.4615384615384615
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 11,
+        "dummy_nodes": 50,
+        "seam_method_used": "legacy",
+        "geometric_crossings": 8,
+        "crossing_edge_pairs": 8,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 152.10771193911077,
+        "max_edge_length": 17.233345472033854,
+        "centerline_bbox_area": 121.0,
+        "centerline_bbox_width": 11.0,
+        "centerline_bbox_height": 11.0,
+        "x_seam_edges": 8,
+        "y_seam_edges": 6,
+        "either_seam_edges": 8,
+        "x_seam_segments": 8,
+        "y_seam_segments": 6,
+        "x_seam_events": 8,
+        "y_seam_events": 6,
+        "fundamental_area": 121.0,
+        "bends": 14
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004633903503417969,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004130840301513672,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004690885543823242,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.00415802001953125,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0023441314697265625,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002830982208251953,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.0068280696868896484,
+        "objective": 90.0,
+        "bound": 90.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-gramschmidt",
+    "name": "gramschmidt (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 25,
+    "edges": 30,
+    "graph_sha256": "c909aaa1a790a932bcd98c36428547301a0ff48f82a7e7b32cf109582faca7a4",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/linear-algebra/solvers/gramschmidt/gramschmidt.c",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09471254097297788,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 6,
+        "same_rank_edges": 0,
+        "total_edge_length": 4341.774796924211,
+        "max_edge_length": 729.113976468338,
+        "centerline_bbox_area": 283140.0,
+        "centerline_bbox_width": 1170.0,
+        "centerline_bbox_height": 242.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 20,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 3.633998227593071,
+        "max_length_per_frame_diagonal": 0.6102571004088694,
+        "frame_aspect": 4.8347107438016526
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 25,
+        "layout_input_edges": 30,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.012818166986107826,
+        "layers": 14,
+        "dummy_nodes": 16,
+        "proper_edges": 46,
+        "reverse_direction_edges": 6,
+        "total_edge_length": 191.90824949536426,
+        "max_edge_length": 58.501797390945455,
+        "centerline_bbox_area": 610.3148988175894,
+        "centerline_bbox_width": 24.812339450810935,
+        "centerline_bbox_height": 24.597233164067596,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 5.492795482542758,
+        "max_length_per_frame_diagonal": 1.6744377027803548,
+        "frame_aspect": 1.008745141590054,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 6,
+        "max_bends_per_edge": 1,
+        "max_segment_turns": 0.7447716602646179
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 9,
+        "dummy_nodes": 26,
+        "seam_method_used": "joint",
+        "geometric_crossings": 9,
+        "crossing_edge_pairs": 9,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 88.0656682795783,
+        "max_edge_length": 12.098326967372856,
+        "centerline_bbox_area": 81.0,
+        "centerline_bbox_width": 9.0,
+        "centerline_bbox_height": 9.0,
+        "x_seam_edges": 6,
+        "y_seam_edges": 1,
+        "either_seam_edges": 6,
+        "x_seam_segments": 6,
+        "y_seam_segments": 1,
+        "x_seam_events": 6,
+        "y_seam_events": 1,
+        "fundamental_area": 81.0,
+        "bends": 13
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.004374980926513672,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0021719932556152344,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002376079559326172,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002465963363647461,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0037200450897216797,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002122163772583008,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0023050308227539062,
+        "objective": 56.0,
+        "bound": 56.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            14,
+            24
+          ],
+          [
+            24,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            7,
+            4
+          ]
+        ],
+        "spans": [
+          6,
+          2,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            11,
+            8
+          ]
+        ],
+        "spans": [
+          1,
+          2,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elk-7a2a672538",
+    "name": "de_printingpress_PrintingPress-Validation",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 54,
+    "edges": 70,
+    "graph_sha256": "d8d9b0e1623900266aa84cc3eaa211e0dc12e60e2c4c7866b5aadf705538c1a1",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/de_printingpress_PrintingPress-Validation.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09448095806874335,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 4,
+        "same_rank_edges": 0,
+        "total_edge_length": 14131.321876331342,
+        "max_edge_length": 2109.1247087725997,
+        "centerline_bbox_area": 1010880.0,
+        "centerline_bbox_width": 2430.0,
+        "centerline_bbox_height": 416.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 57,
+        "geometric_crossings": 7,
+        "crossing_edge_pairs": 7,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.7319713732141055,
+        "max_length_per_frame_diagonal": 0.8555068350308952,
+        "frame_aspect": 5.841346153846154
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 54,
+        "layout_input_edges": 70,
+        "combinatorial_crossings": 18,
+        "layout_seconds": 0.10087425005622208,
+        "layers": 23,
+        "dummy_nodes": 95,
+        "proper_edges": 165,
+        "reverse_direction_edges": 3,
+        "total_edge_length": 489.71210952802215,
+        "max_edge_length": 121.03437165206618,
+        "centerline_bbox_area": 1685.61707816512,
+        "centerline_bbox_width": 40.61969872618512,
+        "centerline_bbox_height": 41.49752782579114,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 8.433284566491968,
+        "max_length_per_frame_diagonal": 2.0843211319650155,
+        "frame_aspect": 0.9788462314359739,
+        "geometric_crossings": 18,
+        "crossing_edge_pairs": 18,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 18,
+        "bends": 20,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.9396431929995314
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 28,
+        "dummy_nodes": 84,
+        "seam_method_used": "joint",
+        "geometric_crossings": 3,
+        "crossing_edge_pairs": 3,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 210.8596560279838,
+        "max_edge_length": 27.95695138408432,
+        "centerline_bbox_area": 308.0,
+        "centerline_bbox_width": 28.0,
+        "centerline_bbox_height": 11.0,
+        "x_seam_edges": 1,
+        "y_seam_edges": 1,
+        "either_seam_edges": 2,
+        "x_seam_segments": 1,
+        "y_seam_segments": 1,
+        "x_seam_events": 1,
+        "y_seam_events": 1,
+        "fundamental_area": 308.0,
+        "bends": 21
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004307985305786133,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002234935760498047,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004111051559448242,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.003849029541015625,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.003892183303833008,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.003782987594604492,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0016019344329833984,
+        "objective": 154.0,
+        "bound": 154.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-3mm",
+    "name": "3mm (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 37,
+    "edges": 45,
+    "graph_sha256": "73fb2afbde786a7864476e1a2fbfc166b08cf20d70ae7ce8a9f54db206cc579a",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/linear-algebra/kernels/3mm/3mm.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10069166612811387,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 9,
+        "same_rank_edges": 0,
+        "total_edge_length": 6309.881594728421,
+        "max_edge_length": 369.93615928244327,
+        "centerline_bbox_area": 455400.0,
+        "centerline_bbox_width": 990.0,
+        "centerline_bbox_height": 460.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 28,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.780131782225905,
+        "max_length_per_frame_diagonal": 0.338877951917427,
+        "frame_aspect": 2.152173913043478
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 37,
+        "layout_input_edges": 45,
+        "combinatorial_crossings": 4,
+        "layout_seconds": 0.02209033304825425,
+        "layers": 12,
+        "dummy_nodes": 21,
+        "proper_edges": 66,
+        "reverse_direction_edges": 9,
+        "total_edge_length": 219.15918278814152,
+        "max_edge_length": 27.374555247822702,
+        "centerline_bbox_area": 366.31078339247193,
+        "centerline_bbox_width": 18.400312146776447,
+        "centerline_bbox_height": 19.907857022775886,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 8.0843897952772,
+        "max_length_per_frame_diagonal": 1.0097983222983822,
+        "frame_aspect": 0.9242738746679409,
+        "geometric_crossings": 4,
+        "crossing_edge_pairs": 4,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 4,
+        "bends": 15,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.45901639344262296
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 7,
+        "dummy_nodes": 24,
+        "seam_method_used": "joint",
+        "geometric_crossings": 24,
+        "crossing_edge_pairs": 24,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 157.64221488790326,
+        "max_edge_length": 15.21215328128927,
+        "centerline_bbox_area": 105.0,
+        "centerline_bbox_width": 7.0,
+        "centerline_bbox_height": 15.0,
+        "x_seam_edges": 9,
+        "y_seam_edges": 3,
+        "either_seam_edges": 11,
+        "x_seam_segments": 9,
+        "y_seam_segments": 3,
+        "x_seam_events": 9,
+        "y_seam_events": 3,
+        "fundamental_area": 105.0,
+        "bends": 18
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0031189918518066406,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004820108413696289,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.0049839019775390625,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.011533975601196289,
+        "objective": 16.0,
+        "bound": 16.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0046579837799072266,
+        "objective": 10.0,
+        "bound": 10.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.003403902053833008,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.010957956314086914,
+        "objective": 69.0,
+        "bound": 69.0
+      }
+    ]
+  },
+  {
+    "id": "elk-764d307e35",
+    "name": "ptides_trex_TREX",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 63,
+    "edges": 81,
+    "graph_sha256": "2078c20eb9fbb028bbc5a3c69c4dcf05e0057480e314b04b0792497e996da4a3",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/ptides_trex_TREX.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10473037511110306,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 6,
+        "same_rank_edges": 0,
+        "total_edge_length": 20472.56562368256,
+        "max_edge_length": 2927.2631836839355,
+        "centerline_bbox_area": 1786050.0,
+        "centerline_bbox_width": 2430.0,
+        "centerline_bbox_height": 735.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 83,
+        "geometric_crossings": 6,
+        "crossing_edge_pairs": 6,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 8.064112902772973,
+        "max_length_per_frame_diagonal": 1.1530445789388932,
+        "frame_aspect": 3.306122448979592
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 63,
+        "layout_input_edges": 81,
+        "combinatorial_crossings": 5,
+        "layout_seconds": 0.11675812490284443,
+        "layers": 28,
+        "dummy_nodes": 91,
+        "proper_edges": 172,
+        "reverse_direction_edges": 3,
+        "total_edge_length": 1079.7721787670266,
+        "max_edge_length": 114.39208724557913,
+        "centerline_bbox_area": 2464.116499528738,
+        "centerline_bbox_width": 48.45037875014411,
+        "centerline_bbox_height": 50.85856009993336,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 15.372026964683943,
+        "max_length_per_frame_diagonal": 1.6285270951261692,
+        "frame_aspect": 0.9526494390510202,
+        "geometric_crossings": 5,
+        "crossing_edge_pairs": 5,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 5,
+        "bends": 21,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.7614011946428438
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 28,
+        "dummy_nodes": 109,
+        "seam_method_used": "joint",
+        "geometric_crossings": 13,
+        "crossing_edge_pairs": 13,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 273.8334747221603,
+        "max_edge_length": 28.40036762718386,
+        "centerline_bbox_area": 476.0,
+        "centerline_bbox_width": 28.0,
+        "centerline_bbox_height": 17.0,
+        "x_seam_edges": 2,
+        "y_seam_edges": 2,
+        "either_seam_edges": 4,
+        "x_seam_segments": 2,
+        "y_seam_segments": 2,
+        "x_seam_events": 2,
+        "y_seam_events": 2,
+        "fundamental_area": 476.0,
+        "bends": 22
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005244016647338867,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0025899410247802734,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.005486965179443359,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.008279800415039062,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.005059957504272461,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004661083221435547,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.004233837127685547,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.010512113571166992,
+        "objective": 190.0,
+        "bound": 190.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-ludcmp",
+    "name": "ludcmp (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 37,
+    "edges": 45,
+    "graph_sha256": "626245ed6751be77ad46028d79ddac8d73afae1bdace69798eaadd759df04026",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/linear-algebra/solvers/ludcmp/ludcmp.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09910849994048476,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 9,
+        "same_rank_edges": 0,
+        "total_edge_length": 6409.512301366373,
+        "max_edge_length": 541.4718813855305,
+        "centerline_bbox_area": 521640.0,
+        "centerline_bbox_width": 810.0,
+        "centerline_bbox_height": 644.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 28,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 6.193890221896108,
+        "max_length_per_frame_diagonal": 0.523256253183345,
+        "frame_aspect": 1.2577639751552796
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 37,
+        "layout_input_edges": 45,
+        "combinatorial_crossings": 7,
+        "layout_seconds": 0.030962000135332346,
+        "layers": 10,
+        "dummy_nodes": 21,
+        "proper_edges": 66,
+        "reverse_direction_edges": 9,
+        "total_edge_length": 149.91430877412907,
+        "max_edge_length": 16.510977516463065,
+        "centerline_bbox_area": 268.98015106867393,
+        "centerline_bbox_width": 16.828214775034937,
+        "centerline_bbox_height": 15.98387913777476,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 6.459224809280195,
+        "max_length_per_frame_diagonal": 0.7113938387328251,
+        "frame_aspect": 1.0528242005574702,
+        "geometric_crossings": 7,
+        "crossing_edge_pairs": 7,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 7,
+        "bends": 13,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.45467889908256875
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 7,
+        "dummy_nodes": 24,
+        "seam_method_used": "joint",
+        "geometric_crossings": 29,
+        "crossing_edge_pairs": 29,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 158.91692099068803,
+        "max_edge_length": 13.727322869636236,
+        "centerline_bbox_area": 98.0,
+        "centerline_bbox_width": 7.0,
+        "centerline_bbox_height": 14.0,
+        "x_seam_edges": 9,
+        "y_seam_edges": 3,
+        "either_seam_edges": 12,
+        "x_seam_segments": 9,
+        "y_seam_segments": 3,
+        "x_seam_events": 9,
+        "y_seam_events": 3,
+        "fundamental_area": 98.0,
+        "bends": 11
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005507946014404297,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0029599666595458984,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.003083944320678711,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.0053517818450927734,
+        "objective": 15.0,
+        "bound": 15.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0048351287841796875,
+        "objective": 11.0,
+        "bound": 11.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.005156993865966797,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.004457950592041016,
+        "objective": 69.0,
+        "bound": 69.0
+      }
+    ]
+  },
+  {
+    "id": "elk-11a3961e89",
+    "name": "ptolemy_electricpowersystem_GeneratorRegulatorProtectorWithBusNotAsAspect",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 15,
+    "edges": 20,
+    "graph_sha256": "cf2a004423f95f593105d2ad294eb6cc978f8c2f97c568efbb636212636bcf17",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/ptolemy_electricpowersystem_GeneratorRegulatorProtectorWithBusNotAsAspect.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10559195908717811,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 4,
+        "same_rank_edges": 0,
+        "total_edge_length": 4567.441569490284,
+        "max_edge_length": 631.6332177242381,
+        "centerline_bbox_area": 245520.0,
+        "centerline_bbox_width": 720.0,
+        "centerline_bbox_height": 341.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 22,
+        "geometric_crossings": 1,
+        "crossing_edge_pairs": 1,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.73317570110873,
+        "max_length_per_frame_diagonal": 0.7928430305620411,
+        "frame_aspect": 2.1114369501466275
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 15,
+        "layout_input_edges": 20,
+        "combinatorial_crossings": 1,
+        "layout_seconds": 0.007079417118802667,
+        "layers": 7,
+        "dummy_nodes": 8,
+        "proper_edges": 28,
+        "reverse_direction_edges": 2,
+        "total_edge_length": 50.84445170244179,
+        "max_edge_length": 9.186710894843277,
+        "centerline_bbox_area": 61.68147375577781,
+        "centerline_bbox_width": 6.725579331667452,
+        "centerline_bbox_height": 9.171176297832073,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 4.470649329535341,
+        "max_length_per_frame_diagonal": 0.8077688228997798,
+        "frame_aspect": 0.733338790276802,
+        "geometric_crossings": 1,
+        "crossing_edge_pairs": 1,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 1,
+        "bends": 4,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.4117647058823529
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 7,
+        "dummy_nodes": 4,
+        "seam_method_used": "joint",
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 33.57782380387918,
+        "max_edge_length": 4.53224755112299,
+        "centerline_bbox_area": 42.0,
+        "centerline_bbox_width": 7.0,
+        "centerline_bbox_height": 6.0,
+        "x_seam_edges": 2,
+        "y_seam_edges": 2,
+        "either_seam_edges": 4,
+        "x_seam_segments": 2,
+        "y_seam_segments": 2,
+        "x_seam_events": 2,
+        "y_seam_events": 2,
+        "fundamental_area": 42.0,
+        "bends": 3
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002938985824584961,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0012888908386230469,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0009379386901855469,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002214193344116211,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.001300811767578125,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002294778823852539,
+        "objective": 24.0,
+        "bound": 24.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-correlation",
+    "name": "correlation (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 40,
+    "edges": 49,
+    "graph_sha256": "2ee1b1ca94a6c99fb1d67952fb4b2191c8a0a3fec4980e6e79725bec04934d6c",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/datamining/correlation/correlation.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09946691617369652,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 9,
+        "same_rank_edges": 0,
+        "total_edge_length": 6767.167785907184,
+        "max_edge_length": 540.8092383421738,
+        "centerline_bbox_area": 727740.0,
+        "centerline_bbox_width": 1170.0,
+        "centerline_bbox_height": 622.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 29,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.107065184100923,
+        "max_length_per_frame_diagonal": 0.4081394343626721,
+        "frame_aspect": 1.8810289389067525
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 40,
+        "layout_input_edges": 49,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.03328612516634166,
+        "layers": 14,
+        "dummy_nodes": 21,
+        "proper_edges": 70,
+        "reverse_direction_edges": 9,
+        "total_edge_length": 214.10273819246981,
+        "max_edge_length": 69.65452393498921,
+        "centerline_bbox_area": 631.1734156838143,
+        "centerline_bbox_width": 24.842920760869852,
+        "centerline_bbox_height": 25.406570417355155,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 6.025293833253325,
+        "max_length_per_frame_diagonal": 1.9602223543091868,
+        "frame_aspect": 0.9778148074601885,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 12,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.8867924528301886
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 9,
+        "dummy_nodes": 42,
+        "seam_method_used": "joint",
+        "geometric_crossings": 29,
+        "crossing_edge_pairs": 29,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 175.63720868962105,
+        "max_edge_length": 20.133325560164025,
+        "centerline_bbox_area": 135.0,
+        "centerline_bbox_width": 9.0,
+        "centerline_bbox_height": 15.0,
+        "x_seam_edges": 9,
+        "y_seam_edges": 5,
+        "either_seam_edges": 10,
+        "x_seam_segments": 9,
+        "y_seam_segments": 5,
+        "x_seam_events": 9,
+        "y_seam_events": 5,
+        "fundamental_area": 135.0,
+        "bends": 16
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.003999948501586914,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.005084991455078125,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0033769607543945312,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005059003829956055,
+        "objective": 11.0,
+        "bound": 11.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004602909088134766,
+        "objective": 10.0,
+        "bound": 10.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005533933639526367,
+        "objective": 10.0,
+        "bound": 10.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.004609107971191406,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.007066965103149414,
+        "objective": 91.0,
+        "bound": 91.0
+      }
+    ]
+  },
+  {
+    "id": "elk-9aca4a33cb",
+    "name": "algebraic_heateropentank_HeaterOpenTankRefactored",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 15,
+    "edges": 24,
+    "graph_sha256": "a8180b0cc8e6296e198f6e0951f286579884b353569b0c02b6833b8170f66e52",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/algebraic_heateropentank_HeaterOpenTankRefactored.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.0988436657935381,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 5,
+        "same_rank_edges": 0,
+        "total_edge_length": 3801.9361761937203,
+        "max_edge_length": 369.67150149843707,
+        "centerline_bbox_area": 199800.0,
+        "centerline_bbox_width": 900.0,
+        "centerline_bbox_height": 222.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 19,
+        "geometric_crossings": 3,
+        "crossing_edge_pairs": 3,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 4.101440913736526,
+        "max_length_per_frame_diagonal": 0.3987930755865611,
+        "frame_aspect": 4.054054054054054
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 15,
+        "layout_input_edges": 24,
+        "combinatorial_crossings": 4,
+        "layout_seconds": 0.024103167001158,
+        "layers": 6,
+        "dummy_nodes": 15,
+        "proper_edges": 39,
+        "reverse_direction_edges": 2,
+        "total_edge_length": 81.65992683945889,
+        "max_edge_length": 13.769743065442453,
+        "centerline_bbox_area": 79.26208248040318,
+        "centerline_bbox_width": 8.756535423604628,
+        "centerline_bbox_height": 9.051762900055161,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 6.4839833503815525,
+        "max_length_per_frame_diagonal": 1.0933488215203542,
+        "frame_aspect": 0.9673845327467941,
+        "geometric_crossings": 4,
+        "crossing_edge_pairs": 4,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 4,
+        "bends": 13,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.4666666666666667
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 6,
+        "dummy_nodes": 15,
+        "seam_method_used": "joint",
+        "geometric_crossings": 2,
+        "crossing_edge_pairs": 2,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 50.01574397523954,
+        "max_edge_length": 4.802775637731995,
+        "centerline_bbox_area": 36.0,
+        "centerline_bbox_width": 6.0,
+        "centerline_bbox_height": 6.0,
+        "x_seam_edges": 2,
+        "y_seam_edges": 0,
+        "either_seam_edges": 2,
+        "x_seam_segments": 2,
+        "y_seam_segments": 0,
+        "x_seam_events": 2,
+        "y_seam_events": 0,
+        "fundamental_area": 42.0,
+        "bends": 9
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002273082733154297,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0012519359588623047,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.005297183990478516,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.000823974609375,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.0017151832580566406,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0034329891204833984,
+        "objective": 39.0,
+        "bound": 39.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-deriche",
+    "name": "deriche (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 49,
+    "edges": 60,
+    "graph_sha256": "ea16d916b2b238f83c69594388147486f189cfa0ecfa21ebda2c746f931847bd",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/medley/deriche/deriche.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10108079202473164,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 12,
+        "same_rank_edges": 0,
+        "total_edge_length": 8112.114005774934,
+        "max_edge_length": 381.5613783598718,
+        "centerline_bbox_area": 1088100.0,
+        "centerline_bbox_width": 1350.0,
+        "centerline_bbox_height": 806.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 40,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.159384160263731,
+        "max_length_per_frame_diagonal": 0.2426767831759855,
+        "frame_aspect": 1.6749379652605458
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 49,
+        "layout_input_edges": 60,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.03923208313062787,
+        "layers": 16,
+        "dummy_nodes": 24,
+        "proper_edges": 84,
+        "reverse_direction_edges": 12,
+        "total_edge_length": 299.9012322085088,
+        "max_edge_length": 59.54669168233918,
+        "centerline_bbox_area": 609.242319727481,
+        "centerline_bbox_width": 26.47011773518748,
+        "centerline_bbox_height": 23.016230068278006,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 8.549734366925469,
+        "max_length_per_frame_diagonal": 1.6975868773998515,
+        "frame_aspect": 1.150063136172321,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 18,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.824
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 13,
+        "dummy_nodes": 108,
+        "seam_method_used": "legacy",
+        "geometric_crossings": 44,
+        "crossing_edge_pairs": 42,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 340.3101087259874,
+        "max_edge_length": 28.12116734070352,
+        "centerline_bbox_area": 247.0,
+        "centerline_bbox_width": 13.0,
+        "centerline_bbox_height": 19.0,
+        "x_seam_edges": 12,
+        "y_seam_edges": 8,
+        "either_seam_edges": 12,
+        "x_seam_segments": 12,
+        "y_seam_segments": 8,
+        "x_seam_events": 12,
+        "y_seam_events": 8,
+        "fundamental_area": 247.0,
+        "bends": 26
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005594968795776367,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.00526881217956543,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005307912826538086,
+        "objective": 13.0,
+        "bound": 13.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.005116939544677734,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0034711360931396484,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004583120346069336,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.011937141418457031,
+        "objective": 168.0,
+        "bound": 168.0
+      }
+    ]
+  },
+  {
+    "id": "elk-a23746bd45",
+    "name": "ptides_printingpress_PrintingPress",
+    "family": "elk",
+    "pool": "new",
+    "nodes": 57,
+    "edges": 73,
+    "graph_sha256": "7e273e83afb74e232f7023812c9e5fbf2258ce58c6e7b9945a1452964a48f33f",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/ptides_printingpress_PrintingPress.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09866958390921354,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 4,
+        "same_rank_edges": 0,
+        "total_edge_length": 14552.28653270298,
+        "max_edge_length": 2093.7328436334283,
+        "centerline_bbox_area": 1035000.0,
+        "centerline_bbox_width": 2070.0,
+        "centerline_bbox_height": 500.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 67,
+        "geometric_crossings": 5,
+        "crossing_edge_pairs": 5,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 6.833565790236332,
+        "max_length_per_frame_diagonal": 0.9831898995387695,
+        "frame_aspect": 4.14
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 57,
+        "layout_input_edges": 73,
+        "combinatorial_crossings": 6,
+        "layout_seconds": 0.09185695904307067,
+        "layers": 19,
+        "dummy_nodes": 63,
+        "proper_edges": 136,
+        "reverse_direction_edges": 2,
+        "total_edge_length": 577.2917906208163,
+        "max_edge_length": 89.46589395621571,
+        "centerline_bbox_area": 1222.1345742597455,
+        "centerline_bbox_width": 35.134110894104374,
+        "centerline_bbox_height": 34.784844220003414,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 11.676428696250998,
+        "max_length_per_frame_diagonal": 1.809556533625229,
+        "frame_aspect": 1.0100407715467103,
+        "geometric_crossings": 6,
+        "crossing_edge_pairs": 6,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 6,
+        "bends": 19,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.7772290209790209
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 28,
+        "dummy_nodes": 84,
+        "seam_method_used": "joint",
+        "geometric_crossings": 5,
+        "crossing_edge_pairs": 5,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 240.44067799396828,
+        "max_edge_length": 29.366062299143245,
+        "centerline_bbox_area": 336.0,
+        "centerline_bbox_width": 28.0,
+        "centerline_bbox_height": 12.0,
+        "x_seam_edges": 1,
+        "y_seam_edges": 1,
+        "either_seam_edges": 2,
+        "x_seam_segments": 1,
+        "y_seam_segments": 1,
+        "x_seam_events": 1,
+        "y_seam_events": 1,
+        "fundamental_area": 336.0,
+        "bends": 19
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004108905792236328,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0040149688720703125,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 7,
+        "runtime": 0.02477717399597168,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.006817817687988281,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.00238800048828125,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002135038375854492,
+        "objective": 2.0,
+        "bound": 2.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002357006072998047,
+        "objective": 1.0,
+        "bound": 1.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0017180442810058594,
+        "objective": 157.0,
+        "bound": 157.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-adi",
+    "name": "adi (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 29,
+    "edges": 35,
+    "graph_sha256": "abfed1ff30831086f9d8256e54c95d5bfcb41616d3db1458c169d61e7522e1a6",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/stencils/adi/adi.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10037312493659556,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 7,
+        "same_rank_edges": 0,
+        "total_edge_length": 5218.375460396795,
+        "max_edge_length": 648.4348091861901,
+        "centerline_bbox_area": 417780.0,
+        "centerline_bbox_width": 990.0,
+        "centerline_bbox_height": 422.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 22,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 4.848937013176894,
+        "max_length_per_frame_diagonal": 0.602528424939384,
+        "frame_aspect": 2.345971563981043
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 29,
+        "layout_input_edges": 35,
+        "combinatorial_crossings": 1,
+        "layout_seconds": 0.02368412516079843,
+        "layers": 12,
+        "dummy_nodes": 19,
+        "proper_edges": 54,
+        "reverse_direction_edges": 7,
+        "total_edge_length": 123.00898712293647,
+        "max_edge_length": 20.661170156567508,
+        "centerline_bbox_area": 303.3103973885188,
+        "centerline_bbox_width": 19.54980938068797,
+        "centerline_bbox_height": 15.514749606108186,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 4.928636679137644,
+        "max_length_per_frame_diagonal": 0.8278370828774593,
+        "frame_aspect": 1.260078949194976,
+        "geometric_crossings": 1,
+        "crossing_edge_pairs": 1,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 1,
+        "bends": 9,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.40665434380776333
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 7,
+        "dummy_nodes": 16,
+        "seam_method_used": "joint",
+        "geometric_crossings": 5,
+        "crossing_edge_pairs": 5,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 63.97003343950436,
+        "max_edge_length": 5.368033988749895,
+        "centerline_bbox_area": 49.0,
+        "centerline_bbox_width": 7.0,
+        "centerline_bbox_height": 7.0,
+        "x_seam_edges": 7,
+        "y_seam_edges": 0,
+        "either_seam_edges": 7,
+        "x_seam_segments": 7,
+        "y_seam_segments": 0,
+        "x_seam_events": 7,
+        "y_seam_events": 0,
+        "fundamental_area": 56.0,
+        "bends": 7
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0031430721282958984,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.00457000732421875,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004277944564819336,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.018689870834350586,
+        "objective": 13.0,
+        "bound": 13.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.00848388671875,
+        "objective": 10.0,
+        "bound": 10.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0035507678985595703,
+        "objective": 10.0,
+        "bound": 10.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002348184585571289,
+        "objective": 51.0,
+        "bound": 51.0
+      }
+    ]
+  },
+  {
+    "id": "polybench-covariance",
+    "name": "covariance (kernel CFG)",
+    "family": "polybench",
+    "pool": "new",
+    "nodes": 29,
+    "edges": 35,
+    "graph_sha256": "58e2df800122f896275b5202ea36acdefb5b8d528098aea64f7224da21cca0b1",
+    "source_url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1/blob/3e872547cef7e5c9909422ef1e6af03cf4e56072/datamining/covariance/covariance.c",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09931125002913177,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 7,
+        "same_rank_edges": 0,
+        "total_edge_length": 4766.4022533121415,
+        "max_edge_length": 371.63000797796366,
+        "centerline_bbox_area": 342540.0,
+        "centerline_bbox_width": 990.0,
+        "centerline_bbox_height": 346.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 21,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 4.54496637418685,
+        "max_length_per_frame_diagonal": 0.35436494868323987,
+        "frame_aspect": 2.861271676300578
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 29,
+        "layout_input_edges": 35,
+        "combinatorial_crossings": 0,
+        "layout_seconds": 0.01869512489065528,
+        "layers": 12,
+        "dummy_nodes": 15,
+        "proper_edges": 50,
+        "reverse_direction_edges": 7,
+        "total_edge_length": 170.31101082146782,
+        "max_edge_length": 56.085033643224,
+        "centerline_bbox_area": 443.51623433877387,
+        "centerline_bbox_width": 20.767695108316218,
+        "centerline_bbox_height": 21.356064407993557,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 5.717263906023365,
+        "max_length_per_frame_diagonal": 1.8827493123896846,
+        "frame_aspect": 0.9724495446147319,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 0,
+        "bends": 10,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.85
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 7,
+        "dummy_nodes": 20,
+        "seam_method_used": "joint",
+        "geometric_crossings": 2,
+        "crossing_edge_pairs": 2,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 62.79242226273255,
+        "max_edge_length": 5.0,
+        "centerline_bbox_area": 56.0,
+        "centerline_bbox_width": 7.0,
+        "centerline_bbox_height": 8.0,
+        "x_seam_edges": 7,
+        "y_seam_edges": 0,
+        "either_seam_edges": 7,
+        "x_seam_segments": 7,
+        "y_seam_segments": 0,
+        "x_seam_events": 7,
+        "y_seam_events": 0,
+        "fundamental_area": 63.0,
+        "bends": 8
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.002941131591796875,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.00251007080078125,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.005168914794921875,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.003450155258178711,
+        "objective": 13.0,
+        "bound": 13.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.002421140670776367,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0024840831756591797,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.006173133850097656,
+        "objective": 55.0,
+        "bound": 55.0
+      }
+    ]
+  },
+  {
+    "id": "elk_ptolemy_scope-ptides-printingpress-printingpress-g1",
+    "name": "ptides_printingpress_PrintingPress \u2014 G1",
+    "family": "elk_ptolemy_scope",
+    "pool": "previous",
+    "nodes": 24,
+    "edges": 42,
+    "graph_sha256": "099603ea8ade77739b5a31690c6f839b01679009fd8a90c88ffc629e2e4e61bf",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/hierarchical/ptides_printingpress_PrintingPress.json",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09522029082290828,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 6,
+        "same_rank_edges": 0,
+        "total_edge_length": 8862.925547355342,
+        "max_edge_length": 665.7274421959507,
+        "centerline_bbox_area": 362880.0,
+        "centerline_bbox_width": 630.0,
+        "centerline_bbox_height": 576.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 66,
+        "geometric_crossings": 9,
+        "crossing_edge_pairs": 9,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 10.382689543776605,
+        "max_length_per_frame_diagonal": 0.7798825925098247,
+        "frame_aspect": 1.09375
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 24,
+        "layout_input_edges": 38,
+        "combinatorial_crossings": 12,
+        "layout_seconds": 0.06037787511013448,
+        "layers": 8,
+        "dummy_nodes": 27,
+        "proper_edges": 65,
+        "reverse_direction_edges": 4,
+        "total_edge_length": 161.60514417858568,
+        "max_edge_length": 21.462616289697607,
+        "centerline_bbox_area": 136.86851455839823,
+        "centerline_bbox_width": 11.734988836660511,
+        "centerline_bbox_height": 11.663284598176716,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 9.767520417104333,
+        "max_length_per_frame_diagonal": 1.2972145402898405,
+        "frame_aspect": 1.0061478597971454,
+        "geometric_crossings": 15,
+        "crossing_edge_pairs": 15,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 4,
+        "geometric_crossings_on_layout_edges": 12,
+        "bends": 25,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.5722222222222221
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 6,
+        "dummy_nodes": 31,
+        "seam_method_used": "joint",
+        "geometric_crossings": 47,
+        "crossing_edge_pairs": 47,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 194.85885539548997,
+        "max_edge_length": 18.63185835712037,
+        "centerline_bbox_area": 114.0,
+        "centerline_bbox_width": 6.0,
+        "centerline_bbox_height": 19.0,
+        "x_seam_edges": 4,
+        "y_seam_edges": 5,
+        "either_seam_edges": 8,
+        "x_seam_segments": 4,
+        "y_seam_segments": 5,
+        "x_seam_events": 4,
+        "y_seam_events": 5,
+        "fundamental_area": 114.0,
+        "bends": 23
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0027670860290527344,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0020029544830322266,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0021708011627197266,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.007063150405883789,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.0039310455322265625,
+        "objective": 7.0,
+        "bound": 7.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.002215147018432617,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.003556966781616211,
+        "objective": 73.0,
+        "bound": 73.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            10,
+            23
+          ],
+          [
+            23,
+            8
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          4,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            0,
+            7
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "edges": [
+          [
+            0,
+            9
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "spans": [
+          4,
+          2
+        ]
+      },
+      {
+        "edges": [
+          [
+            0,
+            22
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            22,
+            9
+          ]
+        ],
+        "spans": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "edges": [
+          [
+            2,
+            10
+          ],
+          [
+            10,
+            23
+          ],
+          [
+            23,
+            2
+          ]
+        ],
+        "spans": [
+          1,
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elk_ptolemy-petrinet-petrinetdiningphilosophers-petrinetdiningphilosophers",
+    "name": "petrinet_petrinetdiningphilosophers_PetriNetDiningPhilosophers",
+    "family": "elk_ptolemy",
+    "pool": "previous",
+    "nodes": 20,
+    "edges": 30,
+    "graph_sha256": "aa1051b7ab909bfb889a4675eabc9ff8b97cb3ae2f5f08e3210356a3b7d334c5",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/petrinet_petrinetdiningphilosophers_PetriNetDiningPhilosophers.json",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.09528770809993148,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 9,
+        "same_rank_edges": 0,
+        "total_edge_length": 8837.119086047862,
+        "max_edge_length": 1717.9793556440925,
+        "centerline_bbox_area": 352260.0,
+        "centerline_bbox_width": 1710.0,
+        "centerline_bbox_height": 206.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 24,
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 5.13080956776604,
+        "max_length_per_frame_diagonal": 0.9974545809934677,
+        "frame_aspect": 8.300970873786408
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 20,
+        "layout_input_edges": 30,
+        "combinatorial_crossings": 5,
+        "layout_seconds": 0.01761800004169345,
+        "layers": 4,
+        "dummy_nodes": 10,
+        "proper_edges": 40,
+        "reverse_direction_edges": 5,
+        "total_edge_length": 54.023298438064145,
+        "max_edge_length": 3.3326215915625523,
+        "centerline_bbox_area": 45.38573973790198,
+        "centerline_bbox_width": 6.754217700608879,
+        "centerline_bbox_height": 6.7196145800587015,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 5.670267210918862,
+        "max_length_per_frame_diagonal": 0.34979083994106663,
+        "frame_aspect": 1.005149569240603,
+        "geometric_crossings": 5,
+        "crossing_edge_pairs": 5,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 5,
+        "bends": 2,
+        "max_bends_per_edge": 1,
+        "max_segment_turns": 0.23333333333333328
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 4,
+        "dummy_nodes": 0,
+        "seam_method_used": "joint",
+        "geometric_crossings": 0,
+        "crossing_edge_pairs": 0,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 34.14213562373095,
+        "max_edge_length": 1.4142135623730951,
+        "centerline_bbox_area": 20.0,
+        "centerline_bbox_width": 4.0,
+        "centerline_bbox_height": 5.0,
+        "x_seam_edges": 5,
+        "y_seam_edges": 2,
+        "either_seam_edges": 7,
+        "x_seam_segments": 5,
+        "y_seam_segments": 2,
+        "x_seam_events": 5,
+        "y_seam_events": 2,
+        "fundamental_area": 20.0,
+        "bends": 0
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004118919372558594,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.003114938735961914,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0015270709991455078,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.00035119056701660156,
+        "objective": 15.0,
+        "bound": 15.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.004036903381347656,
+        "objective": 10.0,
+        "bound": 10.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0010030269622802734,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 1,
+        "runtime": 0.0007750988006591797,
+        "objective": 30.0,
+        "bound": 30.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            11
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            3,
+            14
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            6,
+            16
+          ],
+          [
+            7,
+            15
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            10,
+            18
+          ],
+          [
+            11,
+            7
+          ],
+          [
+            12,
+            17
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            8
+          ],
+          [
+            15,
+            2
+          ],
+          [
+            16,
+            3
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            18,
+            19
+          ],
+          [
+            19,
+            5
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            10,
+            17
+          ],
+          [
+            17,
+            0
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            12,
+            17
+          ],
+          [
+            17,
+            0
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            1,
+            11
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            11,
+            7
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "edges": [
+          [
+            1,
+            11
+          ],
+          [
+            7,
+            15
+          ],
+          [
+            11,
+            7
+          ],
+          [
+            15,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "itc99-b06",
+    "name": "b06",
+    "family": "itc99",
+    "pool": "previous",
+    "nodes": 56,
+    "edges": 98,
+    "graph_sha256": "f7f41b72a5e44046f922a24bccf03c95ea029c4e1d336e3669fde38031cb5bb6",
+    "source_url": "https://networks.skewed.de/net/itc99#b06",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10994616709649563,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 10,
+        "same_rank_edges": 0,
+        "total_edge_length": 38425.78851036977,
+        "max_edge_length": 1940.7435392631942,
+        "centerline_bbox_area": 1736640.0,
+        "centerline_bbox_width": 1620.0,
+        "centerline_bbox_height": 1072.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 189,
+        "geometric_crossings": 135,
+        "crossing_edge_pairs": 135,
+        "contact_events": 35,
+        "overlapping_edge_pairs": 2,
+        "length_per_frame_diagonal": 19.780887692634415,
+        "max_length_per_frame_diagonal": 0.9990590038252842,
+        "frame_aspect": 1.5111940298507462
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 56,
+        "layout_input_edges": 98,
+        "combinatorial_crossings": 145,
+        "layout_seconds": 0.671055915998295,
+        "layers": 8,
+        "dummy_nodes": 56,
+        "proper_edges": 154,
+        "reverse_direction_edges": 3,
+        "total_edge_length": 273.0240058875388,
+        "max_edge_length": 9.183362770626843,
+        "centerline_bbox_area": 182.44217892181408,
+        "centerline_bbox_width": 12.165482672957442,
+        "centerline_bbox_height": 14.99670698042778,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 14.13853895530349,
+        "max_length_per_frame_diagonal": 0.47556013197855385,
+        "frame_aspect": 0.8112102669495795,
+        "geometric_crossings": 145,
+        "crossing_edge_pairs": 145,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 145,
+        "bends": 43,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.5435651478816946
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 8,
+        "dummy_nodes": 52,
+        "seam_method_used": "joint",
+        "geometric_crossings": 167,
+        "crossing_edge_pairs": 167,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 644.3788838857627,
+        "max_edge_length": 29.571152757935142,
+        "centerline_bbox_area": 240.0,
+        "centerline_bbox_width": 8.0,
+        "centerline_bbox_height": 30.0,
+        "x_seam_edges": 3,
+        "y_seam_edges": 11,
+        "either_seam_edges": 13,
+        "x_seam_segments": 3,
+        "y_seam_segments": 11,
+        "x_seam_events": 3,
+        "y_seam_events": 11,
+        "fundamental_area": 240.0,
+        "bends": 44
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.005297183990478516,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004480838775634766,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.006235837936401367,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0030591487884521484,
+        "objective": 4.0,
+        "bound": 4.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.0045909881591796875,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004338979721069336,
+        "objective": 3.0,
+        "bound": 3.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.010299921035766602,
+        "objective": 150.0,
+        "bound": 150.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            11,
+            55
+          ],
+          [
+            14,
+            11
+          ],
+          [
+            17,
+            53
+          ],
+          [
+            21,
+            45
+          ],
+          [
+            24,
+            41
+          ],
+          [
+            28,
+            42
+          ],
+          [
+            34,
+            24
+          ],
+          [
+            36,
+            28
+          ],
+          [
+            41,
+            14
+          ],
+          [
+            42,
+            21
+          ],
+          [
+            45,
+            34
+          ],
+          [
+            52,
+            36
+          ],
+          [
+            53,
+            52
+          ],
+          [
+            54,
+            17
+          ],
+          [
+            55,
+            54
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          5,
+          2,
+          3
+        ]
+      },
+      {
+        "edges": [
+          [
+            11,
+            55
+          ],
+          [
+            13,
+            11
+          ],
+          [
+            54,
+            13
+          ],
+          [
+            55,
+            54
+          ]
+        ],
+        "spans": [
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "edges": [
+          [
+            15,
+            55
+          ],
+          [
+            43,
+            15
+          ],
+          [
+            54,
+            43
+          ],
+          [
+            55,
+            54
+          ]
+        ],
+        "spans": [
+          2,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "edges": [
+          [
+            16,
+            53
+          ],
+          [
+            52,
+            16
+          ],
+          [
+            53,
+            52
+          ]
+        ],
+        "spans": [
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "edges": [
+          [
+            18,
+            53
+          ],
+          [
+            36,
+            18
+          ],
+          [
+            52,
+            36
+          ],
+          [
+            53,
+            52
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dutch_classrooms-school10-w2",
+    "name": "school10_w2",
+    "family": "dutch_classrooms",
+    "pool": "previous",
+    "nodes": 29,
+    "edges": 78,
+    "graph_sha256": "412a28f4546003ae0283a2eddf45d15b9eb2d26f9bcf4fc187095de7d7e73d47",
+    "source_url": "https://networks.skewed.de/net/dutch_classrooms#school10_w2",
+    "mixed_loops": true,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10135050001554191,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 30,
+        "same_rank_edges": 0,
+        "total_edge_length": 18689.83138126548,
+        "max_edge_length": 1239.12468610721,
+        "centerline_bbox_area": 754650.0,
+        "centerline_bbox_width": 1170.0,
+        "centerline_bbox_height": 645.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 169,
+        "geometric_crossings": 31,
+        "crossing_edge_pairs": 31,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "length_per_frame_diagonal": 13.989281101878555,
+        "max_length_per_frame_diagonal": 0.9274810029376028,
+        "frame_aspect": 1.813953488372093
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 29,
+        "layout_input_edges": 59,
+        "combinatorial_crossings": 33,
+        "layout_seconds": 0.21094958391040564,
+        "layers": 7,
+        "dummy_nodes": 49,
+        "proper_edges": 108,
+        "reverse_direction_edges": 20,
+        "total_edge_length": 258.05367887287804,
+        "max_edge_length": 16.339104238955365,
+        "centerline_bbox_area": 108.15056162907554,
+        "centerline_bbox_width": 10.435132003189835,
+        "centerline_bbox_height": 10.364081795612726,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 17.54589797264968,
+        "max_length_per_frame_diagonal": 1.110948145336942,
+        "frame_aspect": 1.0068554271355892,
+        "geometric_crossings": 45,
+        "crossing_edge_pairs": 45,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 19,
+        "geometric_crossings_on_layout_edges": 33,
+        "bends": 34,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.49196326061997697
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 7,
+        "dummy_nodes": 124,
+        "seam_method_used": "joint",
+        "geometric_crossings": 150,
+        "crossing_edge_pairs": 148,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 558.8731277971626,
+        "max_edge_length": 18.635249117569618,
+        "centerline_bbox_area": 273.0,
+        "centerline_bbox_width": 7.0,
+        "centerline_bbox_height": 39.0,
+        "x_seam_edges": 19,
+        "y_seam_edges": 4,
+        "either_seam_edges": 22,
+        "x_seam_segments": 19,
+        "y_seam_segments": 4,
+        "x_seam_events": 19,
+        "y_seam_events": 4,
+        "fundamental_area": 273.0,
+        "bends": 74
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0051801204681396484,
+        "objective": 19.0,
+        "bound": 19.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004727840423583984,
+        "objective": 19.0,
+        "bound": 19.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.004876136779785156,
+        "objective": 19.0,
+        "bound": 19.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 3,
+        "sol_count": 0,
+        "runtime": 0.0018889904022216797,
+        "bound": Infinity
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.007364988327026367,
+        "objective": 21.0,
+        "bound": 21.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 5,
+        "runtime": 0.0053920745849609375,
+        "objective": 20.0,
+        "bound": 20.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 7,
+        "runtime": 0.010118961334228516,
+        "objective": 202.0,
+        "bound": 202.0
+      }
+    ],
+    "witness_spans": [
+      {
+        "edges": [
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            22
+          ],
+          [
+            3,
+            23
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            20
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            21,
+            24
+          ],
+          [
+            22,
+            21
+          ],
+          [
+            23,
+            17
+          ],
+          [
+            24,
+            9
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          6,
+          3,
+          3,
+          1,
+          6,
+          5,
+          1,
+          5,
+          1,
+          1,
+          6,
+          2
+        ]
+      },
+      {
+        "edges": [
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            22
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            22,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          3,
+          2
+        ]
+      },
+      {
+        "edges": [
+          [
+            1,
+            8
+          ],
+          [
+            8,
+            20
+          ],
+          [
+            20,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          1,
+          5
+        ]
+      },
+      {
+        "edges": [
+          [
+            1,
+            10
+          ],
+          [
+            4,
+            22
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            22,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          6,
+          5,
+          2
+        ]
+      },
+      {
+        "edges": [
+          [
+            1,
+            10
+          ],
+          [
+            9,
+            22
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            22,
+            1
+          ]
+        ],
+        "spans": [
+          1,
+          3,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elk_ptolemy_scope-gr-inversekinematics-inversekinematics-n7",
+    "name": "gr_inversekinematics_InverseKinematics \u2014 N7",
+    "family": "elk_ptolemy_scope",
+    "pool": "previous",
+    "nodes": 33,
+    "edges": 72,
+    "graph_sha256": "c228576cf2c80a3b0fba4576dd442aabf47dca393ab89f82deb275d94b6b876a",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/hierarchical/gr_inversekinematics_InverseKinematics.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.10658649983815849,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 12,
+        "same_rank_edges": 0,
+        "total_edge_length": 22730.1438091736,
+        "max_edge_length": 1125.6696660146556,
+        "centerline_bbox_area": 700560.0,
+        "centerline_bbox_width": 720.0,
+        "centerline_bbox_height": 973.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 169,
+        "geometric_crossings": 87,
+        "crossing_edge_pairs": 87,
+        "contact_events": 17,
+        "overlapping_edge_pairs": 1,
+        "length_per_frame_diagonal": 18.778644965005803,
+        "max_length_per_frame_diagonal": 0.9299787622740259,
+        "frame_aspect": 0.7399794450154162
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 33,
+        "layout_input_edges": 72,
+        "combinatorial_crossings": 54,
+        "layout_seconds": 0.6141764998901635,
+        "layers": 8,
+        "dummy_nodes": 78,
+        "proper_edges": 150,
+        "reverse_direction_edges": 5,
+        "total_edge_length": 349.59693382427594,
+        "max_edge_length": 18.954095476461795,
+        "centerline_bbox_area": 164.38239504913625,
+        "centerline_bbox_width": 11.922794947725135,
+        "centerline_bbox_height": 13.787236614389677,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 19.17966627585585,
+        "max_length_per_frame_diagonal": 1.0398638850247335,
+        "frame_aspect": 0.8647704598963195,
+        "geometric_crossings": 54,
+        "crossing_edge_pairs": 54,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "geometric_crossings_on_layout_edges": 54,
+        "bends": 47,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.48018934081346454
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 8,
+        "dummy_nodes": 94,
+        "seam_method_used": "joint",
+        "geometric_crossings": 132,
+        "crossing_edge_pairs": 132,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 711.3033136502837,
+        "max_edge_length": 39.060133676847975,
+        "centerline_bbox_area": 288.0,
+        "centerline_bbox_width": 8.0,
+        "centerline_bbox_height": 36.0,
+        "x_seam_edges": 5,
+        "y_seam_edges": 8,
+        "either_seam_edges": 11,
+        "x_seam_segments": 5,
+        "y_seam_segments": 8,
+        "x_seam_events": 5,
+        "y_seam_events": 8,
+        "fundamental_area": 288.0,
+        "bends": 55
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0038459300994873047,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.003454923629760742,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 6,
+        "runtime": 0.0037839412689208984,
+        "objective": 5.0,
+        "bound": 5.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.004515171051025391,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.005052089691162109,
+        "objective": 9.0,
+        "bound": 9.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 4,
+        "runtime": 0.00327301025390625,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 2,
+        "runtime": 0.009649991989135742,
+        "objective": 166.0,
+        "bound": 166.0
+      }
+    ]
+  },
+  {
+    "id": "elk_ptolemy-aspect-cartrackingattackmodeling-cartrackingattackmodelingallattacksinonemodel",
+    "name": "aspect_cartrackingattackmodeling_CarTrackingAttackModelingAllAttacksInOneModel",
+    "family": "elk_ptolemy",
+    "pool": "previous",
+    "nodes": 39,
+    "edges": 54,
+    "graph_sha256": "99cfcafa19084938b7c268f349ffdc3af1b5da66fa95d1556b8adfb53353cbe9",
+    "source_url": "https://github.com/eclipse-elk/elk-models/blob/ac5af2ba511c0037e4f347e8bd91f013950951c7/realworld/ptolemy/flattened/aspect_cartrackingattackmodeling_CarTrackingAttackModelingAllAttacksInOneModel.json",
+    "mixed_loops": false,
+    "methods": {
+      "dot": {
+        "status": "ok",
+        "layout_seconds": 0.0954965001437813,
+        "tool": "graphviz",
+        "engine": "dot",
+        "tool_options": "-Kdot -Gsplines=polyline -Grankdir=LR -Tjson",
+        "reverse_direction_edges": 6,
+        "same_rank_edges": 0,
+        "total_edge_length": 7654.037301341421,
+        "max_edge_length": 450.10054480634784,
+        "centerline_bbox_area": 391680.0,
+        "centerline_bbox_width": 720.0,
+        "centerline_bbox_height": 544.0,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "bends": 56,
+        "geometric_crossings": 4,
+        "crossing_edge_pairs": 4,
+        "contact_events": 17,
+        "overlapping_edge_pairs": 1,
+        "length_per_frame_diagonal": 8.481814248364275,
+        "max_length_per_frame_diagonal": 0.49877849608414265,
+        "frame_aspect": 1.3235294117647058
+      },
+      "radial": {
+        "status": "ok",
+        "reference_method": "bachmaier_2007_sifting",
+        "cycle_preprocessing": "eades_lin_smyth",
+        "layout_input_nodes": 39,
+        "layout_input_edges": 53,
+        "combinatorial_crossings": 4,
+        "layout_seconds": 0.05154224997386336,
+        "layers": 7,
+        "dummy_nodes": 11,
+        "proper_edges": 64,
+        "reverse_direction_edges": 7,
+        "total_edge_length": 159.59864952459463,
+        "max_edge_length": 15.271904309232065,
+        "centerline_bbox_area": 139.62037649536944,
+        "centerline_bbox_width": 11.90164935531309,
+        "centerline_bbox_height": 11.731178791033752,
+        "x_seam_edges": 0,
+        "y_seam_edges": 0,
+        "either_seam_edges": 0,
+        "x_seam_segments": 0,
+        "y_seam_segments": 0,
+        "x_seam_events": 0,
+        "y_seam_events": 0,
+        "length_per_frame_diagonal": 9.550304414921124,
+        "max_length_per_frame_diagonal": 0.9138632161560728,
+        "frame_aspect": 1.0145314096150022,
+        "geometric_crossings": 4,
+        "crossing_edge_pairs": 4,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 1,
+        "geometric_crossings_on_layout_edges": 4,
+        "bends": 9,
+        "max_bends_per_edge": 2,
+        "max_segment_turns": 0.5531914893617023
+      },
+      "torus": {
+        "status": "ok",
+        "layers": 5,
+        "dummy_nodes": 13,
+        "seam_method_used": "joint",
+        "geometric_crossings": 25,
+        "crossing_edge_pairs": 25,
+        "contact_events": 0,
+        "overlapping_edge_pairs": 0,
+        "total_edge_length": 134.37352308627933,
+        "max_edge_length": 6.823672031978091,
+        "centerline_bbox_area": 90.0,
+        "centerline_bbox_width": 5.0,
+        "centerline_bbox_height": 18.0,
+        "x_seam_edges": 6,
+        "y_seam_edges": 3,
+        "either_seam_edges": 9,
+        "x_seam_segments": 6,
+        "y_seam_segments": 3,
+        "x_seam_events": 6,
+        "y_seam_events": 3,
+        "fundamental_area": 90.0,
+        "bends": 13
+      }
+    },
+    "solver": [
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0024149417877197266,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0020599365234375,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.002221822738647461,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0019769668579101562,
+        "objective": 6.0,
+        "bound": 6.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 3,
+        "sol_count": 0,
+        "runtime": 0.0005729198455810547,
+        "bound": Infinity
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.0017249584197998047,
+        "objective": 12.0,
+        "bound": 12.0
+      },
+      {
+        "model": "Torus_Minimize_Torus_Edges",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.001909017562866211,
+        "objective": 8.0,
+        "bound": 8.0
+      },
+      {
+        "model": "Torus_Balance_Diff",
+        "status": 2,
+        "sol_count": 3,
+        "runtime": 0.008719921112060547,
+        "objective": 67.0,
+        "bound": 67.0
+      }
+    ]
+  }
+]

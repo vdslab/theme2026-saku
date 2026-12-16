@@ -1,0 +1,980 @@
+{
+  "meta": {
+    "count": 12,
+    "min_nodes": 22,
+    "max_nodes": 35,
+    "max_edge_ratio": 3.0,
+    "seed": 1182526569,
+    "patterns": [
+      "cyclic",
+      "mixed",
+      "planted_cycle",
+      "scc_chain",
+      "watts_strogatz"
+    ],
+    "dpi": 150,
+    "local_license": false,
+    "updated_at": "2026-12-13T19:41:12+00:00",
+    "from_saved": "/Users/mitch/develop/vdslab/theme2026-saku/output/comparison_gallery/saved.json"
+  },
+  "cases": [
+    {
+      "id": "074_cyclic_n24_s885033160",
+      "index": 1,
+      "pattern": "cyclic",
+      "seed": 885033160,
+      "params": {
+        "num_cycles": 3,
+        "edge_prob": 0.017,
+        "used_seed": 885033160
+      },
+      "stats": {
+        "nodes": 24,
+        "edges": 38,
+        "scc_count": 1,
+        "largest_scc": 24,
+        "cyclic_node_fraction": 1.0,
+        "reciprocal_pairs": 1
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/074_cyclic_n24_s885033160/dot.png",
+          "seconds": 0.5277,
+          "metrics": {
+            "layers": 20,
+            "width": 20.27,
+            "height": 6.89,
+            "crossings": 16,
+            "total_edge_length": 171.51,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 12348.99,
+            "length_per_frame_diagonal": 8.19,
+            "reverse_direction_edges": 7,
+            "bends": 61,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/074_cyclic_n24_s885033160/radial.png",
+          "seconds": 0.0628,
+          "metrics": {
+            "layers": 15,
+            "width": 29.4,
+            "height": 29.4,
+            "crossings": 12,
+            "total_edge_length": 383.63,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.98,
+            "reverse_direction_edges": 4,
+            "bends": 19,
+            "dummy_nodes": 77,
+            "combinatorial_crossings": 10
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/074_cyclic_n24_s885033160/torus.png",
+          "seconds": 0.4034,
+          "metrics": {
+            "layers": 13,
+            "width": 13.65,
+            "height": 4.69,
+            "crossings": 7,
+            "total_edge_length": 96.77,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 6.7,
+            "reverse_direction_edges": 0,
+            "bends": 15,
+            "torus_edges": 3,
+            "dummy_nodes": 41,
+            "combinatorial_crossings": 7,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "043_mixed_n32_s1699830949",
+      "index": 2,
+      "pattern": "mixed",
+      "seed": 1699830949,
+      "params": {
+        "cycle_prob": 0.75,
+        "edge_prob": 0.0091,
+        "used_seed": 1699830949
+      },
+      "stats": {
+        "nodes": 32,
+        "edges": 40,
+        "scc_count": 2,
+        "largest_scc": 31,
+        "cyclic_node_fraction": 0.969,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/043_mixed_n32_s1699830949/dot.png",
+          "seconds": 0.2539,
+          "metrics": {
+            "layers": 30,
+            "width": 30.72,
+            "height": 1.93,
+            "crossings": 0,
+            "total_edge_length": 100.85,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 7261.44,
+            "length_per_frame_diagonal": 3.32,
+            "reverse_direction_edges": 3,
+            "bends": 27,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/043_mixed_n32_s1699830949/radial.png",
+          "seconds": 0.0254,
+          "metrics": {
+            "layers": 25,
+            "width": 50.4,
+            "height": 50.4,
+            "crossings": 1,
+            "total_edge_length": 214.22,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 5.31,
+            "reverse_direction_edges": 2,
+            "bends": 13,
+            "dummy_nodes": 47,
+            "combinatorial_crossings": 1
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/043_mixed_n32_s1699830949/torus.png",
+          "seconds": 0.1392,
+          "metrics": {
+            "layers": 16,
+            "width": 16.8,
+            "height": 5.36,
+            "crossings": 3,
+            "total_edge_length": 73.17,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 4.15,
+            "reverse_direction_edges": 0,
+            "bends": 10,
+            "torus_edges": 2,
+            "dummy_nodes": 23,
+            "combinatorial_crossings": 3,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "042_cyclic_n22_s1928837632",
+      "index": 3,
+      "pattern": "cyclic",
+      "seed": 1928837632,
+      "params": {
+        "num_cycles": 4,
+        "edge_prob": 0.0197,
+        "used_seed": 1928837632
+      },
+      "stats": {
+        "nodes": 22,
+        "edges": 38,
+        "scc_count": 2,
+        "largest_scc": 17,
+        "cyclic_node_fraction": 1.0,
+        "reciprocal_pairs": 2
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/042_cyclic_n22_s1928837632/dot.png",
+          "seconds": 0.2893,
+          "metrics": {
+            "layers": 17,
+            "width": 17.14,
+            "height": 5.81,
+            "crossings": 13,
+            "total_edge_length": 133.27,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 9595.2,
+            "length_per_frame_diagonal": 7.53,
+            "reverse_direction_edges": 7,
+            "bends": 67,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/042_cyclic_n22_s1928837632/radial.png",
+          "seconds": 0.0523,
+          "metrics": {
+            "layers": 9,
+            "width": 16.8,
+            "height": 16.8,
+            "crossings": 10,
+            "total_edge_length": 199.1,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.2,
+            "reverse_direction_edges": 7,
+            "bends": 16,
+            "dummy_nodes": 38,
+            "combinatorial_crossings": 10
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/042_cyclic_n22_s1928837632/torus.png",
+          "seconds": 0.1623,
+          "metrics": {
+            "layers": 8,
+            "width": 8.4,
+            "height": 6.7,
+            "crossings": 14,
+            "total_edge_length": 97.88,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.11,
+            "reverse_direction_edges": 0,
+            "bends": 18,
+            "torus_edges": 6,
+            "dummy_nodes": 36,
+            "combinatorial_crossings": 14,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "011_mixed_n34_s1776246360",
+      "index": 4,
+      "pattern": "mixed",
+      "seed": 1776246360,
+      "params": {
+        "cycle_prob": 0.75,
+        "edge_prob": 0.0095,
+        "used_seed": 1776246360
+      },
+      "stats": {
+        "nodes": 34,
+        "edges": 43,
+        "scc_count": 2,
+        "largest_scc": 33,
+        "cyclic_node_fraction": 0.971,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/011_mixed_n34_s1776246360/dot.png",
+          "seconds": 0.2586,
+          "metrics": {
+            "layers": 34,
+            "width": 34.91,
+            "height": 1.93,
+            "crossings": 0,
+            "total_edge_length": 93.45,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 6728.55,
+            "length_per_frame_diagonal": 2.71,
+            "reverse_direction_edges": 3,
+            "bends": 24,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/011_mixed_n34_s1776246360/radial.png",
+          "seconds": 0.0218,
+          "metrics": {
+            "layers": 32,
+            "width": 65.1,
+            "height": 65.1,
+            "crossings": 0,
+            "total_edge_length": 510.5,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 5.73,
+            "reverse_direction_edges": 3,
+            "bends": 8,
+            "dummy_nodes": 47,
+            "combinatorial_crossings": 0
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/011_mixed_n34_s1776246360/torus.png",
+          "seconds": 0.1109,
+          "metrics": {
+            "layers": 21,
+            "width": 22.05,
+            "height": 4.02,
+            "crossings": 2,
+            "total_edge_length": 93.78,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 4.18,
+            "reverse_direction_edges": 0,
+            "bends": 7,
+            "torus_edges": 2,
+            "dummy_nodes": 40,
+            "combinatorial_crossings": 2,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "010_cyclic_n28_s439763110",
+      "index": 5,
+      "pattern": "cyclic",
+      "seed": 439763110,
+      "params": {
+        "num_cycles": 3,
+        "edge_prob": 0.0236,
+        "used_seed": 439763110
+      },
+      "stats": {
+        "nodes": 28,
+        "edges": 46,
+        "scc_count": 1,
+        "largest_scc": 28,
+        "cyclic_node_fraction": 1.0,
+        "reciprocal_pairs": 1
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/010_cyclic_n28_s439763110/dot.png",
+          "seconds": 0.3203,
+          "metrics": {
+            "layers": 23,
+            "width": 23.41,
+            "height": 6.08,
+            "crossings": 14,
+            "total_edge_length": 176.09,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 12678.37,
+            "length_per_frame_diagonal": 7.4,
+            "reverse_direction_edges": 10,
+            "bends": 79,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/010_cyclic_n28_s439763110/radial.png",
+          "seconds": 0.1284,
+          "metrics": {
+            "layers": 20,
+            "width": 39.9,
+            "height": 39.9,
+            "crossings": 14,
+            "total_edge_length": 496.25,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.98,
+            "reverse_direction_edges": 5,
+            "bends": 22,
+            "dummy_nodes": 160,
+            "combinatorial_crossings": 13
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/010_cyclic_n28_s439763110/torus.png",
+          "seconds": 0.2317,
+          "metrics": {
+            "layers": 14,
+            "width": 14.7,
+            "height": 10.05,
+            "crossings": 18,
+            "total_edge_length": 166.29,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.34,
+            "reverse_direction_edges": 0,
+            "bends": 23,
+            "torus_edges": 4,
+            "dummy_nodes": 70,
+            "combinatorial_crossings": 18,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "011_mixed_n25_s349418623",
+      "index": 6,
+      "pattern": "mixed",
+      "seed": 349418623,
+      "params": {
+        "cycle_prob": 0.55,
+        "edge_prob": 0.0212,
+        "used_seed": 349418623
+      },
+      "stats": {
+        "nodes": 25,
+        "edges": 33,
+        "scc_count": 3,
+        "largest_scc": 23,
+        "cyclic_node_fraction": 0.92,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/011_mixed_n25_s349418623/dot.png",
+          "seconds": 0.2343,
+          "metrics": {
+            "layers": 25,
+            "width": 25.5,
+            "height": 1.79,
+            "crossings": 0,
+            "total_edge_length": 84.24,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 6065.43,
+            "length_per_frame_diagonal": 3.35,
+            "reverse_direction_edges": 3,
+            "bends": 28,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/011_mixed_n25_s349418623/radial.png",
+          "seconds": 0.0244,
+          "metrics": {
+            "layers": 22,
+            "width": 44.1,
+            "height": 44.1,
+            "crossings": 1,
+            "total_edge_length": 241.56,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 3.99,
+            "reverse_direction_edges": 2,
+            "bends": 7,
+            "dummy_nodes": 56,
+            "combinatorial_crossings": 1
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/011_mixed_n25_s349418623/torus.png",
+          "seconds": 0.0953,
+          "metrics": {
+            "layers": 14,
+            "width": 14.7,
+            "height": 4.69,
+            "crossings": 2,
+            "total_edge_length": 78.78,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 5.11,
+            "reverse_direction_edges": 0,
+            "bends": 11,
+            "torus_edges": 2,
+            "dummy_nodes": 36,
+            "combinatorial_crossings": 2,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "015_planted_cycle_n31_s2090029770",
+      "index": 7,
+      "pattern": "planted_cycle",
+      "seed": 2090029770,
+      "params": {
+        "cycle_fraction": 0.5,
+        "cycle_len": 16
+      },
+      "stats": {
+        "nodes": 31,
+        "edges": 49,
+        "scc_count": 10,
+        "largest_scc": 22,
+        "cyclic_node_fraction": 0.71,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/015_planted_cycle_n31_s2090029770/dot.png",
+          "seconds": 0.3212,
+          "metrics": {
+            "layers": 16,
+            "width": 16.09,
+            "height": 8.0,
+            "crossings": 16,
+            "total_edge_length": 180.15,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 12970.58,
+            "length_per_frame_diagonal": 10.24,
+            "reverse_direction_edges": 9,
+            "bends": 84,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/015_planted_cycle_n31_s2090029770/radial.png",
+          "seconds": 0.0776,
+          "metrics": {
+            "layers": 17,
+            "width": 33.6,
+            "height": 33.6,
+            "crossings": 14,
+            "total_edge_length": 375.06,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.06,
+            "reverse_direction_edges": 4,
+            "bends": 21,
+            "dummy_nodes": 86,
+            "combinatorial_crossings": 14
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/015_planted_cycle_n31_s2090029770/torus.png",
+          "seconds": 0.1756,
+          "metrics": {
+            "layers": 12,
+            "width": 12.6,
+            "height": 8.04,
+            "crossings": 18,
+            "total_edge_length": 138.64,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.28,
+            "reverse_direction_edges": 0,
+            "bends": 22,
+            "torus_edges": 4,
+            "dummy_nodes": 55,
+            "combinatorial_crossings": 18,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "026_cyclic_n31_s981526534",
+      "index": 8,
+      "pattern": "cyclic",
+      "seed": 981526534,
+      "params": {
+        "num_cycles": 3,
+        "edge_prob": 0.01,
+        "used_seed": 981526534
+      },
+      "stats": {
+        "nodes": 31,
+        "edges": 42,
+        "scc_count": 1,
+        "largest_scc": 31,
+        "cyclic_node_fraction": 1.0,
+        "reciprocal_pairs": 1
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/026_cyclic_n31_s981526534/dot.png",
+          "seconds": 0.3236,
+          "metrics": {
+            "layers": 28,
+            "width": 28.63,
+            "height": 5.08,
+            "crossings": 8,
+            "total_edge_length": 181.72,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 13083.89,
+            "length_per_frame_diagonal": 6.34,
+            "reverse_direction_edges": 8,
+            "bends": 57,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/026_cyclic_n31_s981526534/radial.png",
+          "seconds": 0.0516,
+          "metrics": {
+            "layers": 14,
+            "width": 27.3,
+            "height": 27.3,
+            "crossings": 11,
+            "total_edge_length": 356.4,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 9.8,
+            "reverse_direction_edges": 4,
+            "bends": 17,
+            "dummy_nodes": 60,
+            "combinatorial_crossings": 9
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/026_cyclic_n31_s981526534/torus.png",
+          "seconds": 0.1475,
+          "metrics": {
+            "layers": 13,
+            "width": 13.65,
+            "height": 4.69,
+            "crossings": 7,
+            "total_edge_length": 92.58,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 6.41,
+            "reverse_direction_edges": 0,
+            "bends": 13,
+            "torus_edges": 4,
+            "dummy_nodes": 33,
+            "combinatorial_crossings": 7,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "027_mixed_n25_s999231049",
+      "index": 9,
+      "pattern": "mixed",
+      "seed": 999231049,
+      "params": {
+        "cycle_prob": 0.75,
+        "edge_prob": 0.04,
+        "used_seed": 999231049
+      },
+      "stats": {
+        "nodes": 25,
+        "edges": 32,
+        "scc_count": 2,
+        "largest_scc": 24,
+        "cyclic_node_fraction": 0.96,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/027_mixed_n25_s999231049/dot.png",
+          "seconds": 0.2448,
+          "metrics": {
+            "layers": 24,
+            "width": 24.46,
+            "height": 2.56,
+            "crossings": 0,
+            "total_edge_length": 94.46,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 6801.48,
+            "length_per_frame_diagonal": 3.91,
+            "reverse_direction_edges": 2,
+            "bends": 26,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/027_mixed_n25_s999231049/radial.png",
+          "seconds": 0.0218,
+          "metrics": {
+            "layers": 15,
+            "width": 29.4,
+            "height": 29.4,
+            "crossings": 0,
+            "total_edge_length": 199.06,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 5.04,
+            "reverse_direction_edges": 2,
+            "bends": 6,
+            "dummy_nodes": 31,
+            "combinatorial_crossings": 0
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/027_mixed_n25_s999231049/torus.png",
+          "seconds": 0.1049,
+          "metrics": {
+            "layers": 13,
+            "width": 13.65,
+            "height": 3.35,
+            "crossings": 0,
+            "total_edge_length": 49.92,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 3.55,
+            "reverse_direction_edges": 0,
+            "bends": 6,
+            "torus_edges": 2,
+            "dummy_nodes": 13,
+            "combinatorial_crossings": 0,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "030_scc_chain_n27_s407100692",
+      "index": 10,
+      "pattern": "scc_chain",
+      "seed": 407100692,
+      "params": {
+        "block_count": 4,
+        "target_edges": 41
+      },
+      "stats": {
+        "nodes": 27,
+        "edges": 41,
+        "scc_count": 4,
+        "largest_scc": 7,
+        "cyclic_node_fraction": 1.0,
+        "reciprocal_pairs": 1
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/030_scc_chain_n27_s407100692/dot.png",
+          "seconds": 0.2869,
+          "metrics": {
+            "layers": 19,
+            "width": 19.23,
+            "height": 5.81,
+            "crossings": 4,
+            "total_edge_length": 122.25,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 8801.73,
+            "length_per_frame_diagonal": 6.21,
+            "reverse_direction_edges": 8,
+            "bends": 57,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/030_scc_chain_n27_s407100692/radial.png",
+          "seconds": 0.0657,
+          "metrics": {
+            "layers": 13,
+            "width": 25.2,
+            "height": 25.2,
+            "crossings": 7,
+            "total_edge_length": 184.95,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 7.55,
+            "reverse_direction_edges": 4,
+            "bends": 21,
+            "dummy_nodes": 55,
+            "combinatorial_crossings": 6
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/030_scc_chain_n27_s407100692/torus.png",
+          "seconds": 0.1304,
+          "metrics": {
+            "layers": 12,
+            "width": 12.6,
+            "height": 5.36,
+            "crossings": 11,
+            "total_edge_length": 105.86,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 7.73,
+            "reverse_direction_edges": 0,
+            "bends": 17,
+            "torus_edges": 4,
+            "dummy_nodes": 46,
+            "combinatorial_crossings": 11,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "035_mixed_n22_s457018078",
+      "index": 11,
+      "pattern": "mixed",
+      "seed": 457018078,
+      "params": {
+        "cycle_prob": 0.35,
+        "edge_prob": 0.0438,
+        "used_seed": 457018078
+      },
+      "stats": {
+        "nodes": 22,
+        "edges": 30,
+        "scc_count": 3,
+        "largest_scc": 20,
+        "cyclic_node_fraction": 0.909,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/035_mixed_n22_s457018078/dot.png",
+          "seconds": 0.2661,
+          "metrics": {
+            "layers": 20,
+            "width": 20.27,
+            "height": 3.06,
+            "crossings": 2,
+            "total_edge_length": 94.77,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 6823.27,
+            "length_per_frame_diagonal": 4.72,
+            "reverse_direction_edges": 2,
+            "bends": 36,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/035_mixed_n22_s457018078/radial.png",
+          "seconds": 0.0231,
+          "metrics": {
+            "layers": 14,
+            "width": 27.3,
+            "height": 27.3,
+            "crossings": 3,
+            "total_edge_length": 229.51,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 6.43,
+            "reverse_direction_edges": 2,
+            "bends": 8,
+            "dummy_nodes": 34,
+            "combinatorial_crossings": 3
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/035_mixed_n22_s457018078/torus.png",
+          "seconds": 0.1052,
+          "metrics": {
+            "layers": 14,
+            "width": 14.7,
+            "height": 4.02,
+            "crossings": 1,
+            "total_edge_length": 57.22,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 3.75,
+            "reverse_direction_edges": 0,
+            "bends": 9,
+            "torus_edges": 2,
+            "dummy_nodes": 16,
+            "combinatorial_crossings": 1,
+            "seam_method_used": "joint"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "036_watts_strogatz_n35_s1237361836",
+      "index": 12,
+      "pattern": "watts_strogatz",
+      "seed": 1237361836,
+      "params": {
+        "k": 4,
+        "p": 0.4,
+        "used_seed": 1237361836
+      },
+      "stats": {
+        "nodes": 35,
+        "edges": 70,
+        "scc_count": 8,
+        "largest_scc": 28,
+        "cyclic_node_fraction": 0.8,
+        "reciprocal_pairs": 0
+      },
+      "results": {
+        "dot": {
+          "status": "ok",
+          "image": "images/036_watts_strogatz_n35_s1237361836/dot.png",
+          "seconds": 0.4223,
+          "metrics": {
+            "layers": 25,
+            "width": 25.5,
+            "height": 9.15,
+            "crossings": 49,
+            "total_edge_length": 378.89,
+            "total_edge_length_unit": "in",
+            "total_edge_length_raw_pt": 27280.41,
+            "length_per_frame_diagonal": 14.19,
+            "reverse_direction_edges": 8,
+            "bends": 148,
+            "same_rank_edges": 0
+          },
+          "error": null
+        },
+        "radial": {
+          "status": "ok",
+          "image": "images/036_watts_strogatz_n35_s1237361836/radial.png",
+          "seconds": 0.2396,
+          "metrics": {
+            "layers": 17,
+            "width": 34.65,
+            "height": 34.65,
+            "crossings": 52,
+            "total_edge_length": 799.25,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 17.03,
+            "reverse_direction_edges": 5,
+            "bends": 44,
+            "dummy_nodes": 168,
+            "combinatorial_crossings": 52
+          },
+          "error": null
+        },
+        "torus": {
+          "status": "ok",
+          "image": "images/036_watts_strogatz_n35_s1237361836/torus.png",
+          "seconds": 0.4774,
+          "metrics": {
+            "layers": 20,
+            "width": 21.0,
+            "height": 16.75,
+            "crossings": 56,
+            "total_edge_length": 421.23,
+            "total_edge_length_unit": "in",
+            "length_per_frame_diagonal": 15.68,
+            "reverse_direction_edges": 0,
+            "bends": 46,
+            "torus_edges": 3,
+            "dummy_nodes": 167,
+            "combinatorial_crossings": 56,
+            "seam_method_used": "legacy"
+          },
+          "error": null
+        }
+      }
+    }
+  ]
+}

@@ -134,3 +134,14 @@ __pycache__/
 tmp/*
 
 output/comparison_gallery/images
+
+# Regenerable experiment visuals and worker intermediates
+output/**/*.png
+output/**/*.webp
+output/**/*.pdf
+output/**/*.svg
+output/**/*.html
+!output/translations/**
+output/**/workers/
+output/**/case_progress.jsonl
+

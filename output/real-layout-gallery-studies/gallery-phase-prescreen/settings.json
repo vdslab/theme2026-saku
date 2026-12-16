@@ -1,0 +1,258 @@
+{
+  "gallery_sha256": "1b6493ad80f7855674ab1a46acc799563b20169e7946a2bdd074bf0186e10ff8",
+  "source_commit": "cfa2ae20136b94d026e71e2800866b1bbe191f38",
+  "source_tracked_changes": "",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.0",
+  "python_hash_seed": "0",
+  "parallelism": 1,
+  "rounds": 5,
+  "variants": [
+    "baseline",
+    "prescreen"
+  ],
+  "timing_repetitions": 2,
+  "balance_seconds": 2,
+  "selected": [
+    {
+      "id": "tfl-circle-hammersmith-city-outbound",
+      "stratum": "benchmark",
+      "graph_sha256": "56fab91b2a52fed35c07c278c74ec6f6e5675d2314dd3732fc118c8451c98ab8"
+    },
+    {
+      "id": "dutch_classrooms-school20-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "eccd0e5019a396d71d8dde1441f43e581d665bc0b766980e25f7c3818821f071"
+    },
+    {
+      "id": "itc99-b06-opt",
+      "stratum": "benchmark",
+      "graph_sha256": "a3e9e540a013454c06df09f4387e1c6ee6fe834bfae1fb431beb4ac69b3139b1"
+    },
+    {
+      "id": "itc99-b02-opt",
+      "stratum": "benchmark",
+      "graph_sha256": "f457b92daca5430a9050ab3324777a40f5d1757a6177fca80053582091c6a7d9"
+    },
+    {
+      "id": "dutch_classrooms-school18-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "ac47f1432c14bc4e06af68e7f25650d6d838a2d568bd1bf1c3478c16a393750a"
+    },
+    {
+      "id": "bank_wiring_room-rdhlp",
+      "stratum": "benchmark",
+      "graph_sha256": "a8aeb1f8e45ddfec78fbefa0dcb86d96dcdcb1876128a25039746456b90b14ab"
+    },
+    {
+      "id": "dutch_classrooms-school18-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "e0fae6051b57f5e142ef4e9f46cc07dcd2959f61ea64ee5c63ca9b0380370d4c"
+    },
+    {
+      "id": "dutch_classrooms-school16-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "fd6094eb9e2fecd173112e1351ef2117b86d7e27e0d266a818dadfc1ce84478a"
+    },
+    {
+      "id": "dutch_classrooms-school9-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "ae393424d3a751262f984bd812b7ea2c6020946811fe833c41bb15fcc7d4c63e"
+    },
+    {
+      "id": "aquanet-arctic-seas",
+      "stratum": "benchmark",
+      "graph_sha256": "dd89ea165d4ca3676e0c3214bb55cd4a94a9820dcae6d86b9de338898d386848"
+    },
+    {
+      "id": "dutch_classrooms-school10-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "412a28f4546003ae0283a2eddf45d15b9eb2d26f9bcf4fc187095de7d7e73d47"
+    },
+    {
+      "id": "aquanet-crystal-river-creek-delta-temp",
+      "stratum": "benchmark",
+      "graph_sha256": "9f51335bb154ba920dff97323e1d834b9ad452728325c2b4928edc7e2a54f792"
+    },
+    {
+      "id": "netz-openstreetmap-12-fl-cities-street-networks-1203275-bal-harbour",
+      "stratum": "road",
+      "graph_sha256": "8c7e7e451c947303d4db7a59bb10d3a09981bfd2ed891d92383325da5d965947"
+    },
+    {
+      "id": "netz-openstreetmap-15-hi-tracts-street-networks-15001020202",
+      "stratum": "road",
+      "graph_sha256": "0f3b3481d337ecca1321c745d061a01216abf25324db38b55dc7860461cbcbe1"
+    },
+    {
+      "id": "netz-openstreetmap-26-mi-tracts-street-networks-26005032600",
+      "stratum": "road",
+      "graph_sha256": "61428a31148e06381a9b4b8ff3758d3cd4bf15a2b1c26e8899f340a01d4d79d2"
+    },
+    {
+      "id": "netz-openstreetmap-09-ct-cities-street-networks-0927810-fenwick",
+      "stratum": "road",
+      "graph_sha256": "768db879fada3ca7a8075398eb5e25142ff9bdf3ed9761a753c67614a4eb3cd9"
+    },
+    {
+      "id": "netz-openstreetmap-21-ky-tracts-street-networks-21029980100",
+      "stratum": "road",
+      "graph_sha256": "469c3fcb2d774134394a16359d1b406423f3a4394519c9c5c2ff275820f7262c"
+    },
+    {
+      "id": "netz-openstreetmap-17-il-tracts-street-networks-17019000301",
+      "stratum": "road",
+      "graph_sha256": "729c3da26688a79334218d6b80f5788ff775e23f425eed0c1aaa853ee4582d1f"
+    },
+    {
+      "id": "netz-openstreetmap-06-ca-tracts-street-networks-06001400500",
+      "stratum": "road",
+      "graph_sha256": "5face3f7c5794f22966b8200e70196ffd1944cc899608a3fd069eafb7fd98954"
+    },
+    {
+      "id": "netz-openstreetmap-02-ak-cities-street-networks-0200870-akiak",
+      "stratum": "road",
+      "graph_sha256": "1fda8782447d588c1551b7c43f05a7a90ccf9f3cfb371e5dee2448df8392edeb"
+    },
+    {
+      "id": "netz-openstreetmap-21-ky-cities-street-networks-2101000-allensville",
+      "stratum": "road",
+      "graph_sha256": "086022b7ee3a4cfecbbc2270402785614f352dccd878d17be426de68438b8fa4"
+    },
+    {
+      "id": "netz-openstreetmap-05-ar-cities-street-networks-0500250-adona",
+      "stratum": "road",
+      "graph_sha256": "4484b2818fc815843da259dad4d2f24525f52af38f547db6718b4448612389ce"
+    },
+    {
+      "id": "netz-openstreetmap-26-mi-cities-street-networks-2600380-addison",
+      "stratum": "road",
+      "graph_sha256": "00c3088e9c87a240a1ff04a1ac15e6edda19746528c3ef19bffb12307d83dc22"
+    },
+    {
+      "id": "netz-openstreetmap-16-id-cities-street-networks-1600280-acequia",
+      "stratum": "road",
+      "graph_sha256": "1e1aa8371baf42990835440de1403cc4cd335dbca2489aa52ba31c9437aec6cd"
+    },
+    {
+      "id": "erp_epc-88-1be-8uyu",
+      "stratum": "drawing",
+      "graph_sha256": "9e8d048aeba5501bfdf2f1b19f4ce2455b05b8794e5513c338e241257c91dd7d"
+    },
+    {
+      "id": "bpmn_textbook-18-ch5-universitysolution-9ff7319e",
+      "stratum": "drawing",
+      "graph_sha256": "bd8d60dc28aae511bf21546d97676e350fd5f6c5305b65d0186c19e8c5548d36"
+    },
+    {
+      "id": "bpmn_textbook-21-ch5-procuretopay3-e26e0a04",
+      "stratum": "drawing",
+      "graph_sha256": "df9de36958c5ebd8534a5eccda81d9b496534df59d84a4912c67d8bff2ed2af1"
+    },
+    {
+      "id": "elk_ptolemy-ddf-rijndaelencryption-rijndaelencryption",
+      "stratum": "drawing",
+      "graph_sha256": "949937972c6053fb29bef7684f1f47cb36ddacb72695d53d966f3eaa17f45688"
+    },
+    {
+      "id": "bpmn_textbook-22-ch5-procuretopay4-d1fdb858",
+      "stratum": "drawing",
+      "graph_sha256": "831541e9483a7fec2d274ef2fa8bdd8c9b3388cf222c02d65178cf356d2ab839"
+    },
+    {
+      "id": "elk_ptolemy-sdf-gravitation-gravitation",
+      "stratum": "drawing",
+      "graph_sha256": "46ec08762d66ee02c6fce6f7a9d710c6df4b5bf07b2547b85531442ab4cafcb1"
+    },
+    {
+      "id": "elk_ptolemy-sdf-gravitation-gravitationwithcollisiondetection",
+      "stratum": "drawing",
+      "graph_sha256": "555b703a54dc0cc0b086e21d3f8cfb21751adb940eebb16594b933eef8b5a233"
+    },
+    {
+      "id": "elk_ptolemy-ptango-chat-chatserver",
+      "stratum": "drawing",
+      "graph_sha256": "e8ef310df780cc862cd2b43afe348cab6c118bcb073199aaab9964f632d77a56"
+    },
+    {
+      "id": "elk_ptolemy-pn-stack-stack",
+      "stratum": "drawing",
+      "graph_sha256": "7e3b1c817952d151d05202eeb9c9ff662a018f6689d301872876c34ee1ac5eaf"
+    },
+    {
+      "id": "elk_ptolemy-sr-tokenring-tokenring-complicated",
+      "stratum": "drawing",
+      "graph_sha256": "a7c37f550832d1b0c1c40b17e539c854af8c839ba59b386f5389fc59a4ca3a7e"
+    },
+    {
+      "id": "elk_ptolemy-lib-life-life",
+      "stratum": "drawing",
+      "graph_sha256": "31827c987e73d38a95ee2ad58de4c880236f1436abf9c09eb504d2d4815f2ac9"
+    },
+    {
+      "id": "elk_ptolemy-lib-life-lifecgavr",
+      "stratum": "drawing",
+      "graph_sha256": "27daf05ad1a5041c5fa91a6dfab57ee52b009a47402a49bb9d2cdc36e2a61070"
+    },
+    {
+      "id": "netz-water_distribution_exeter-blacksburg",
+      "stratum": "other",
+      "graph_sha256": "a5cde2d9387aa80cdb2cc0eb12d38277b3f396faf3205ce8b2fe29af9f57ce88"
+    },
+    {
+      "id": "netz-dom-kohda-1991",
+      "stratum": "other",
+      "graph_sha256": "283d7ab04e68b5088f0edf92daa1b130e0de3a32f52eb2418765385ee4c52368"
+    },
+    {
+      "id": "netz-cptond_china_transit-wuzhishan-bus",
+      "stratum": "other",
+      "graph_sha256": "8545ee38f0aac385eb87659cc62fcdb9f7646bbc8b92008e6d804e819093a439"
+    },
+    {
+      "id": "netz-mangal-smith-2007-20070101-930",
+      "stratum": "other",
+      "graph_sha256": "aac00b8cb5ae16562f0f64ece60677c1c8e1dc5335c6bbe0abcfc1e81f3997c8"
+    },
+    {
+      "id": "netz-ciel-ciel",
+      "stratum": "other",
+      "graph_sha256": "608cee4310cd14c4aa0f9f6dab157d74f594537f0bbdc86587c12617874725be"
+    },
+    {
+      "id": "netz-cptond_china_transit-kekedala-bus",
+      "stratum": "other",
+      "graph_sha256": "37d49359ce49545bc923c72b678d53d6b0a2531b65e63dc3727f5ff10a5d18b8"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-3",
+      "stratum": "other",
+      "graph_sha256": "aa30495a0bd6ebb1e387a9f31fb900cf9431308311474f7dfc37ebd0e7f88196"
+    },
+    {
+      "id": "netz-cptond_china_transit-lanzhou-metro",
+      "stratum": "other",
+      "graph_sha256": "249e69b5184bce2061c4d9d12e67ec033a209dc4e9768c3433b254f97fb787a6"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-2",
+      "stratum": "other",
+      "graph_sha256": "2474779e2be47d21eac8e7479b64c29c0eda94bfa3af1d1bcf2ad7b164699c4f"
+    },
+    {
+      "id": "netz-parlnet-dk2015",
+      "stratum": "other",
+      "graph_sha256": "a4790865a6129dac11da4042da63d1a2d53a7563af27ca49eb7f5d9f8e302e96"
+    },
+    {
+      "id": "netz-sep_hyperlinks-1998-sum",
+      "stratum": "other",
+      "graph_sha256": "9d8410b160b1fc3716e5b5cc9dc3da73e4083fdc59e4ced353c8ed3981eeb957"
+    },
+    {
+      "id": "netz-dom-frank-1986a",
+      "stratum": "other",
+      "graph_sha256": "09449073f2d4d4d399a51d56358e7d991b185399d5625d3efe44a1184f2b280b"
+    }
+  ]
+}
