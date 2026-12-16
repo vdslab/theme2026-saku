@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Mapping
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import ExitStack, contextmanager
 import csv
@@ -1054,7 +1055,7 @@ def _dot_rank_metrics(graph: Graph, dot_exe: str, timeout: float) -> dict[str, A
 
 
 def _planted_cycle_wrap_stats(
-    planted_cycles: list[list[int]], flags: dict[tuple[int, int], bool]
+    planted_cycles: list[list[int]], flags: Mapping[Any, bool]
 ) -> dict[str, Any]:
     if not planted_cycles:
         return {

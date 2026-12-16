@@ -102,6 +102,8 @@ def evaluate(graph, sub, assigned, mode, config, timeout):
         return {"status": "timeout"}
     except (ValueError, UnsplitBlockOrderError) as error:
         return {"status": "layout_error", "detail": str(error)}
+    if outcome is None:
+        return {"status": "layout_error", "detail": "pipeline returned None"}
     elapsed_layout = perf_counter() - start
     paths, _ = subdivision_metrics(graph, sub)
     routes, bounds = torus_routes(paths, sub, outcome.crossing, outcome.coordinates)

@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from random import Random
 from statistics import median
-from typing import Any
+from typing import Any, cast
 
 from scipy.stats import spearmanr
 
@@ -460,7 +460,13 @@ def analyze(out_dir: Path) -> None:
         dr = by_case_method.get(ring_cid, {}).get("dot")
         ta = by_case_method.get(rand_cid, {}).get("torus")
         da = by_case_method.get(rand_cid, {}).get("dot")
-        if all(x and x["status"] == "ok" for x in (tr, dr, ta, da)):
+        if (
+            tr is not None
+            and dr is not None
+            and ta is not None
+            and da is not None
+            and all(x["status"] == "ok" for x in (tr, dr, ta, da))
+        ):
             ws_rows.append(
                 {
                     "skeleton_id": skel_id,
@@ -552,14 +558,16 @@ def analyze(out_dir: Path) -> None:
             xs = [s[fn] for s in samples]
             for tn in target_names:
                 ys = [s[tn] for s in samples]
-                rho, pval = spearmanr(xs, ys)
+                res = cast(Any, spearmanr(xs, ys))
+                rho = float(res[0])
+                pval = float(res[1])
                 corr_rows.append(
                     {
                         "feature": fn,
                         "target": tn,
                         "n_samples": len(samples),
-                        "spearman_rho": round(float(rho), 4) if rho == rho else None,
-                        "p_value": f"{float(pval):.3e}" if pval == pval else "",
+                        "spearman_rho": round(rho, 4) if rho == rho else None,
+                        "p_value": f"{pval:.3e}" if pval == pval else "",
                     }
                 )
     _write_csv(out_dir / "feature_correlations.csv", corr_rows)

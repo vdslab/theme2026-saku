@@ -14,6 +14,7 @@ from hashlib import sha256
 from pathlib import Path
 from statistics import median
 from time import perf_counter
+from typing import Any
 from unittest.mock import patch
 
 from measure_gallery_crossing_search import ROOT, evaluate, sample
@@ -238,6 +239,7 @@ def run_case(case, stratum, seconds, config, modes):
             measurements[mode] = {"status": "balance_failed", **balancing}
             continue
         if mode == "degree_balance":
+            assert alt is not None
             sub_input = pipeline.insert_dummy_nodes(graph, alt)
             assert len(sub_input.dummy_nodes) <= len(sub.dummy_nodes)
             assigned = (search, alt)
@@ -255,11 +257,11 @@ def run_case(case, stratum, seconds, config, modes):
                 evaluate(graph, sub_input, assigned, "paper", config, 18)
                 for _ in range(2)
             ]
-        row = trials[-1]
+        row: dict[str, Any] = dict(trials[-1])
         if all(trial["status"] == "ok" for trial in trials):
             assert trials[0]["crossings"] == row["crossings"]
             for key in ("sifting_seconds", "post_layering_seconds"):
-                row[key] = median(trial[key] for trial in trials)
+                row[key] = median(float(trial[key]) for trial in trials)
         row["dummies"] = len(sub_input.dummy_nodes)
         if mode == "degree_balance":
             row.update(balancing)

@@ -11,6 +11,7 @@ from functools import partial
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 from urllib.parse import quote
 from xml.etree.ElementTree import ParseError, fromstring, tostring
 from zipfile import ZipFile
@@ -107,7 +108,10 @@ def inputs(args, revision):
     with tarfile.open(args.glados) as archive:
         for member in sorted(archive.getmembers(), key=lambda row: row.name):
             if member.isfile() and member.name.endswith(".graphml"):
-                raw = archive.extractfile(member).read()
+                extracted = archive.extractfile(member)
+                if extracted is None:
+                    continue
+                raw = extracted.read()
                 yield (
                     "glados_graphviz",
                     member.name,
@@ -124,7 +128,7 @@ def inputs(args, revision):
         relative = path.relative_to(args.elk).as_posix()
         url = f"{ELK_URL}/blob/{revision}/{quote(relative)}"
         raw = path.read_bytes()
-        pending = [((), json.loads(raw))]
+        pending: list[tuple[tuple[int, ...], Any]] = [((), json.loads(raw))]
         while pending:
             scope, model = pending.pop()
             children = model.get("children", [])
@@ -199,6 +203,9 @@ def inputs(args, revision):
         with tarfile.open(args.graphviz_tests) as archive:
             for member in sorted(archive.getmembers(), key=lambda row: row.name):
                 if member.isfile() and member.name.endswith((".dot", ".gv")):
+                    extracted = archive.extractfile(member)
+                    if extracted is None:
+                        continue
                     relative = member.name.split("/", 1)[-1]
                     url = f"{GRAPHVIZ_URL}/-/blob/main/{quote(relative)}"
                     yield (
@@ -206,7 +213,7 @@ def inputs(args, revision):
                         relative,
                         url,
                         url,
-                        archive.extractfile(member).read(),
+                        extracted.read(),
                         read_dot,
                     )
 

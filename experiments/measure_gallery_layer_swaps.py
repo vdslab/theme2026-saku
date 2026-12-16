@@ -110,6 +110,7 @@ def experiment(case, stratum, budget, config, cyclic_only):
     if common is None:
         return {**record, "status": "assignment_failed"}
     search, original = common
+    assert search.layer_count is not None and search.torus_count is not None
     original_sub = pipeline.insert_dummy_nodes(graph, original)
     base = evaluate(graph, original_sub, common, "paper", config, 18)
     if base["status"] != "ok":
@@ -143,9 +144,9 @@ def experiment(case, stratum, budget, config, cyclic_only):
     swap_seconds = selection_seconds
     cyclic_seconds = 0.0
     cyclic_times = []
-    offsets = sorted(
-        range(1, search.layer_count), key=lambda i: (abs(i - search.layer_count / 2), i)
-    )
+    layer_count = search.layer_count
+    assert layer_count is not None
+    offsets = sorted(range(1, layer_count), key=lambda i: (abs(i - layer_count / 2), i))
     phases = [(0, False)]
     phases.extend((i, forward) for i in offsets for forward in (True, False))
     phases = phases[:budget]

@@ -170,7 +170,7 @@ def describe(case):
     family = case["family"]
     if family == "gallery":
         return GALLERY[case["id"].removeprefix("gallery-")]
-    description = FAMILIES.get(family, case.get("dataset_title", family))
+    description: str = str(FAMILIES.get(family) or case.get("dataset_title") or family)
     if family == "bnlearn":
         description += BAYES.get(case["name"], "")
     details = case.get("details", {})
