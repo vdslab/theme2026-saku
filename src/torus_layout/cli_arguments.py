@@ -83,6 +83,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=constants.DEFAULT_BALANCE_METHOD,
     )
     parser.add_argument(
+        "--solver",
+        choices=["gurobi", "cpsat"],
+        default=constants.DEFAULT_LAYER_SOLVER,
+        help="階層割当ソルバー（既定: %(default)s）",
+    )
+    parser.add_argument(
+        "--time-limit",
+        type=_nonnegative_float,
+        default=None,
+        help="CP-SAT ソルバーの時間上限（秒）",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="CP-SAT ソルバーの探索ワーカー数",
+    )
+    parser.add_argument(
         "--rounds", type=_nonnegative_int, default=constants.DEFAULT_ROUNDS
     )
     parser.add_argument(

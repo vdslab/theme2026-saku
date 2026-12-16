@@ -16,8 +16,23 @@ def run_pipeline(
 ) -> PipelineResult | None:
     """階層割当から座標まで計算し、階層割当の失敗時はNoneを返す。"""
     config = PipelineConfig() if config is None else config
+    if config.solver == "cpsat" and config.coordinate_method in (
+        "torus_lp",
+        "torus_qp",
+    ):
+        raise ValueError(
+            f"coordinate_method={config.coordinate_method!r} is not supported with solver='cpsat'"
+        )
     started = perf_counter()
-    assigned = assign_layers(graph, config.balance_method)
+    if config.solver == "gurobi" and config.solver_options is None:
+        assigned = assign_layers(graph, config.balance_method)
+    else:
+        assigned = assign_layers(
+            graph,
+            config.balance_method,
+            solver=config.solver,
+            solver_options=config.solver_options,
+        )
     if assigned is None:
         return None
     search, assignment = assigned
