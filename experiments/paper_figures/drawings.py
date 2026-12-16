@@ -2,21 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set as AbstractSet
+from collections.abc import Mapping, Sequence, Set as AbstractSet
 import math
 from typing import Any, Literal
 
 from matplotlib.axes import Axes
 from matplotlib.patches import Circle, FancyArrowPatch, Rectangle
-import numpy as np
 
+from radial_layout.drawing import offset_parallel_polyline
 from torus_layout.domain import vertical_bounds
 from torus_layout.drawing.geometry import periodic_edge_segments
 from torus_layout.drawing.styles import EDGE_STYLES, EdgeStyle
 from torus_layout.models import (
     CoordinateResult,
     CrossingResult,
-    Edge,
     Graph,
     Node,
     SubdividedGraph,
@@ -52,7 +51,7 @@ def _draw_arrow_segment(
     end: tuple[float, float],
     *,
     color: str,
-    linestyle: object,
+    linestyle: str | tuple[float, tuple[float, ...]],
     linewidth: float,
     alpha: float,
     arrow: bool,
@@ -107,7 +106,7 @@ def draw_torus_axes(
     pos = coords.positions
 
     # Auto-cap node radius so crowded, tall, or wide layouts never overlap nodes
-    max_dim = max(width, max_layer_n, int(round(height)))
+    max_dim = max(width, max_layer_n, round(height))
     if len(sub.original_nodes) > 25 or width > 14 or max_layer_n > 5 or height > 8:
         node_radius_pt = min(node_radius_pt, max(2.0, 44.0 / max(1, max_dim)))
         font_size = min(font_size, max(3.4, node_radius_pt * 0.85))
@@ -161,7 +160,7 @@ def draw_torus_axes(
 
         for u, v in sub.graph.edges:
             hw = int(sub.torus_flags.get((u, v), False))
-            vw = int(crossing.winding_numbers.get((u, v), 0))
+            vw = crossing.winding_numbers.get((u, v), 0)
             style = _edge_style_for_flags(bool(hw), vw)
             segs = periodic_edge_segments(
                 pos[u],
@@ -238,7 +237,7 @@ def draw_torus_axes(
 def draw_dot_axes(
     ax: Axes,
     graph: Graph,
-    routes: list,
+    routes: Sequence[Any],
     *,
     labels: Mapping[Node, str] | None = None,
     show_labels: bool = True,
@@ -263,7 +262,9 @@ def draw_dot_axes(
             continue
         is_rev = pts[-1][0] < pts[0][0] - 1e-6
         color = "#D55E00" if (highlight_reverse and is_rev) else "#333333"
-        ls = (0, (4, 2)) if (highlight_reverse and is_rev) else "-"
+        ls: str | tuple[float, tuple[float, ...]] = (
+            (0, (4, 2)) if (highlight_reverse and is_rev) else "-"
+        )
         xs = [p[0] for p in pts]
         ys = [p[1] for p in pts]
         if len(pts) > 2:
@@ -348,7 +349,7 @@ def draw_dot_axes(
 def draw_radial_axes(
     ax: Axes,
     graph: Graph,
-    routes: list,
+    routes: Sequence[Any],
     reversed_edges: AbstractSet[tuple[Any, Any]] | None = None,
     *,
     labels: Mapping[Node, str] | None = None,
@@ -384,6 +385,10 @@ def draw_radial_axes(
                 )
             )
 
+    max_r = max((math.hypot(p[0], p[1]) for r in routes for p in r.points), default=1.0)
+    route_edges = {r.edge for r in routes}
+    base_sep = 0.06 * max(1.0, max_r / 4.0)
+
     for r in routes:
         pts = r.points
         if len(pts) < 2:
@@ -393,8 +398,21 @@ def draw_radial_axes(
             or (r.edge[1], r.edge[0]) in rev
             and math.hypot(*pts[0]) > math.hypot(*pts[-1]) + 1e-6
         )
+        u, v = r.edge
+        if (v, u) in route_edges:
+            canon_forward = (str(u), str(v)) < (str(v), str(u))
+            base_pts = pts if canon_forward else list(reversed(pts))
+            total_length = sum(math.dist(a, b) for a, b in zip(base_pts, base_pts[1:]))
+            half_sep = min(base_sep, 0.14 * total_length)
+            slot = 1.0 if canon_forward else -1.0
+            offset_pts = offset_parallel_polyline(
+                base_pts,
+                slot * half_sep,
+                ramp_distance=max(0.3, 4.0 * half_sep),
+            )
+            pts = offset_pts if canon_forward else list(reversed(offset_pts))
         color = "#D55E00" if is_rev else "#333333"
-        ls = (0, (4, 2)) if is_rev else "-"
+        ls: str | tuple[float, tuple[float, ...]] = (0, (4, 2)) if is_rev else "-"
         xs = [p[0] for p in pts]
         ys = [p[1] for p in pts]
         if len(pts) > 2:
@@ -461,7 +479,6 @@ def draw_radial_axes(
                     zorder=5,
                 )
 
-    max_r = max((math.hypot(p[0], p[1]) for r in routes for p in r.points), default=1.0)
     pad = max_r * 0.12 + 0.3
     ax.set_xlim(-max_r - pad, max_r + pad)
     ax.set_ylim(-max_r - pad, max_r + pad)

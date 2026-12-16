@@ -99,7 +99,10 @@ def main() -> None:
             else args.prob,
         )
         acyclic = remove_cycles(nodes, edges)
-        layout_edges, reversed_edges = acyclic.edges, acyclic.reversed_edges
+        layout_edges, reversed_edges = (
+            tuple(dict.fromkeys(acyclic.edges)),
+            acyclic.reversed_edges,
+        )
     else:
         nodes, edges = generate_dag(
             n=args.size,
