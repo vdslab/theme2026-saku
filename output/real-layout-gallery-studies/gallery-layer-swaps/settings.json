@@ -1,0 +1,133 @@
+{
+  "gallery_sha256": "1b6493ad80f7855674ab1a46acc799563b20169e7946a2bdd074bf0186e10ff8",
+  "source_commit": "cfa2ae20136b94d026e71e2800866b1bbe191f38",
+  "source_tracked_changes": "",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.0",
+  "python_hash_seed": "0",
+  "parallelism": 1,
+  "rounds": 5,
+  "candidate_budget": 4,
+  "selected": [
+    {
+      "id": "iscas89_circuits-s27",
+      "stratum": "benchmark",
+      "graph_sha256": "6455f1cc4ca5aaad7f4cd22ade3169ad5eb55f0ef8bf242e1ae16dfd063fdf94"
+    },
+    {
+      "id": "itc99-b01-opt",
+      "stratum": "benchmark",
+      "graph_sha256": "5a3d3c7ea65dfddad0ec3c7153c00ca0275f5c580577001506c702cba152c15d"
+    },
+    {
+      "id": "dutch_classrooms-school20-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "81f67673d9afb4db374ae7d855072a20fb6b2c7b25c5ba3efbbbaa74fa7a8f9f"
+    },
+    {
+      "id": "dutch_classrooms-school15-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "f7f45458510cb958c02fcb329f353e910afce4478e75e513bcb681c6e22b36e8"
+    },
+    {
+      "id": "dutch_classrooms-school3-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "dc3b9bbc9109400e0bd87deda972674f71b0f35e34b2d464000a18f210f8ef45"
+    },
+    {
+      "id": "aquanet-swamp-south-florida",
+      "stratum": "benchmark",
+      "graph_sha256": "817d0d652160b925de776c46c9aeb13e14e8433752cffd29b306fd913b3a58ca"
+    },
+    {
+      "id": "netz-openstreetmap-09-ct-tracts-street-networks-09001021600",
+      "stratum": "road",
+      "graph_sha256": "0957365a1ae783f90a50b6ee70e4114041b07c8492c52eabcc56a7487d2e286c"
+    },
+    {
+      "id": "netz-openstreetmap-04-az-tracts-street-networks-04013092311",
+      "stratum": "road",
+      "graph_sha256": "bf05e0a7fe6fe35e5b8b1ec76ff3dc5089286d619d4c8eb431fa6d7ed6dda042"
+    },
+    {
+      "id": "netz-openstreetmap-01-al-cities-street-networks-0101756-anderson",
+      "stratum": "road",
+      "graph_sha256": "fbd69dda8b945904615fb8b8e49e70220ffb345c4a82977f41474071ffcdd61f"
+    },
+    {
+      "id": "netz-openstreetmap-22-la-cities-street-networks-2203320-athens",
+      "stratum": "road",
+      "graph_sha256": "6169c29a376747f886e4cf3715abac07a2e39cc9fae6d80e14ef97357ea00b7c"
+    },
+    {
+      "id": "netz-openstreetmap-08-co-cities-street-networks-0801530-alma",
+      "stratum": "road",
+      "graph_sha256": "14fd911f74e201c246a4db128b4d88d191c9fcc289dbe85678b0a917ab06e01b"
+    },
+    {
+      "id": "netz-openstreetmap-04-az-cities-street-networks-0483790-winkelman",
+      "stratum": "road",
+      "graph_sha256": "cc22f05526c430d147d247fb292b61054b0af98ef60c3a575bb5aa7ed1ceecb2"
+    },
+    {
+      "id": "erp_epc-590-1ve-m75y",
+      "stratum": "drawing",
+      "graph_sha256": "548357aa8a1cca1b4ccd0cc5224cd07b570b781659c009afc79713587d194ff9"
+    },
+    {
+      "id": "erp_epc-43-1ar-m7re",
+      "stratum": "drawing",
+      "graph_sha256": "a0160b4a07acfdccac23e55078fc6dc685d09632657326411b6a891a15d28c9b"
+    },
+    {
+      "id": "elk_ptolemy-ptides-trex-trexptidesmulticoredirector",
+      "stratum": "drawing",
+      "graph_sha256": "6fd753b5d1ba6d9617174e901110ce8a5c580daa8bde237f4d0ccf6b5b715dea"
+    },
+    {
+      "id": "elk_ptolemy_scope-ptides-printingpress-printingpress-n92",
+      "stratum": "drawing",
+      "graph_sha256": "f823342f9a8757471f78b7f9bbc665cb1fff7bf195e3fa22f8bff8394347cd3e"
+    },
+    {
+      "id": "elk_ptolemy-ptolemy-test-auto-fuelsystemerrorhandling",
+      "stratum": "drawing",
+      "graph_sha256": "ca1d63f10df71773fce38155ba615c83ed59f6093000b543981e79e1eb143035"
+    },
+    {
+      "id": "elk_ptolemy_scope-de-printingpress-printingpress-validation-g1",
+      "stratum": "drawing",
+      "graph_sha256": "d75ec01d9a912392efde69871b46102becdd32a59551cf0f965ec678c9b515ac"
+    },
+    {
+      "id": "netz-cptond_china_transit-changjianglizuzizhixian-bus",
+      "stratum": "other",
+      "graph_sha256": "fff3465ad3a3f023e4f131ca422f6897ae3e8a140a372ad3334690138ec4b6b0"
+    },
+    {
+      "id": "netz-caviar-phase10",
+      "stratum": "other",
+      "graph_sha256": "5428e738a07f0bf283b0c678f6d00c0c674e9d68898d17329f246c6514857329"
+    },
+    {
+      "id": "netz-cptond_china_transit-baishalizuzizhixian-bus",
+      "stratum": "other",
+      "graph_sha256": "024ecc7ca22ab321af2699a475531cc9b0b189fb225531830905954141c5a8a5"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-6",
+      "stratum": "other",
+      "graph_sha256": "23500e9459cd37fced13725bbd9e594b53f1b7088e583937935f041fb8ec1f4f"
+    },
+    {
+      "id": "netz-caviar-phase3",
+      "stratum": "other",
+      "graph_sha256": "7cb9056a1f3a0d55bc131262db81a852757002e8c6540b3b33a0344c7283a638"
+    },
+    {
+      "id": "netz-caviar-phase6",
+      "stratum": "other",
+      "graph_sha256": "799e069d359f675474ebb9b22aefb0bd23cc3c3ce0deeb3d4a24b73178680680"
+    }
+  ]
+}

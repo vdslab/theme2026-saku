@@ -1,0 +1,88 @@
+{
+  "source_revision": "cfa2ae20136b94d026e71e2800866b1bbe191f38",
+  "render_script_sha256": "a929755ea2de8486b291601696d340a368ae976fe579dd9089d2a1277a9ae720",
+  "screening_sha256": "79efeb444d601ac652869d7bb2e6292410bdfeade1daf5df457513f5e18d6e48",
+  "screening_source_revisions": {
+    "camunda": {
+      "url": "https://github.com/camunda/bpmn-for-research",
+      "commit": "1416f6f2104ae597eafa3097946140ebc2136a53"
+    },
+    "miwg": {
+      "url": "https://github.com/bpmn-miwg/bpmn-miwg-test-suite",
+      "commit": "4d7d9ffd33387613bf865d791c84c0c67ced03a3"
+    },
+    "elk": {
+      "url": "https://github.com/eclipse-elk/elk-models",
+      "commit": "ac5af2ba511c0037e4f347e8bd91f013950951c7"
+    },
+    "erp": {
+      "url": "https://fundamentals-of-bpm.org/process-model-collections/",
+      "archive_sha256": "b93e4c9c6cf087209445e30eb564a74c794f10d12cc212ca35fb5f933d9bcbb7"
+    },
+    "polybench": {
+      "url": "https://github.com/MatthiasJReisinger/PolyBenchC-4.2.1",
+      "commit": "3e872547cef7e5c9909422ef1e6af03cf4e56072",
+      "clang": "Homebrew clang version 22.1.8",
+      "opt": [
+        "Homebrew LLVM version 22.1.8",
+        "  Optimized build."
+      ],
+      "flags": "-O0 -S -emit-llvm; opt -passes=dot-cfg -cfg-func-name=kernel_"
+    }
+  },
+  "graphviz": "dot - graphviz version 16.1.1 (20261108.1752)",
+  "gurobi": [
+    13,
+    0,
+    0
+  ],
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "hash_seed": "0",
+  "seconds_per_model": 10.0,
+  "seconds_per_method": 60.0,
+  "solver_threads": 1,
+  "solver_seed": 0,
+  "methods": [
+    "dot",
+    "radial",
+    "torus"
+  ],
+  "torus_config": {
+    "balance_method": "diff",
+    "rounds": 5,
+    "coordinate_method": "brandes_koepf_blocks_unsplit",
+    "coordinate_bend_weight": 0.0,
+    "optimize_seams": true,
+    "unwind_levels": true,
+    "sifting_method": "paper-54",
+    "algo2": false,
+    "seam_method": "joint"
+  },
+  "cases": [
+    "elk_ptolemy-ptango-chat-chatserver",
+    "elk_ptolemy-ptides-controller-controller",
+    "elk-f3c7793691",
+    "polybench-durbin",
+    "elk-9b86d81fa4",
+    "polybench-fdtd-2d",
+    "polybench-gramschmidt",
+    "elk-7a2a672538",
+    "polybench-3mm",
+    "elk-764d307e35",
+    "polybench-ludcmp",
+    "elk-11a3961e89",
+    "polybench-correlation",
+    "elk-9aca4a33cb",
+    "polybench-deriche",
+    "elk-a23746bd45",
+    "polybench-adi",
+    "polybench-covariance",
+    "elk_ptolemy_scope-ptides-printingpress-printingpress-g1",
+    "elk_ptolemy-petrinet-petrinetdiningphilosophers-petrinetdiningphilosophers",
+    "itc99-b06",
+    "dutch_classrooms-school10-w2",
+    "elk_ptolemy_scope-gr-inversekinematics-inversekinematics-n7",
+    "elk_ptolemy-aspect-cartrackingattackmodeling-cartrackingattackmodelingallattacksinonemodel"
+  ]
+}

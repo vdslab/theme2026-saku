@@ -1,0 +1,489 @@
+{
+  "gallery_sha256": "1b6493ad80f7855674ab1a46acc799563b20169e7946a2bdd074bf0186e10ff8",
+  "source_commit": "cfa2ae20136b94d026e71e2800866b1bbe191f38",
+  "source_tracked_changes": "",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.0",
+  "python_hash_seed": "0",
+  "parallelism": 1,
+  "rounds": 5,
+  "candidate_budget": 4,
+  "cyclic_only": true,
+  "selected": [
+    {
+      "id": "dutch_classrooms-school3-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "a04088d0a7c13ebef7cdf1cf8801f074d127db2a41b448af85b16408ac4c94fe"
+    },
+    {
+      "id": "dutch_classrooms-school13-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "c5def27861840d7eb6b3bdaec19a1908c7774cf949e1c91e22b67889ff2f6399"
+    },
+    {
+      "id": "dutch_classrooms-school4-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "4de91809c680a3652da7cf7c7599e79623bdac47a98e5e9137dd3c51d68343c8"
+    },
+    {
+      "id": "dutch_classrooms-school13-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "8b63b6319b35aec70d2fad78bd3afca6d8968e5001b0e5dca44da9944bad733b"
+    },
+    {
+      "id": "itc99-b02",
+      "stratum": "benchmark",
+      "graph_sha256": "6dfef73707bee44605972acc57f592f7e2484013c62cd91cf5fb7b61df28b9ef"
+    },
+    {
+      "id": "itc99-b06",
+      "stratum": "benchmark",
+      "graph_sha256": "f7f41b72a5e44046f922a24bccf03c95ea029c4e1d336e3669fde38031cb5bb6"
+    },
+    {
+      "id": "itc99-b01",
+      "stratum": "benchmark",
+      "graph_sha256": "af740204d74778c0341e59538850a74a14d935761c971c2b8e2bbb0bccf59619"
+    },
+    {
+      "id": "dutch_classrooms-school10-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "efc6035a9fd7d21e3d0e56e5d4f0eec3c8cc57726b08c38041faa872d2f2124f"
+    },
+    {
+      "id": "dutch_classrooms-school4-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "83c4fdf4af0400110eac63d29b7d114ec796e9a43113c8bfbb6b62951eedd3cb"
+    },
+    {
+      "id": "mcgrew_preschool-none",
+      "stratum": "benchmark",
+      "graph_sha256": "c17b632f6a1a443e01a0a6654aa012483182555ca439f88a68ecf9444e529b13"
+    },
+    {
+      "id": "dutch_classrooms-school22-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "6db09983b32f3b29909948e1e5b7cf7b47fb8df3a7dca358217abf29af180a90"
+    },
+    {
+      "id": "aquanet-salt-meadow-new-zealand",
+      "stratum": "benchmark",
+      "graph_sha256": "5f3cadaec8202c39adc0b7173da29b4416234a8aed38cee480f7b29e305c887e"
+    },
+    {
+      "id": "dining_table-none",
+      "stratum": "benchmark",
+      "graph_sha256": "a0c5ae3f34fa8eee1c660e027a620f78f983ca70e7d0d00eabdfbaf1f72d1c27"
+    },
+    {
+      "id": "dutch_classrooms-school16-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "fc1bc821e00622398b8ea0136a11625f0331e172e9bee6a6a3cc43ed3ce38593"
+    },
+    {
+      "id": "dutch_classrooms-school21-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "967567d4e4484932521f4a2da1ceb6cf4ff31a070558118d10705abe652fdbca"
+    },
+    {
+      "id": "dutch_classrooms-school6-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "4e8ed2b7059e29e1f6b3e4314462455fabb9a5fabe81e65b33a55cf552a7ba4e"
+    },
+    {
+      "id": "dutch_criticism-none",
+      "stratum": "benchmark",
+      "graph_sha256": "26cf19805b42a75176481aa8e181626d4d5bc5cad9e97f3488da5a9df48ccab1"
+    },
+    {
+      "id": "dutch_classrooms-school9-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "d5fc3a1f6a049ff00723906e4753886d1ce9e32c9fc2ac394044a5de2eb45b84"
+    },
+    {
+      "id": "dutch_classrooms-school23-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "a620e12b2b7dc722cb40e714bebd0708b2dbf2a52125f48d5dbd84c19e26dfad"
+    },
+    {
+      "id": "galesburg_physicians-friendship",
+      "stratum": "benchmark",
+      "graph_sha256": "043b3a2499fb43516c2a86978c640f5a5ada70b980e44d4c82ec29e20c0aacc7"
+    },
+    {
+      "id": "aquanet-charca-de-maspalomas",
+      "stratum": "benchmark",
+      "graph_sha256": "92fd87357af7991cfcc4665c4f9d8bb9a51a56bed5d63060d86d9c2b863727a0"
+    },
+    {
+      "id": "student_government-ask-recall",
+      "stratum": "benchmark",
+      "graph_sha256": "39e47f2e524b3fbd43643f10e31b1fe3b9ccf955d2915ffce308442f526f63bb"
+    },
+    {
+      "id": "galesburg_physicians-discussion",
+      "stratum": "benchmark",
+      "graph_sha256": "c297f459f3b63042351a63e4d254c36d57a6a32c8f3759ff4580339976aed108"
+    },
+    {
+      "id": "dutch_classrooms-school19-w1",
+      "stratum": "benchmark",
+      "graph_sha256": "aab3b71f23fdbd80b9b5e7664a66a3e421e53c07120cbb3fe04aef5798fb6dbe"
+    },
+    {
+      "id": "foodweb_ulanowicz-rhode",
+      "stratum": "benchmark",
+      "graph_sha256": "68c8236bd61357396a53879647e3f88421ccb64bd5a3a8fc16c7e89858d58e08"
+    },
+    {
+      "id": "dutch_classrooms-school6-w2",
+      "stratum": "benchmark",
+      "graph_sha256": "4b91c7dfd04bf4cb41cff2cddfc56b6c1acd848414845fb3b47b4c13e98790d0"
+    },
+    {
+      "id": "netz-openstreetmap-10-de-tracts-street-networks-10003001500",
+      "stratum": "road",
+      "graph_sha256": "2ed048c420c31e68d72367154efe554f5122051761289e9f9acde521b045189e"
+    },
+    {
+      "id": "netz-openstreetmap-11-dc-tracts-street-networks-11001000201",
+      "stratum": "road",
+      "graph_sha256": "49e6a3a4a095e9b3e504717ffa76a1d566e27353ac9259e969d58fcd5f0d9c15"
+    },
+    {
+      "id": "netz-openstreetmap-22-la-tracts-street-networks-22033000701",
+      "stratum": "road",
+      "graph_sha256": "06d54c9dc6187a241cfee5eacea0ecee9b41a8fc9bc0bdeffab4c0df5493482e"
+    },
+    {
+      "id": "netz-openstreetmap-23-me-tracts-street-networks-23005001000",
+      "stratum": "road",
+      "graph_sha256": "af32dd9667332023122063201b41f32a06ca3a1508a9f34b37730c17241632eb"
+    },
+    {
+      "id": "netz-openstreetmap-02-ak-tracts-street-networks-02198000300",
+      "stratum": "road",
+      "graph_sha256": "1631265386c078c97906225dceff748cfe855bc077d06c573f3b0ac1155948d9"
+    },
+    {
+      "id": "netz-openstreetmap-24-md-tracts-street-networks-24003750203",
+      "stratum": "road",
+      "graph_sha256": "a7e0bc6a39c985ffde71eb9c10d5a5c120317cba9f464c27d67e04a4ea361b94"
+    },
+    {
+      "id": "netz-openstreetmap-19-ia-tracts-street-networks-19103002100",
+      "stratum": "road",
+      "graph_sha256": "5e10b0c8c34979ae0765732a7e7619328af25e37ff7c736f894230ff889578fc"
+    },
+    {
+      "id": "netz-openstreetmap-08-co-tracts-street-networks-08001007801",
+      "stratum": "road",
+      "graph_sha256": "293dcb33b1d8d3ed5e652488eee100e6790c6bccf446f84c0dfd87825b7329b0"
+    },
+    {
+      "id": "netz-openstreetmap-18-in-tracts-street-networks-18003004103",
+      "stratum": "road",
+      "graph_sha256": "a96a0852070eb5f05d1a25b4a3281dd25fd7ef4aa0fb8d385439e2db378d58ae"
+    },
+    {
+      "id": "netz-openstreetmap-10-de-cities-street-networks-1001660-ardentown",
+      "stratum": "road",
+      "graph_sha256": "173fadbdb0e00aaf4c2bdb891713d76a1130d07299509baeeaf7e2c139ee75a7"
+    },
+    {
+      "id": "netz-openstreetmap-15-hi-cities-street-networks-1511350-hana",
+      "stratum": "road",
+      "graph_sha256": "a3dec32c663915984b269bc834af2c9dae7da4e260aecd6bc7846fa80c5085ac"
+    },
+    {
+      "id": "netz-openstreetmap-01-al-tracts-street-networks-01089000201",
+      "stratum": "road",
+      "graph_sha256": "941541bd56d3520361f3bd5fbd3fe9a40d7e13bbe55a5e8c38e211dd00efa398"
+    },
+    {
+      "id": "netz-openstreetmap-13-ga-cities-street-networks-1302256-andersonville",
+      "stratum": "road",
+      "graph_sha256": "289b526fef2e1f939fa622bdc39b69f8561e5672f76d79a9a4d16e12d463b7e2"
+    },
+    {
+      "id": "netz-openstreetmap-12-fl-tracts-street-networks-12001000901",
+      "stratum": "road",
+      "graph_sha256": "d601892ec6be035f1aa560f5e1ff05dc3d25921f6a944c39e76d7538d03942f5"
+    },
+    {
+      "id": "netz-openstreetmap-20-ks-tracts-street-networks-20091980003",
+      "stratum": "road",
+      "graph_sha256": "b5f67d1215d5c88c11970aabd44d3772e69961616b7e550dba7c36f84989cf2a"
+    },
+    {
+      "id": "netz-openstreetmap-25-ma-tracts-street-networks-25005650700",
+      "stratum": "road",
+      "graph_sha256": "8ebcc3a894c94e3b806dd2dede78a0102841b0df3c7fe02e7fc9c4ba0d09ae21"
+    },
+    {
+      "id": "netz-openstreetmap-13-ga-tracts-street-networks-13051001500",
+      "stratum": "road",
+      "graph_sha256": "3bcca8c863bfe6b2943d438135bc21aabb259867e9ce74e52b38c8af6e838ab4"
+    },
+    {
+      "id": "netz-openstreetmap-24-md-cities-street-networks-2400225-accident",
+      "stratum": "road",
+      "graph_sha256": "0c8775a9cffd6943f29235b95cdca8c0039a6afb3a6070695c4eb2eb466cdd8e"
+    },
+    {
+      "id": "netz-openstreetmap-19-ia-cities-street-networks-1900730-ainsworth",
+      "stratum": "road",
+      "graph_sha256": "b58bb5bc9fe61a4b92eab84d81564724f4be015a9a0b0c9d77a4a908cd1dfd49"
+    },
+    {
+      "id": "netz-openstreetmap-17-il-cities-street-networks-1700867-allenville",
+      "stratum": "road",
+      "graph_sha256": "da91787bb0a53aeeac077851d257c9364ec2d1b57ece16bc88ceee3d27aa88fd"
+    },
+    {
+      "id": "netz-openstreetmap-27-mn-cities-street-networks-2700676-alberta",
+      "stratum": "road",
+      "graph_sha256": "c390ede983a4367b7e7eeac3469d416939a906d7dda0f7d0d7f4a647c572bfcc"
+    },
+    {
+      "id": "netz-openstreetmap-05-ar-tracts-street-networks-05035030501",
+      "stratum": "road",
+      "graph_sha256": "d126180fb153f4153f2940135d9436ab63a69e0aa49401626c1675014727a19f"
+    },
+    {
+      "id": "netz-openstreetmap-15-hi-counties-street-networks-15005-kalawao-county",
+      "stratum": "road",
+      "graph_sha256": "bb5c03cc86591741a81f797c49261345eb25038c03aa219bafc20ec8e99e1dd5"
+    },
+    {
+      "id": "netz-openstreetmap-20-ks-cities-street-networks-2000100-abbyville",
+      "stratum": "road",
+      "graph_sha256": "1617b5ac3c57257594e4cb5d6b701538fdb0660bc5cf4a3d018175aa20cd22f2"
+    },
+    {
+      "id": "netz-openstreetmap-18-in-cities-street-networks-1800784-alamo",
+      "stratum": "road",
+      "graph_sha256": "a6c4498642e509770a0a5b0cd2a5aaa870b13e7d19ec70477417e886a5525dd9"
+    },
+    {
+      "id": "erp_epc-224-1ku-8y3g",
+      "stratum": "drawing",
+      "graph_sha256": "a9bb84ed671e5d4d89508df2ed6e81f2922afa46e2aad5b6fed1ea0bc90fc069"
+    },
+    {
+      "id": "erp_epc-87-1be-8ri3",
+      "stratum": "drawing",
+      "graph_sha256": "b4f7228d25d121cb916a39896e05bb03b131849ed7d0e3fe9aafc96273e25895"
+    },
+    {
+      "id": "elk_ptolemy-gr-pendulum-pendulum",
+      "stratum": "drawing",
+      "graph_sha256": "7288827898509e94dc369c551ed73399e363b795ea5e65aa050c8beacc0afc03"
+    },
+    {
+      "id": "bpmn_textbook-10-ch9-loan5-05855dc0",
+      "stratum": "drawing",
+      "graph_sha256": "82a90d6ca09ddcb9dec4bcd2530f2fd83e7c00032197ba67033435256fe52e3c"
+    },
+    {
+      "id": "elk_ptolemy-de-clock-clocktest",
+      "stratum": "drawing",
+      "graph_sha256": "386a4015ce7b67a35ec85ee9636aeee64889e74d349851f8a313d51af9868f9d"
+    },
+    {
+      "id": "bpmn_textbook-3-ch9-purchaseorder5complete-247ee998",
+      "stratum": "drawing",
+      "graph_sha256": "1238826e512b2eee6d00d9ae5c416e04585729a2117735d4e5672f2eae49cce0"
+    },
+    {
+      "id": "erp_epc-267-1or-lqhg",
+      "stratum": "drawing",
+      "graph_sha256": "274f9da29f28ca03b44d3fcd8d50affe9d6fbb91b15b10e5a8e119141d54fb39"
+    },
+    {
+      "id": "erp_epc-286-1pe-m0q9",
+      "stratum": "drawing",
+      "graph_sha256": "847b651ad1051b6840195d85e7148442acca8bcecc73fe51b2adceb64de46175"
+    },
+    {
+      "id": "elk_ptolemy-sdf-rijndaelencryption-rijndaelencryption",
+      "stratum": "drawing",
+      "graph_sha256": "9e46dad34422a0c4a4089ecd59fc423d0545c148ff0c2272f512621a18986b1c"
+    },
+    {
+      "id": "elk_ptolemy-backtrack-trialmodule-trialmodule",
+      "stratum": "drawing",
+      "graph_sha256": "e964e0baf9a4aa56f5c4a029b21f588cd25a98bf4e29d91b7dcf98b018502892"
+    },
+    {
+      "id": "erp_epc-48-1ar-ma2i",
+      "stratum": "drawing",
+      "graph_sha256": "629c9699d0a91cd6028c1a81494455a9f4a0b4d1e6c5470a01d41ef07de26a16"
+    },
+    {
+      "id": "erp_epc-266-1or-lpud",
+      "stratum": "drawing",
+      "graph_sha256": "e11b878ed011ad14b2a6b71d40e42de94b19a8678c6a4527073b0f908d9919f5"
+    },
+    {
+      "id": "erp_epc-263-1or-lojl",
+      "stratum": "drawing",
+      "graph_sha256": "58e9629ab0ba47904dfc96f37b9b56cfd628d9c39dec1a63d78dac72359eb578"
+    },
+    {
+      "id": "elk_ptolemy-continuous-cartracking-cartracking",
+      "stratum": "drawing",
+      "graph_sha256": "ed9726452b8aade61742748ce632d889f205710906cef04c5b5280c3ef4663ee"
+    },
+    {
+      "id": "elk_ptolemy-ptides-controller-controller",
+      "stratum": "drawing",
+      "graph_sha256": "d528df8c4cd62e5ef65f1d7843306b34d54438e93a88deb4519fcdb06c4b7b0f"
+    },
+    {
+      "id": "elk_ptolemy_scope-de-linefault-linefault-n43",
+      "stratum": "drawing",
+      "graph_sha256": "359f76b6c795f799b0e493c69e491af6c43d428dff6f0cc6d614d7420c1e9ce7"
+    },
+    {
+      "id": "utrecht_north-g-20-27",
+      "stratum": "drawing",
+      "graph_sha256": "9afd9ca3f7a4080f878c0936fca35b34017976dadd5951d683e85545a3c990dc"
+    },
+    {
+      "id": "elk_ptolemy-backtrack-primetest-primetest",
+      "stratum": "drawing",
+      "graph_sha256": "6b3d49f72375a16764bee73ddb304fa52c395ae09a554334cd387a28ea46f349"
+    },
+    {
+      "id": "elk_ptolemy-aspect-cartrackingattackmodeling-cartrackingattackmodelingallattacksinonemodel",
+      "stratum": "drawing",
+      "graph_sha256": "99cfcafa19084938b7c268f349ffdc3af1b5da66fa95d1556b8adfb53353cbe9"
+    },
+    {
+      "id": "elk_ptolemy_scope-de-trilateration-trilateration-n380",
+      "stratum": "drawing",
+      "graph_sha256": "691c4491524e03014e7548bbf3010756a2b53ca555175adb6ddacb305dafd5ec"
+    },
+    {
+      "id": "elk_ptolemy-petrinet-petrinetdiningphilosophers-petrinetdiningphilosophers",
+      "stratum": "drawing",
+      "graph_sha256": "aa1051b7ab909bfb889a4675eabc9ff8b97cb3ae2f5f08e3210356a3b7d334c5"
+    },
+    {
+      "id": "elk_ptolemy-ptolemy-fuelsystem-fuelsystemerrorhandling",
+      "stratum": "drawing",
+      "graph_sha256": "e26319448a183c1ea38c986e6c3556e1d2cb9fbda15bf36a66b94eaa66c02deb"
+    },
+    {
+      "id": "elk_ptolemy_scope-ptango-guidance-guidance-g1",
+      "stratum": "drawing",
+      "graph_sha256": "e9bb8cfbddd93ad96556a216926c60b907f25708778bea94133e1eba3439ba4d"
+    },
+    {
+      "id": "elk_ptolemy_scope-ptides-printingpress-printingpress-g1",
+      "stratum": "drawing",
+      "graph_sha256": "099603ea8ade77739b5a31690c6f839b01679009fd8a90c88ffc629e2e4e61bf"
+    },
+    {
+      "id": "elk_ptolemy_scope-gr-inversekinematics-inversekinematics-n7",
+      "stratum": "drawing",
+      "graph_sha256": "c228576cf2c80a3b0fba4576dd442aabf47dca393ab89f82deb275d94b6b876a"
+    },
+    {
+      "id": "netz-parlnet-at1995",
+      "stratum": "other",
+      "graph_sha256": "5bc389a8252ab3cb1fa0c6cc27ee2cb71cb873bf23e85a29e8f858299848dba1"
+    },
+    {
+      "id": "netz-caviar-phase2",
+      "stratum": "other",
+      "graph_sha256": "ba7c387337f2cb00d3000fc6ee4a8eca2ad80f9936009a80d83f5dbc5a963d5b"
+    },
+    {
+      "id": "netz-caviar-phase5",
+      "stratum": "other",
+      "graph_sha256": "a626ec268363647a0cf398d6a235dd624bb5ad62ba6895ec3a6263e9b1a9f448"
+    },
+    {
+      "id": "netz-water_distribution_exeter-fossolo",
+      "stratum": "other",
+      "graph_sha256": "4082d9c64ff01507859bbee413cb3ae1487551d94c805dedf0d16afe31cbbfa0"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-5",
+      "stratum": "other",
+      "graph_sha256": "ad9efe30512fc0dadaa267efa4b2a2cdc2b14aa802732b9a76ee9a0f8ee305aa"
+    },
+    {
+      "id": "netz-dom-sandel-2017a",
+      "stratum": "other",
+      "graph_sha256": "50c56753c11a6afca26aaeb1d61801cae86f8b79869d2a026e33ccacc57cec64"
+    },
+    {
+      "id": "netz-caviar-phase9",
+      "stratum": "other",
+      "graph_sha256": "5517789105ea90ee664a8aae4b7a57f0444ec0cb8bbf4663c83e89ae0f3479a8"
+    },
+    {
+      "id": "netz-caviar-phase11",
+      "stratum": "other",
+      "graph_sha256": "433e0d06e0a3674c391d2a396525d33c3bf3154b2c5efcdff47e32092cb0f7a8"
+    },
+    {
+      "id": "netz-cptond_china_transit-ledonglizuzizhixian-bus",
+      "stratum": "other",
+      "graph_sha256": "88b41c66ad53254eb3b22e2fdad788499a732e0a1be0b7db33f336e63e203660"
+    },
+    {
+      "id": "netz-caviar-phase7",
+      "stratum": "other",
+      "graph_sha256": "3a8d5f7b995cd071b10e7736a19893fdf4f9a338f387233d5a1b9d6694264d5b"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-1",
+      "stratum": "other",
+      "graph_sha256": "00fa2968683aa843938f3e864caa51a22d88e242d2ae31bab347e991234d5348"
+    },
+    {
+      "id": "netz-caviar-phase4",
+      "stratum": "other",
+      "graph_sha256": "b620c681a7c6de9afe69242f81e841d151609a996ee1e4efe0ae31c6385d6a84"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-4",
+      "stratum": "other",
+      "graph_sha256": "604207a7d6b129240ce30befe3b27dd11f3f04a77afc94503ceb5c1dc4865a56"
+    },
+    {
+      "id": "netz-moreno_sociograms-grade-7",
+      "stratum": "other",
+      "graph_sha256": "6c3181b4b348053065127ff83307e919612bf966a7febd367c3ab8f4b53de287"
+    },
+    {
+      "id": "netz-parlnet-ie-se2011",
+      "stratum": "other",
+      "graph_sha256": "336367c4cf1cea6b235dd92d5721cd7554e9830ed77f83c2d4510021fe20b9b1"
+    },
+    {
+      "id": "netz-sep_hyperlinks-1998-fall",
+      "stratum": "other",
+      "graph_sha256": "7dd182f533de4e65aca99cd9a722b007ab4c50e795992b30d973f0893a249901"
+    },
+    {
+      "id": "netz-sep_hyperlinks-1998-spr",
+      "stratum": "other",
+      "graph_sha256": "fbd872043a98e9712b87c7fca83a379870f956fe0ae0eb761b0e54c379d05823"
+    },
+    {
+      "id": "netz-modern_math-directed",
+      "stratum": "other",
+      "graph_sha256": "7ed527464c3894dfe9a01437509912963bc7db3ce1f2d29920d95829254b7485"
+    },
+    {
+      "id": "netz-domestic_terror_web-domestic-terror-web",
+      "stratum": "other",
+      "graph_sha256": "f1af5d19a2394c2397f98ae63f33d7fee333acd8da06c2b5a53f0bec28d45d4c"
+    }
+  ]
+}

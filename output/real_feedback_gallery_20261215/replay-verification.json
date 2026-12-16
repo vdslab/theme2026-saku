@@ -1,0 +1,8 @@
+{
+  "pairs": 24,
+  "summary_csv_sha256": "e08259557755bc76d277a43f43923d38416f49c93537b96101cc801930d8d392",
+  "matches_byte_for_byte": true,
+  "geometric_fields_and_witness_spans_match": true,
+  "first_settings_sha256": "72c1030dab8f35cc7919c5ada58dcb147831c646fe567a6a3d60c02f83870757",
+  "first_results_sha256": "c50d464b2599c5c3b45223add46872b3222fd30bb0d8b4a692c7bceb9841b52e"
+}

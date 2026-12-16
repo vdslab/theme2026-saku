@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from collections import Counter
 from contextlib import ExitStack, nullcontext
+from hashlib import sha256
 from math import isfinite
 from pathlib import Path
 from random import Random
@@ -538,6 +539,13 @@ def save_tables(output, inputs, records):
     return pairs
 
 
+def source_fingerprints():
+    paths = sorted(Path("src").rglob("*.py"))
+    paths += sorted(Path("experiments").rglob("*.py"))
+    paths.extend(ARCHIVES)
+    return {str(path): sha256(path.read_bytes()).hexdigest() for path in paths}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -548,6 +556,10 @@ def main():
         "--no-time-limits",
         action="store_true",
         help="disable per-solve and per-case time limits",
+    )
+    parser.add_argument(
+        "--fingerprint-source", action="store_true",
+        help="record and verify source hashes without invoking Git",
     )
     args = parser.parse_args()
     dot = shutil.which("dot")
@@ -567,10 +579,14 @@ def main():
     ]
     output = args.output
     output.mkdir(parents=True, exist_ok=False)
-    settings = {
-        "source_rev": subprocess.check_output(
+    if args.fingerprint_source:
+        provenance = {"source_sha256": source_fingerprints()}
+    else:
+        provenance = {"source_rev": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
-        ).strip(),
+        ).strip()}
+    settings = {
+        **provenance,
         "python": platform.python_version(),
         "platform": platform.platform(),
         "gurobi": gp.gurobi.version(),
@@ -653,6 +669,12 @@ def main():
     make_figures(
         output, pairs, graphs, records, dot, dot_source, dag_preprocess, args.case_limit
     )
+
+    if args.fingerprint_source:
+        if source_fingerprints() != provenance["source_sha256"]:
+            raise RuntimeError("Experiment sources or input archives changed during the run")
+        settings["source_verified"] = True
+        (output / "settings.json").write_text(json.dumps(settings, indent=2) + "\n")
 
 
 if __name__ == "__main__":

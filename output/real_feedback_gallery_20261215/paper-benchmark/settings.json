@@ -1,0 +1,12 @@
+{
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "gurobi": "13.0.0",
+  "license": "wls",
+  "solve_seconds": 10.0,
+  "case_seconds": 120.0,
+  "total_cases": 83,
+  "balance_method": "diff",
+  "seam_method": "joint",
+  "rounds": 5
+}
