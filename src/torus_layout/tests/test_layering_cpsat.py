@@ -13,7 +13,13 @@ from torus_layout.layering import (
     minimize_wraps,
 )
 from torus_layout.layering.balance import diff
-from torus_layout.models import LayerAssignmentResult, PipelineConfig, SolverOptions
+from torus_layout.models import (
+    Edge,
+    LayerAssignmentResult,
+    PipelineConfig,
+    SolverOptions,
+    Weights,
+)
 from torus_layout.pipeline import run_pipeline
 
 SMALL_CASES = [
@@ -64,9 +70,9 @@ def test_cpsat_matches_gurobi_on_small_cases(nodes, edges, local_solver, monkeyp
     assert c_search.normalized_status == "OPTIMAL"
     assert c_assign.normalized_status == "OPTIMAL"
     assert c_search.layer_count is not None
-    assert _diff_objective(c_assign, graph.edges, c_search.layer_count) == pytest.approx(
-        _diff_objective(g_assign, graph.edges, c_search.layer_count)
-    )
+    assert _diff_objective(
+        c_assign, graph.edges, c_search.layer_count
+    ) == pytest.approx(_diff_objective(g_assign, graph.edges, c_search.layer_count))
 
 
 @pytest.mark.parametrize(
@@ -105,17 +111,17 @@ def test_cpsat_matches_gurobi_on_representative_graphs(
     assert c_search.normalized_status == "OPTIMAL"
     assert c_assign.normalized_status == "OPTIMAL"
     assert c_search.layer_count is not None
-    assert _diff_objective(c_assign, graph.edges, c_search.layer_count) == pytest.approx(
-        _diff_objective(g_assign, graph.edges, c_search.layer_count)
-    )
+    assert _diff_objective(
+        c_assign, graph.edges, c_search.layer_count
+    ) == pytest.approx(_diff_objective(g_assign, graph.edges, c_search.layer_count))
 
 
 def test_cpsat_preserves_weighted_minimum_spans(local_solver, monkeypatch):
     for module in (diff, minimize_wraps):
         monkeypatch.setattr(module, "create_gurobi_env", local_solver)
     graph = Graph((0, 1, 2), ((0, 1), (1, 2)))
-    weights = {(0, 1): 2.0, (1, 2): 0.5}
-    spans = {(0, 1): 2, (1, 2): 1}
+    weights: Weights = {(0, 1): 2.0, (1, 2): 0.5}
+    spans: dict[Edge, int] = {(0, 1): 2, (1, 2): 1}
 
     g_res = balance_layers(graph, 0, 5, "diff", w=weights, lam=spans, solver="gurobi")
     c_res = balance_layers(graph, 0, 5, "diff", w=weights, lam=spans, solver="cpsat")
@@ -147,7 +153,9 @@ def test_cpsat_rejects_unsupported_methods():
     with pytest.raises(ValueError, match="solver='cpsat'"):
         balance_layers(graph, 1, 3, "diff_square", solver="cpsat")
     with pytest.raises(ValueError, match="solver='cpsat'"):
-        run_pipeline(graph, PipelineConfig(solver="cpsat", coordinate_method="torus_lp"))
+        run_pipeline(
+            graph, PipelineConfig(solver="cpsat", coordinate_method="torus_lp")
+        )
 
 
 def test_cpsat_time_limit_status_handling():
@@ -166,7 +174,9 @@ def test_cpsat_time_limit_status_handling():
 
 def test_cpsat_pipeline_runs_without_gurobipy(monkeypatch):
     monkeypatch.setitem(sys.modules, "gurobipy", None)
-    nodes, edges, _ = generate_graph("cyclic", n=10, num_cycles=2, edge_prob=0.1, seed=42)
+    nodes, edges, _ = generate_graph(
+        "cyclic", n=10, num_cycles=2, edge_prob=0.1, seed=42
+    )
     graph = Graph(tuple(nodes), tuple(edges))
     result = run_pipeline(
         graph,

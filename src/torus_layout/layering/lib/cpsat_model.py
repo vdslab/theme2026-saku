@@ -70,28 +70,29 @@ def add_cpsat_layer_variables_and_constraints(
 ) -> tuple[dict[Node, cp_model.IntVar], dict[Edge, cp_model.IntVar]]:
     """Gurobi Big-M 制約と数学的に等価な OnlyEnforceIf 制約を CP-SAT モデルへ追加する。"""
     maximum = layer_count - 1
+    raw_model: Any = model
     y: dict[Node, cp_model.IntVar] = {
-        node: model.NewIntVar(0, maximum, f"y_{index}")
+        node: raw_model.NewIntVar(0, maximum, f"y_{index}")
         for index, node in enumerate(nodes)
     }
     t: dict[Edge, cp_model.IntVar] = {
-        edge: model.NewBoolVar(f"t_{index}") for index, edge in enumerate(edges)
+        edge: raw_model.NewBoolVar(f"t_{index}") for index, edge in enumerate(edges)
     }
 
     if torus_count is not None:
-        model.Add(sum(t.values()) == torus_count)
+        raw_model.Add(sum(t.values()) == torus_count)
     if max_torus_count is not None:
-        model.Add(sum(t.values()) <= max_torus_count)
+        raw_model.Add(sum(t.values()) <= max_torus_count)
 
     for u, v in edges:
         lam = minimum_spans[u, v]
         flag = t[u, v]
-        model.Add(y[v] - y[u] >= lam).OnlyEnforceIf(flag.Not())
-        model.Add(y[u] - y[v] >= lam).OnlyEnforceIf(flag)
+        raw_model.Add(y[v] - y[u] >= lam).OnlyEnforceIf(flag.Not())
+        raw_model.Add(y[u] - y[v] >= lam).OnlyEnforceIf(flag)
         # lam == 1 のときは変数ドメイン [0, L-1] により y[v]-y[u] <= L-1 が自動成立する。
         if lam > 1:
-            model.Add(y[v] - y[u] <= layer_count - lam).OnlyEnforceIf(flag.Not())
-            model.Add(y[u] - y[v] <= layer_count - lam).OnlyEnforceIf(flag)
+            raw_model.Add(y[v] - y[u] <= layer_count - lam).OnlyEnforceIf(flag.Not())
+            raw_model.Add(y[u] - y[v] <= layer_count - lam).OnlyEnforceIf(flag)
 
     if is_valid_assignment(
         nodes,
@@ -104,9 +105,9 @@ def add_cpsat_layer_variables_and_constraints(
     ):
         assert initial_assignment is not None
         for node in nodes:
-            model.AddHint(y[node], initial_assignment.node_to_layer[node])
+            raw_model.AddHint(y[node], initial_assignment.node_to_layer[node])
         for edge in edges:
-            model.AddHint(t[edge], 1 if initial_assignment.torus_flags[edge] else 0)
+            raw_model.AddHint(t[edge], 1 if initial_assignment.torus_flags[edge] else 0)
 
     return y, t
 
