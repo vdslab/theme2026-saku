@@ -1,1 +1,6 @@
--r web/backend/requirements.txt
+# Synced with web/backend/requirements.txt for Vercel Python runtime
+fastapi>=0.115.0
+pydantic>=2.9.0
+ortools>=9.11.0
+networkx>=3.4
+numpy>=2.0.0
