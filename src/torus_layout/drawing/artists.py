@@ -5,7 +5,7 @@ from matplotlib.axes import Axes
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch
 from ..models import Node
-from .styles import EDGE_STYLES, EdgeStyle
+from .styles import DEFAULT_EDGE_STYLE, EDGE_STYLES, EdgeStyle
 from .models import DrawingData, DrawingOptions
 from .geometry import periodic_edge_segments
 
@@ -193,31 +193,19 @@ def draw_legend(ax: Axes, data: DrawingData, options: DrawingOptions) -> None:
     show_legend = options.show_legend
     tile_surroundings = options.tile_surroundings
     if show_legend and (not tile_surroundings):
-        present_styles: list[str] = []
-        if normal_edges:
-            present_styles.append("normal")
-        if left_right_torus:
-            present_styles.append("horizontal_wrap")
-        if positive_wrap_edges:
-            present_styles.append("positive_wrap")
-        if negative_wrap_edges:
-            present_styles.append("negative_wrap")
-        if horizontal_positive_wrap_edges:
-            present_styles.append("horizontal_positive_wrap")
-        if horizontal_negative_wrap_edges:
-            present_styles.append("horizontal_negative_wrap")
+        has_edges = any(
+            (
+                normal_edges,
+                left_right_torus,
+                positive_wrap_edges,
+                negative_wrap_edges,
+                horizontal_positive_wrap_edges,
+                horizontal_negative_wrap_edges,
+            )
+        )
         handles: list[Line2D] = []
-        for key in present_styles:
-            style = EDGE_STYLES[key]
-            # The shared color indicates the sign, not necessarily one turn.
-            if any(abs(value) > 1 for value in data.winding_numbers.values()):
-                style = style.copy()
-                style["label"] = (
-                    style["label"]
-                    .replace("\\psi=+1", "\\psi>0")
-                    .replace("\\psi=-1", "\\psi<0")
-                )
-            handles.append(legend_handle(style, edge_width))
+        if has_edges:
+            handles.append(legend_handle(DEFAULT_EDGE_STYLE, edge_width))
         if draw_dummy_nodes and dummy_nodes:
             handles.append(
                 Line2D(

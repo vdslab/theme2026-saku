@@ -1,39 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import type { TranslationKeys } from "../i18n/translations";
-import type { NodeId, TorusEdgeStyle, TorusLayoutResponse } from "../types";
+import type { NodeId, TorusLayoutResponse } from "../types";
 import type { DisplayOptionsState } from "./GraphInputPanel";
 
-const EDGE_STYLE_CONFIG: Record<
-  TorusEdgeStyle,
-  { color: string; dash?: string; labelKey: TranslationKeys }
-> = {
-  normal: { color: "#333333", labelKey: "legendNormal" },
-  horizontal_wrap: {
-    color: "#D55E00",
-    dash: "6,3",
-    labelKey: "legendHWrap",
-  },
-  positive_wrap: {
-    color: "#0072B2",
-    dash: "4,2,1.5,2",
-    labelKey: "legendPosWrap",
-  },
-  negative_wrap: {
-    color: "#CC79A7",
-    dash: "2,2",
-    labelKey: "legendNegWrap",
-  },
-  horizontal_positive_wrap: {
-    color: "#009E73",
-    dash: "6,2,1.5,2",
-    labelKey: "legendHPosWrap",
-  },
-  horizontal_negative_wrap: {
-    color: "#882255",
-    dash: "6,2,1.5,2",
-    labelKey: "legendHNegWrap",
-  },
-};
+const EDGE_COLOR = "#333333";
 
 interface TorusCanvasProps {
   data: TorusLayoutResponse | null;
@@ -76,17 +46,6 @@ export function TorusCanvas({
     }
     return set;
   }, [data, hoveredNodeId, hoveredEdgeId]);
-
-  const presentStyles = useMemo(() => {
-    if (!data) return [];
-    const seen = new Set<TorusEdgeStyle>();
-    for (const edge of data.edges) {
-      for (const seg of edge.segments) {
-        seen.add(seg.style);
-      }
-    }
-    return Array.from(seen);
-  }, [data]);
 
   if (!data) {
     return <div className="canvas-empty">—</div>;
@@ -166,20 +125,17 @@ export function TorusCanvas({
         onPointerLeave={handlePointerUp}
       >
         <defs>
-          {(Object.keys(EDGE_STYLE_CONFIG) as TorusEdgeStyle[]).map((styleKey) => (
-            <marker
-              key={styleKey}
-              id={`arrow-${styleKey}`}
-              viewBox="0 0 10 10"
-              refX="14"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill={EDGE_STYLE_CONFIG[styleKey].color} />
-            </marker>
-          ))}
+          <marker
+            id="arrow-edge"
+            viewBox="0 0 10 10"
+            refX="14"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill={EDGE_COLOR} />
+          </marker>
           <marker
             id="arrow-tile-muted"
             viewBox="0 0 10 10"
@@ -233,8 +189,7 @@ export function TorusCanvas({
                       style={{ cursor: "pointer" }}
                     >
                       {edge.segments.map((seg, idx) => {
-                        const styleCfg = EDGE_STYLE_CONFIG[seg.style];
-                        const color = isCenter ? styleCfg.color : "#8b95a5";
+                        const color = isCenter ? EDGE_COLOR : "#8b95a5";
                         const x1 = seg.source_pos.x * SCALE;
                         const y1 = -seg.source_pos.y * SCALE;
                         const x2 = seg.target_pos.x * SCALE;
@@ -248,10 +203,9 @@ export function TorusCanvas({
                             y2={y2}
                             stroke={color}
                             strokeWidth={(highlighted && hasHover ? 2.6 : 1.7) / Math.sqrt(zoom)}
-                            strokeDasharray={styleCfg.dash}
                             markerEnd={
                               seg.has_arrow
-                                ? `url(#${isCenter ? `arrow-${seg.style}` : "arrow-tile-muted"})`
+                                ? `url(#${isCenter ? "arrow-edge" : "arrow-tile-muted"})`
                                 : undefined
                             }
                           />
@@ -336,27 +290,21 @@ export function TorusCanvas({
         </g>
       </svg>
 
-      {displayOptions.showLegend && presentStyles.length > 0 && (
+      {displayOptions.showLegend && data.edges.length > 0 && (
         <div className="legend-bar">
-          {presentStyles.map((styleKey) => {
-            const cfg = EDGE_STYLE_CONFIG[styleKey];
-            return (
-              <span key={styleKey} className="legend-item">
-                <svg width="24" height="10">
-                  <line
-                    x1="0"
-                    y1="5"
-                    x2="24"
-                    y2="5"
-                    stroke={cfg.color}
-                    strokeWidth="2.2"
-                    strokeDasharray={cfg.dash}
-                  />
-                </svg>
-                <span>{t(cfg.labelKey)}</span>
-              </span>
-            );
-          })}
+          <span className="legend-item">
+            <svg width="24" height="10">
+              <line
+                x1="0"
+                y1="5"
+                x2="24"
+                y2="5"
+                stroke={EDGE_COLOR}
+                strokeWidth="2.2"
+              />
+            </svg>
+            <span>{t("legendEdge")}</span>
+          </span>
         </div>
       )}
     </div>
