@@ -3,7 +3,8 @@ export type Locale = "en" | "ja";
 export const TRANSLATIONS = {
   en: {
     appTitle: "Flat-Torus Sugiyama Layout Demo",
-    appSubtitle: "PacificVis 2027 VisNotes — Cycle-Preserving Directed Graph Drawing (CP-SAT Backend)",
+    appSubtitle:
+      "PacificVis 2027 VisNotes — Cycle-Preserving Directed Graph Drawing (CP-SAT Backend)",
     tabGenerator: "Generator",
     tabPresets: "Presets",
     tabCustom: "Custom Text",
@@ -19,7 +20,7 @@ export const TRANSLATIONS = {
     generateRun: "Generate & Layout",
     runCustom: "Apply Custom Graph",
     customPlaceholder:
-      "Edge list (e.g. 0 1 or 0 -> 1 per line) or JSON {\"nodes\": [...], \"edges\": [[u, v], ...]}",
+      'Edge list (e.g. 0 1 or 0 -> 1 per line) or JSON {"nodes": [...], "edges": [[u, v], ...]}',
     displayOptions: "Display Options",
     showTiles: "3×3 Surrounding Tiles",
     showDummy: "Dummy Nodes",
@@ -59,9 +60,10 @@ export const TRANSLATIONS = {
   },
   ja: {
     appTitle: "平坦トーラス杉山描画 Web デモ",
-    appSubtitle: "PacificVis 2027 VisNotes — 辺の向きを保つ有向グラフ階層描画（CP-SAT バックエンド）",
+    appSubtitle:
+      "PacificVis 2027 VisNotes — 辺の向きを保つ有向グラフ階層描画（CP-SAT バックエンド）",
     tabGenerator: "ランダム生成",
-    tabPresets: "代表プリセット",
+    tabPresets: "プリセット",
     tabCustom: "テキスト入力",
     graphType: "グラフ族",
     nodesCount: "頂点数（上限 50）",
@@ -75,7 +77,7 @@ export const TRANSLATIONS = {
     generateRun: "生成して描画",
     runCustom: "入力グラフを適用",
     customPlaceholder:
-      "エッジリスト（例: 0 1 や 0 -> 1 を1行ずつ）または JSON {\"nodes\": [...], \"edges\": [[u, v], ...]}",
+      'エッジリスト（例: 0 1 や 0 -> 1 を1行ずつ）または JSON {"nodes": [...], "edges": [[u, v], ...]}',
     displayOptions: "表示オプション",
     showTiles: "3×3 周囲タイル",
     showDummy: "ダミー頂点",

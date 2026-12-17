@@ -81,6 +81,9 @@ web_modules/
 .cache
 .parcel-cache
 
+# Vite cache
+.vite/
+
 # Next.js build output
 .next
 out
