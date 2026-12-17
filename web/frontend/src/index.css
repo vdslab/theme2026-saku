@@ -87,7 +87,7 @@ a { color: var(--accent); text-underline-offset: 3px; font-weight: 600; }
 .form-stack, .field { display: grid; gap: 8px; min-width: 0; }
 .field { gap: 3px; }
 .field select { min-width: 0; }
-.seed-row { display: flex; gap: 6px; }
+.seed-row { display: flex; gap: 6px; min-width: 0; }
 .seed-row input { flex: 1; min-width: 0; }
 .primary-btn, .mode-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
 .primary-btn:hover:not(:disabled), .mode-btn[aria-pressed="true"]:hover:not(:disabled) { background: #0b504b; }

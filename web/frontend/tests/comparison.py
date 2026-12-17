@@ -26,6 +26,12 @@ def check_layout(page: Page) -> None:
                 assert len(set(rects)) == 1, rects
             print(language, width, "first diagram:", round(rects[0]))
 
+        # Check each form at the narrowest width, including the seed controls.
+        for tab in page.locator(".tab-btn").all():
+            tab.click()
+            assert page.evaluate("document.body.scrollWidth") <= 320
+        page.locator(".tab-btn").first.click()
+
     page.set_viewport_size({"width": 390, "height": 844})
     if os.getenv("SAVE_SCREENSHOTS") == "1":
         page.screenshot(path="output/web_comparison_ux_20261217/after-390.png")
