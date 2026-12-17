@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useViewport } from "./useViewport";
+import { useMemo, useState } from "react";
 import type { TranslationKeys } from "../i18n/translations";
 import type { NodeId, TorusLayoutResponse } from "../types";
 import type { DisplayOptionsState } from "./GraphInputPanel";
@@ -21,9 +22,7 @@ export function TorusCanvas({
   t,
 }: TorusCanvasProps) {
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const { svgProps, toolbar, zoom, pan } = useViewport(t);
 
   const relatedNodeIds = useMemo(() => {
     const set = new Set<NodeId>();
@@ -79,59 +78,29 @@ export function TorusCanvas({
     ? [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ dx, dy })))
     : [{ dx: 0, dy: 0 }];
 
-  const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.89;
-    setZoom((z) => Math.min(8, Math.max(0.35, z * factor)));
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    dragRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current) return;
-    const dx = e.clientX - dragRef.current.x;
-    const dy = e.clientY - dragRef.current.y;
-    dragRef.current = { x: e.clientX, y: e.clientY };
-    setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
-  };
-
-  const handlePointerUp = () => {
-    dragRef.current = null;
-  };
-
-  const resetView = () => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  };
-
   const viewCenter = { x: vbX + vbW / 2, y: vbY + vbH / 2 };
 
   return (
     <div className="canvas-wrapper">
-      <div className="canvas-toolbar">
-        <button type="button" className="mini-btn" onClick={resetView}>
-          {t("resetView")}
-        </button>
-      </div>
+      {toolbar}
       <svg
         className="layout-svg"
         viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
-        onWheel={handleWheel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        {...svgProps}
+        role="img"
+        aria-label={t("methodTorus")}
       >
         <defs>
+          {/* Paths end at the node center. Offset arrow tips by the node radius,
+              independently of the stroke width used for highlighting and zoom. */}
           <marker
             id="arrow-edge"
             viewBox="0 0 10 10"
-            refX="14"
+            markerUnits="userSpaceOnUse"
+            refX="23"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerWidth="10"
+            markerHeight="10"
             orient="auto-start-reverse"
           >
             <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill={EDGE_COLOR} />
@@ -139,10 +108,11 @@ export function TorusCanvas({
           <marker
             id="arrow-tile-muted"
             viewBox="0 0 10 10"
-            refX="14"
+            markerUnits="userSpaceOnUse"
+            refX="23"
             refY="5"
-            markerWidth="5"
-            markerHeight="5"
+            markerWidth="10"
+            markerHeight="10"
             orient="auto-start-reverse"
           >
             <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#999999" />

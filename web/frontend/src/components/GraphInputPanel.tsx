@@ -19,7 +19,9 @@ interface GraphInputPanelProps {
   displayOptions: DisplayOptionsState;
   onChangeDisplayOptions: (next: DisplayOptionsState) => void;
   onGenerate: (params: GenerateParams) => void;
-  onSelectGraph: (graph: GraphData) => void;
+  onSelectGraph: (graph: GraphData, source: "presets" | "custom") => void;
+  source: "presets" | "custom" | "generator";
+  generationError: string | null;
   isGenerating: boolean;
 }
 
@@ -33,6 +35,8 @@ export function GraphInputPanel({
   onGenerate,
   onSelectGraph,
   isGenerating,
+  source,
+  generationError,
 }: GraphInputPanelProps) {
   const [tab, setTab] = useState<"generator" | "presets" | "custom">("presets");
   const [graphType, setGraphType] = useState<GraphType>("watts_strogatz");
@@ -49,8 +53,13 @@ export function GraphInputPanel({
   );
   const [customError, setCustomError] = useState<string | null>(null);
 
+  const preset = "id" in currentGraph
+    ? presets.find((item) => item.id === currentGraph.id)
+    : undefined;
+  const title = (item: GraphPreset) => locale === "ja" ? item.title_ja : item.title_en;
+  const currentName = preset ? title(preset) : t(source === "custom" ? "tabCustom" : "tabGenerator");
+  const maxK = Math.min(12, 2 * Math.floor((n - 1) / 2));
   const handleGenerate = () => {
-    const safeK = Math.min(k, Math.max(2, n - 1 - ((n - 1) % 2)));
     onGenerate({
       graph_type: graphType,
       n,
@@ -58,7 +67,7 @@ export function GraphInputPanel({
       edge_prob: edgeProb,
       num_cycles: numCycles,
       cycle_prob: cycleProb,
-      k: safeK % 2 === 0 ? safeK : Math.max(2, safeK - 1),
+      k: Math.min(k, maxK),
       p,
     });
   };
@@ -67,33 +76,36 @@ export function GraphInputPanel({
     try {
       const parsed = parseCustomGraph(customText);
       setCustomError(null);
-      onSelectGraph(parsed);
+      onSelectGraph(parsed, "custom");
     } catch (err) {
       setCustomError(err instanceof Error ? err.message : String(err));
     }
   };
 
   return (
-    <aside className="sidebar">
-      <div className="panel-card">
+    <aside className="sidebar panel-card" aria-label={t("currentGraph")}>
+      <div className="input-panel">
         <div className="tab-row">
           <button
             type="button"
-            className={tab === "presets" ? "tab-btn active" : "tab-btn"}
+            className="tab-btn"
+            aria-pressed={tab === "presets"}
             onClick={() => setTab("presets")}
           >
             {t("tabPresets")}
           </button>
           <button
             type="button"
-            className={tab === "generator" ? "tab-btn active" : "tab-btn"}
+            className="tab-btn"
+            aria-pressed={tab === "generator"}
             onClick={() => setTab("generator")}
           >
             {t("tabGenerator")}
           </button>
           <button
             type="button"
-            className={tab === "custom" ? "tab-btn active" : "tab-btn"}
+            className="tab-btn"
+            aria-pressed={tab === "custom"}
             onClick={() => setTab("custom")}
           >
             {t("tabCustom")}
@@ -101,24 +113,23 @@ export function GraphInputPanel({
         </div>
 
         {tab === "presets" && (
-          <div className="preset-list">
-            {presets.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className="preset-item"
-                onClick={() =>
-                  onSelectGraph({ nodes: preset.nodes, edges: preset.edges })
-                }
-              >
-                <div className="preset-title">
-                  {locale === "ja" ? preset.title_ja : preset.title_en}
-                </div>
-                <div className="preset-desc">
-                  {locale === "ja" ? preset.description_ja : preset.description_en}
-                </div>
-              </button>
-            ))}
+          <div className="preset-picker">
+            <select
+              aria-label={t("tabPresets")}
+              value={preset?.id ?? ""}
+              onChange={(event) => {
+                const next = presets.find((item) => item.id === event.target.value);
+                if (next) onSelectGraph(next, "presets");
+              }}
+            >
+              {!preset && <option value="" disabled>{t("choosePreset")}</option>}
+              {presets.map((item) => (
+                <option key={item.id} value={item.id}>{title(item)}</option>
+              ))}
+            </select>
+            {preset && (
+              <p>{locale === "ja" ? preset.description_ja : preset.description_en}</p>
+            )}
           </div>
         )}
 
@@ -128,7 +139,11 @@ export function GraphInputPanel({
               <span>{t("graphType")}</span>
               <select
                 value={graphType}
-                onChange={(e) => setGraphType(e.target.value as GraphType)}
+                onChange={(e) => {
+                  const next = e.target.value as GraphType;
+                  setGraphType(next);
+                  if (next === "watts_strogatz") setN(Math.max(n, 5));
+                }}
               >
                 <option value="watts_strogatz">Watts–Strogatz</option>
                 <option value="cyclic">Cyclic</option>
@@ -156,6 +171,7 @@ export function GraphInputPanel({
               <div className="seed-row">
                 <input
                   type="number"
+                  aria-label={t("seedLabel")}
                   value={seed}
                   onChange={(e) => setSeed(Number(e.target.value))}
                 />
@@ -173,14 +189,14 @@ export function GraphInputPanel({
               <>
                 <label className="field">
                   <span>
-                    {t("neighborsK")}: <strong>{k}</strong>
+                    {t("neighborsK")}: <strong>{Math.min(k, maxK)}</strong>
                   </span>
                   <input
                     type="range"
                     min={2}
-                    max={Math.max(2, Math.min(12, n - 1))}
+                    max={maxK}
                     step={2}
-                    value={k}
+                    value={Math.min(k, maxK)}
                     onChange={(e) => setK(Number(e.target.value))}
                   />
                 </label>
@@ -251,21 +267,27 @@ export function GraphInputPanel({
               onClick={handleGenerate}
               disabled={isGenerating}
             >
-              {t("generateRun")}
+              {t(isGenerating ? "generating" : "generateRun")}
             </button>
+            {generationError && (
+              <div role="alert" className="error-text">{t("generateError")} {generationError}</div>
+            )}
           </div>
         )}
 
         {tab === "custom" && (
           <div className="form-stack">
+            <label htmlFor="graph-text">{t("customPlaceholder")}</label>
             <textarea
+              id="graph-text"
+              aria-invalid={Boolean(customError)}
               className="custom-textarea"
-              rows={8}
+              rows={5}
               value={customText}
-              onChange={(e) => setCustomText(e.target.value)}
+              onChange={(e) => { setCustomText(e.target.value); setCustomError(null); }}
               placeholder={t("customPlaceholder")}
             />
-            {customError && <div className="error-text">{customError}</div>}
+            {customError && <div role="alert" className="error-text">{t("customError")} {customError}</div>}
             <button
               type="button"
               className="primary-btn"
@@ -277,72 +299,30 @@ export function GraphInputPanel({
         )}
       </div>
 
-      <div className="panel-card">
-        <div className="card-title">{t("displayOptions")}</div>
-        <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={displayOptions.showTiles}
-            onChange={(e) =>
-              onChangeDisplayOptions({
-                ...displayOptions,
-                showTiles: e.target.checked,
-              })
-            }
-          />
-          <span>{t("showTiles")}</span>
-        </label>
-        <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={displayOptions.showDummy}
-            onChange={(e) =>
-              onChangeDisplayOptions({
-                ...displayOptions,
-                showDummy: e.target.checked,
-              })
-            }
-          />
-          <span>{t("showDummy")}</span>
-        </label>
-        <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={displayOptions.showLayerLabels}
-            onChange={(e) =>
-              onChangeDisplayOptions({
-                ...displayOptions,
-                showLayerLabels: e.target.checked,
-              })
-            }
-          />
-          <span>{t("showLayerLabels")}</span>
-        </label>
-        <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={displayOptions.showLegend}
-            onChange={(e) =>
-              onChangeDisplayOptions({
-                ...displayOptions,
-                showLegend: e.target.checked,
-              })
-            }
-          />
-          <span>{t("showLegend")}</span>
-        </label>
-      </div>
+      <fieldset className="display-options">
+        <legend>{t("displayOptions")}</legend>
+        {(["showTiles", "showDummy", "showLayerLabels", "showLegend"] as const).map((key) => (
+          <label key={key}>
+            <input
+              type="checkbox"
+              checked={displayOptions[key]}
+              onChange={(event) =>
+                onChangeDisplayOptions({ ...displayOptions, [key]: event.target.checked })
+              }
+            />
+            {t(key)}
+          </label>
+        ))}
+      </fieldset>
 
-      <div className="panel-card summary-card">
-        <div className="card-title">{t("currentGraph")}</div>
-        <div className="summary-stats">
+      <div className="input-footer">
+        <div className="summary-stats" role="status">
           <span>
-            <strong>{currentGraph.nodes.length}</strong> {t("nodesLabel")}
+            {t("currentGraph")}{(!preset || tab !== "presets") && <>: <strong>{currentName}</strong></>}
           </span>
-          <span>
-            <strong>{currentGraph.edges.length}</strong> {t("edgesLabel")}
-          </span>
+          <span>{currentGraph.nodes.length} {t("nodesLabel")} · {currentGraph.edges.length} {t("edgesLabel")}</span>
         </div>
+        <p className="interaction-hint">{t("interactionHint")}</p>
       </div>
     </aside>
   );

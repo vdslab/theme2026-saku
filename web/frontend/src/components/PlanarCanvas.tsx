@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useViewport } from "./useViewport";
+import { useMemo } from "react";
 import type { TranslationKeys } from "../i18n/translations";
 import type {
   DotLayoutResponse,
@@ -34,9 +35,7 @@ export function PlanarCanvas({
   onHoverNode,
   t,
 }: PlanarCanvasProps) {
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const { svgProps, toolbar, zoom, pan } = useViewport(t);
 
   const activeData = mode === "dot" ? dotData : radialData;
 
@@ -105,70 +104,38 @@ export function PlanarCanvas({
     ...normalized.edges.flatMap((e) => e.points.map((p) => p.y)),
     ...normalized.radii.flatMap((r) => [-r, r]),
   ];
-  const minX = Math.min(...allXs, -50);
-  const maxX = Math.max(...allXs, 50);
-  const minY = Math.min(...allYs, -50);
-  const maxY = Math.max(...allYs, 50);
+  const minX = Math.min(...allXs);
+  const maxX = Math.max(...allXs);
+  const minY = Math.min(...allYs);
+  const maxY = Math.max(...allYs);
   const pad = 34;
-  const vbX = minX - pad;
-  const vbY = minY - pad;
   const vbW = Math.max(100, maxX - minX + pad * 2);
   const vbH = Math.max(100, maxY - minY + pad * 2);
+  const vbX = (minX + maxX - vbW) / 2;
+  const vbY = (minY + maxY - vbH) / 2;
   const viewCenter = { x: vbX + vbW / 2, y: vbY + vbH / 2 };
-
-  const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.89;
-    setZoom((z) => Math.min(8, Math.max(0.35, z * factor)));
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    dragRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current) return;
-    const dx = e.clientX - dragRef.current.x;
-    const dy = e.clientY - dragRef.current.y;
-    dragRef.current = { x: e.clientX, y: e.clientY };
-    setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
-  };
-
-  const handlePointerUp = () => {
-    dragRef.current = null;
-  };
 
   return (
     <div className="canvas-wrapper">
-      <div className="canvas-toolbar">
-        <button
-          type="button"
-          className="mini-btn"
-          onClick={() => {
-            setZoom(1);
-            setPan({ x: 0, y: 0 });
-          }}
-        >
-          {t("resetView")}
-        </button>
-      </div>
+      {toolbar}
       <svg
         className="layout-svg"
         viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
-        onWheel={handleWheel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        {...svgProps}
+        role="img"
+        aria-label={t(mode === "dot" ? "methodDot" : "methodRadial")}
       >
         <defs>
+          {/* Paths end at the node center. Offset arrow tips by the node radius,
+              independently of the stroke width used for highlighting and zoom. */}
           <marker
             id={`planar-arrow-${mode}`}
             viewBox="0 0 10 10"
-            refX="14"
+            markerUnits="userSpaceOnUse"
+            refX="22"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerWidth="10"
+            markerHeight="10"
             orient="auto-start-reverse"
           >
             <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#333333" />
@@ -176,10 +143,11 @@ export function PlanarCanvas({
           <marker
             id={`planar-arrow-rev-${mode}`}
             viewBox="0 0 10 10"
-            refX="14"
+            markerUnits="userSpaceOnUse"
+            refX="22"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerWidth="10"
+            markerHeight="10"
             orient="auto-start-reverse"
           >
             <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626" />
