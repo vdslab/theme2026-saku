@@ -1,14 +1,14 @@
 ---
 name: write-esa-report
-description: theme2026-saku の研究・実験・実装報告を、OAuth 接続済みの esa MCP で vdslab のゼミ/大学院/saku に作成・更新する。
+description: theme2026-saku の研究・実験・実装報告や作業ログを、OAuth 接続済みの esa MCP で vdslab のゼミ/大学院/saku/ログ に作成・更新する。
 ---
 
 # esa に研究報告を書く
 
-1. 依頼または実験・実装手順で認められた報告を対象にする。OAuth の [esa リモート MCP](https://docs.esa.io/posts/585) を使い、必要に応じて `esa_get_teams` と `esa_get_categories` で team `vdslab`、category `ゼミ/大学院/saku` を確認する。この接続が使えなければ Markdown を準備し、接続の問題を伝える。
+1. 依頼または実験・実装手順で認められた報告・作業ログを対象にする。OAuth の [esa リモート MCP](https://docs.esa.io/posts/585) を使い、必要に応じて `esa_get_teams` と `esa_get_categories` で team `vdslab`、category `ゼミ/大学院/saku/ログ` を確認する。この接続が使えなければ Markdown を準備し、接続の問題を伝える。
 2. 日本語で、概要と結果を先に置く。該当する場合はブランチ・コミットの URL、再実行コマンド、代表図とその入力 ID・条件を入れる。生データは Git 上の出力先を参照する。公開可能な URL を確認し、ローカルのパスしかない場合はその旨を記載する。
 3. 見た目に変化がある更新・変更・実験では、規模にかかわらず結果が分かる代表画像を必ず esa に添付し、本文内に表示する。比較対象がある場合は、同じ入力・比較条件の変更前後か基準と実験結果を、並べた図または連続した図で示す。キャプションに入力・条件と見てほしい差を書く。本文に画像が表示されることを確認してから報告を完了する。
-4. 新規なら OAuth MCP の `esa_create_post` に `teamName: "vdslab"`、`category: "ゼミ/大学院/saku"`、`name`、`bodyMd`、`wip: false` を渡す。既定は Shipped。依頼が WIP を指定した場合は従う。既存記事の修正は対象を読み、変更箇所と既存内容を区別し、依頼に状態変更がなければ公開状態を維持する。
+4. 新規なら OAuth MCP の `esa_create_post` に `teamName: "vdslab"`、`category: "ゼミ/大学院/saku/ログ"`、`name`、`bodyMd`、`wip: false` を渡す（依頼で別カテゴリが明示されている場合は従う）。既定は Shipped。依頼が WIP を指定した場合は従う。既存記事の修正は対象を読み、変更箇所と既存内容を区別し、依頼に状態変更がなければ公開状態を維持する。
 5. 返った記事の URL とカテゴリを確認してリンクを返す。応答が不明な場合はカテゴリ内でタイトルを検索し、作成済みか確認してから再試行する。
 6. 対応する PR がある場合は、作成した esa 記事の URL を PR 本文に必ず記載し、esa 本文に載せた代表画像（同じ恒久 URL を使った `<img>` 埋め込みとキャプション）も同時に PR 本文へ反映する（PR 作成より後に esa 記事を作成・更新した場合は PR 本文を更新して追記する）。
 

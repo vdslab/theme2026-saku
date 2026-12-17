@@ -28,7 +28,7 @@
 
 | 場所 | 使い方 |
 | --- | --- |
-| [esa のゼミ/大学院/saku](https://vdslab.esa.io/posts?on=%E3%82%BC%E3%83%9F%2F%E5%A4%A7%E5%AD%A6%E9%99%A2%2Fsaku) | ゼミ記録、議論、個別の実験・実装報告。OAuth 接続済みの esa MCP で team `vdslab`、category `ゼミ/大学院/saku` を指定する。入口は [交差削減・座標割当の報告](https://vdslab.esa.io/posts/9182) と [論文アウトライン](https://vdslab.esa.io/posts/8030)。書き込みは [write-esa-report](../.agents/skills/write-esa-report/SKILL.md)。 |
+| [esa のゼミ/大学院/saku](https://vdslab.esa.io/posts?on=%E3%82%BC%E3%83%9F%2F%E5%A4%A7%E5%AD%A6%E9%99%A2%2Fsaku) | ゼミ記録、議論、個別の実験・実装報告・作業ログ。作業ログや実験・実装報告を新規作成するときは OAuth 接続済みの esa MCP で team `vdslab`、category `ゼミ/大学院/saku/ログ` を指定する。入口は [交差削減・座標割当の報告](https://vdslab.esa.io/posts/9182) と [論文アウトライン](https://vdslab.esa.io/posts/8030)。書き込みは [write-esa-report](../.agents/skills/write-esa-report/SKILL.md)。 |
 | Zotero Desktop | 関連論文の書誌と所蔵 PDF。Codex の Zotero スキルが使える場合はローカル API からタイトル・著者・DOI で探す。文献の一覧と照合済みの item key は [文献レビュー](sugiyama_experiment_literature_review.md#13-zotero-ライブラリ全件調査)。アクセスできない場合は利用できた資料と確認できなかった範囲を明記する。 |
 | [esa の論文要約](https://vdslab.esa.io/posts?on=%E3%82%BC%E3%83%9F%2F%E5%A4%A7%E5%AD%A6%E9%99%A2%2Fsaku%2F%E8%AB%96%E6%96%87) | Zotero の原典と対にした、手法・結果・代表図のメモ。新しい論文を登録するときは [paper-note](../.agents/skills/paper-note/SKILL.md)。 |
 | [GitHub](https://github.com/vdslab/theme2026-saku) | コードの履歴、共有ブランチ、記事から参照するコミット。 |
