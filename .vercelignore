@@ -1,0 +1,17 @@
+output/
+experiments/
+documents/
+web/frontend/
+web/backend/tests/
+src/**/tests/
+scripts/
+tmp/
+theme2026-saku/
+.agents/
+.github/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.env*
+**/__pycache__/
+**/*.pyc

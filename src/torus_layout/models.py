@@ -13,8 +13,18 @@ type Weights = dict[Edge, float]
 type Winding = dict[Edge, int]
 type Positions = dict[Node, tuple[float, float]]
 type BalanceMethod = Literal["diff", "diff_square", "qp", "barycenter"]
+type SolverBackend = Literal["gurobi", "cpsat"]
+type SolverStatus = Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN"]
 type SiftingMethod = Literal["radial", "shortest", "parting", "global", "paper-54"]
 type SeamMethod = Literal["joint", "legacy"]
+
+
+@dataclass(frozen=True)
+class SolverOptions:
+    """ソルバー実行の共通制御オプション。"""
+
+    max_time_in_seconds: float | None = None
+    num_search_workers: int | None = None
 
 
 @dataclass(frozen=True)
@@ -30,6 +40,7 @@ class LayerAssignmentResult:
     runtime: float
     solver_status: int | None = field(default=None, compare=False)
     solver_time: float | None = field(default=None, compare=False)
+    normalized_status: SolverStatus | None = field(default=None, compare=False)
 
     @property
     def layers(self) -> Layers:
@@ -49,6 +60,7 @@ class LayerSearchResult:
     initial_assignment: LayerAssignmentResult | None = field(
         default=None, compare=False, repr=False
     )
+    normalized_status: SolverStatus | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -103,3 +115,5 @@ class PipelineConfig:
     sifting_method: SiftingMethod = constants.DEFAULT_SIFTING_METHOD
     algo2: bool = constants.DEFAULT_ALGO2
     seam_method: SeamMethod = constants.DEFAULT_SEAM_METHOD
+    solver: SolverBackend = constants.DEFAULT_LAYER_SOLVER
+    solver_options: SolverOptions | None = None

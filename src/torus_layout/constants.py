@@ -15,6 +15,9 @@ DEFAULT_REWIRING_PROBABILITY: Final = 0.1
 DEFAULT_OUTPUT_DIR: Final = "output/torus_layout"
 
 # パイプライン・階層割当・交差削減・座標割当。
+DEFAULT_LAYER_SOLVER: Final = "gurobi"
+DEFAULT_CPSAT_TIME_LIMIT: Final = 5.0
+DEFAULT_CPSAT_WORKERS: Final = 2
 DEFAULT_BALANCE_METHOD: Final = "diff"
 DEFAULT_ROUNDS: Final = 5
 DEFAULT_SIFTING_METHOD: Final = "paper-54"
