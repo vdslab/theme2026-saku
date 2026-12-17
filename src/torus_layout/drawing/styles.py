@@ -1,6 +1,6 @@
-"""既存の辺の配色・線種・凡例。"""
+"""辺の配色・線種・凡例。通常辺・トーラス通過辺とも同一の黒実線で描画する。"""
 
-from typing import TypedDict
+from typing import Final, TypedDict
 
 
 class EdgeStyle(TypedDict):
@@ -9,31 +9,40 @@ class EdgeStyle(TypedDict):
     label: str
 
 
+EDGE_COLOR: Final[str] = "#333333"
+EDGE_LINESTYLE: Final[str] = "-"
+
+DEFAULT_EDGE_STYLE: EdgeStyle = {
+    "color": EDGE_COLOR,
+    "linestyle": EDGE_LINESTYLE,
+    "label": "Edge",
+}
+
 EDGE_STYLES: dict[str, EdgeStyle] = {
-    "normal": {"color": "#333333", "linestyle": "-", "label": "Ordinary"},
+    "normal": {"color": EDGE_COLOR, "linestyle": EDGE_LINESTYLE, "label": "Edge"},
     "horizontal_wrap": {
-        "color": "#D55E00",
-        "linestyle": (0, (5, 2)),
-        "label": "Horizontal wrap",
+        "color": EDGE_COLOR,
+        "linestyle": EDGE_LINESTYLE,
+        "label": "Edge",
     },
     "positive_wrap": {
-        "color": "#0072B2",
-        "linestyle": (0, (3, 1.5, 1, 1.5)),
-        "label": "$\\psi=+1$: bottom-to-top",
+        "color": EDGE_COLOR,
+        "linestyle": EDGE_LINESTYLE,
+        "label": "Edge",
     },
     "negative_wrap": {
-        "color": "#CC79A7",
-        "linestyle": (0, (1.5, 1.5)),
-        "label": "$\\psi=-1$: top-to-bottom",
+        "color": EDGE_COLOR,
+        "linestyle": EDGE_LINESTYLE,
+        "label": "Edge",
     },
     "horizontal_positive_wrap": {
-        "color": "#009E73",
-        "linestyle": (0, (5, 1.5, 1, 1.5)),
-        "label": "Horizontal + $\\psi=+1$",
+        "color": EDGE_COLOR,
+        "linestyle": EDGE_LINESTYLE,
+        "label": "Edge",
     },
     "horizontal_negative_wrap": {
-        "color": "#882255",
-        "linestyle": (0, (5, 1.5, 1, 1.5)),
-        "label": "Horizontal + $\\psi=-1$",
+        "color": EDGE_COLOR,
+        "linestyle": EDGE_LINESTYLE,
+        "label": "Edge",
     },
 }

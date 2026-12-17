@@ -349,3 +349,40 @@ def test_default_figure_preserves_layer_and_vertical_node_spacing():
         assert vertical_gap_px > diameter_px * 1.1
     finally:
         plt.close(fig)
+
+
+def test_all_edge_styles_are_unified_black_solid():
+    from torus_layout.drawing.styles import DEFAULT_EDGE_STYLE, EDGE_STYLES
+
+    assert DEFAULT_EDGE_STYLE["color"] == "#333333"
+    assert DEFAULT_EDGE_STYLE["linestyle"] == "-"
+    for style in EDGE_STYLES.values():
+        assert style["color"] == "#333333"
+        assert style["linestyle"] == "-"
+
+
+def test_rendered_wrap_edges_are_unified_black_solid():
+    from matplotlib.colors import to_rgba
+
+    graph, crossing, coordinates = drawing_case()
+    fig = create_figure(
+        graph,
+        crossing,
+        coordinates,
+        options=DrawingOptions(show_legend=True),
+    )
+    try:
+        axis = fig.axes[0]
+        arrow_patches = [
+            patch for patch in axis.patches if isinstance(patch, FancyArrowPatch)
+        ]
+        assert arrow_patches
+        expected_rgba = to_rgba("#333333")
+        for patch in arrow_patches:
+            assert patch.get_edgecolor() == pytest.approx(expected_rgba)
+            assert patch.get_linestyle() in ("-", "solid")
+        legend = axis.get_legend()
+        assert legend is not None
+        assert [text.get_text() for text in legend.get_texts()] == ["Edge"]
+    finally:
+        plt.close(fig)
