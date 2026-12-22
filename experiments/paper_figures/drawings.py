@@ -487,3 +487,200 @@ def draw_radial_axes(
     ax.set_yticks([])
     for spine in ax.spines.values():
         spine.set_visible(False)
+
+
+def draw_cylindrical_axes(
+    ax: Axes,
+    result: Any,
+    *,
+    tile_mode: TileMode = "band",
+    labels: Mapping[Node, str] | None = None,
+    show_labels: bool = True,
+    node_radius_pt: float = 6.5,
+    edge_width: float = 0.9,
+    font_size: float = 5.5,
+    band_pad_x: float = 0.65,
+) -> None:
+    """Render a Cylindrical (Bachmaier 2008/2011/2012) layout matching draw_torus_axes."""
+    sub = result.subdivided
+    coords = result.coordinates
+    k = max(1, sub.layer_count)
+    left_seam = -0.5
+    right_seam = k - 0.5
+    min_y = coords.min_y
+    max_y = coords.max_y
+    height = max(1.0, max_y - min_y)
+    pad_y = max(0.35, 0.06 * height)
+    y_lo = min_y - pad_y
+    y_hi = max_y + pad_y
+    pos = coords.positions
+    node_to_layer = sub.node_to_layer
+
+    max_layer_n = max((len(nodes) for nodes in sub.layers.values()), default=1)
+    max_dim = max(k, max_layer_n, round(height))
+    if len(sub.original_nodes) > 25 or k > 14 or max_layer_n > 5 or height > 8:
+        node_radius_pt = min(node_radius_pt, max(2.0, 44.0 / max(1, max_dim)))
+        font_size = min(font_size, max(3.4, node_radius_pt * 0.85))
+
+    if tile_mode in ("band", "3x3"):
+        shifts = (-float(k), 0.0, float(k))
+        ax.set_xlim(left_seam - band_pad_x, right_seam + band_pad_x)
+        ax.set_ylim(y_hi, y_lo)
+        xlim = ax.get_xlim()
+        ax.add_patch(
+            Rectangle(
+                (xlim[0], y_lo),
+                xlim[1] - xlim[0],
+                y_hi - y_lo,
+                facecolor="#F3F4F6",
+                edgecolor="none",
+                zorder=0,
+            )
+        )
+        ax.add_patch(
+            Rectangle(
+                (left_seam, y_lo),
+                float(k),
+                y_hi - y_lo,
+                facecolor="white",
+                edgecolor="none",
+                zorder=0.5,
+            )
+        )
+    else:
+        shifts = (0.0,)
+        ax.set_xlim(left_seam - 0.15, right_seam + 0.15)
+        ax.set_ylim(y_hi, y_lo)
+
+    # Vertical layer guides (fundamental domain only, matching Radial/Toroidal)
+    for layer in range(k):
+        lx = float(layer)
+        if ax.get_xlim()[0] <= lx <= ax.get_xlim()[1]:
+            ax.plot(
+                (lx, lx),
+                (y_lo, y_hi),
+                color="#E5E7EB",
+                linewidth=0.5,
+                alpha=1.0,
+                zorder=1,
+            )
+
+    terminal_segments = {
+        (path[-2], path[-1]) for path in sub.edge_paths.values() if len(path) >= 2
+    }
+    style = EDGE_STYLES["normal"]
+
+    for u, v in sub.edges:
+        pu = pos[u]
+        pv = pos[v]
+        wraps = k > 1 and node_to_layer[u] == k - 1 and node_to_layer[v] == 0
+        is_terminal = (u, v) in terminal_segments
+
+        if not wraps:
+            for offset_x in shifts:
+                is_center = offset_x == 0.0
+                a = (pu[0] + offset_x, pu[1])
+                b = (pv[0] + offset_x, pv[1])
+                if max(a[0], b[0]) < ax.get_xlim()[0] or min(a[0], b[0]) > ax.get_xlim()[1]:
+                    continue
+                _draw_arrow_segment(
+                    ax,
+                    a,
+                    b,
+                    color=style["color"] if is_center else "#64748B",
+                    linestyle=style["linestyle"],
+                    linewidth=edge_width,
+                    alpha=0.88 if is_center else 0.28,
+                    arrow=is_terminal,
+                    shrink_a=0.0,
+                    shrink_b=node_radius_pt * 0.85 if is_terminal else 0.0,
+                    zorder=2 if is_center else 1.5,
+                )
+        else:
+            dx = (pv[0] + k) - pu[0]
+            t = (right_seam - pu[0]) / dx
+            y_seam = pu[1] + t * (pv[1] - pu[1])
+            # Center domain pieces
+            _draw_arrow_segment(
+                ax,
+                pu,
+                (right_seam, y_seam),
+                color=style["color"],
+                linestyle=style["linestyle"],
+                linewidth=edge_width,
+                alpha=0.88,
+                arrow=False,
+                zorder=2,
+            )
+            _draw_arrow_segment(
+                ax,
+                (left_seam, y_seam),
+                pv,
+                color=style["color"],
+                linestyle=style["linestyle"],
+                linewidth=edge_width,
+                alpha=0.88,
+                arrow=is_terminal,
+                shrink_a=0.0,
+                shrink_b=node_radius_pt * 0.85 if is_terminal else 0.0,
+                zorder=2,
+            )
+            if tile_mode in ("band", "3x3"):
+                _draw_arrow_segment(
+                    ax,
+                    (pu[0] - k, pu[1]),
+                    (left_seam, y_seam),
+                    color="#64748B",
+                    linestyle=style["linestyle"],
+                    linewidth=edge_width,
+                    alpha=0.28,
+                    arrow=False,
+                    zorder=1.5,
+                )
+                _draw_arrow_segment(
+                    ax,
+                    (right_seam, y_seam),
+                    (pv[0] + k, pv[1]),
+                    color="#64748B",
+                    linestyle=style["linestyle"],
+                    linewidth=edge_width,
+                    alpha=0.28,
+                    arrow=is_terminal,
+                    shrink_a=0.0,
+                    shrink_b=node_radius_pt * 0.85 if is_terminal else 0.0,
+                    zorder=1.5,
+                )
+
+    for offset_x in shifts:
+        is_center = offset_x == 0.0
+        xs = [pos[u][0] + offset_x for u in sub.original_nodes]
+        ys = [pos[u][1] for u in sub.original_nodes]
+        ax.scatter(
+            xs,
+            ys,
+            s=(node_radius_pt * 2.0) ** 2,
+            c="#FFFFFF" if is_center else "#E2E8F0",
+            edgecolors="#1F2937" if is_center else "#94A3B8",
+            linewidths=0.75,
+            alpha=1.0 if is_center else 0.30,
+            zorder=4 if is_center else 3,
+        )
+        if show_labels and is_center:
+            for u in sub.original_nodes:
+                txt = _short_label(labels[u] if labels and u in labels else u)
+                ax.text(
+                    pos[u][0],
+                    pos[u][1],
+                    txt,
+                    ha="center",
+                    va="center",
+                    fontsize=font_size,
+                    color="#111827",
+                    zorder=5,
+                )
+
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for spine in ax.spines.values():
+        spine.set_visible(False)

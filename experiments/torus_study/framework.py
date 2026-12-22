@@ -21,6 +21,7 @@ from radial_layout import coordinate_assignment as radial_coordinates
 from radial_layout import crossing_reduction as radial_crossing
 from radial_layout.layer_assignment import assign_layers as assign_radial_layers
 from radial_layout.drawing import _sample_chain, _sampling_steps
+from cylindrical_layout.pipeline import run_pipeline as run_cylindrical_pipeline
 
 from .geometry import Route, crossing_metrics, planar_route, route_metrics, torus_routes
 from .stages import (
@@ -394,6 +395,105 @@ def elk_layered(graph, node_executable, package_dir, timeout):
         "same_rank_edges": same_rank,
         **completed_metrics(routes),
     }, (routes, None)
+
+
+def cylindrical_routes(result):
+    """Build Route objects and x-periodic bounds from a CylindricalPipelineResult."""
+    sub = result.subdivided
+    coords = result.coordinates
+    k = max(1, sub.layer_count)
+    left_seam = -0.5
+    right_seam = k - 0.5
+    # Pad y bounds so top/bottom vertices are never canonicalized onto the same seam.
+    y_min = coords.min_y - 0.5
+    y_height = max(1.0, coords.max_y - coords.min_y) + 1.0
+    bounds = (left_seam, y_min, float(k), y_height)
+    pos = coords.positions
+    node_to_layer = sub.node_to_layer
+
+    routes = []
+    for edge, chain in sub.edge_paths.items():
+        points = [pos[chain[0]]]
+        pieces = []
+        x_wraps = 0
+        x_offset = 0.0
+        for u, v in zip(chain, chain[1:]):
+            pu = pos[u]
+            pv = pos[v]
+            wraps = k > 1 and node_to_layer[u] == k - 1 and node_to_layer[v] == 0
+            if wraps:
+                dx = (pv[0] + k) - pu[0]
+                t = (right_seam - pu[0]) / dx
+                y_seam = pu[1] + t * (pv[1] - pu[1])
+                pieces.append((pu, (right_seam, y_seam)))
+                pieces.append(((left_seam, y_seam), pv))
+                x_offset += float(k)
+                x_wraps += 1
+            else:
+                pieces.append((pu, pv))
+            points.append((pv[0] + x_offset, pv[1]))
+        routes.append(
+            Route(
+                edge,
+                points,
+                pieces,
+                points,
+                x_wraps=x_wraps,
+                y_wraps=0,
+                x_segments=x_wraps,
+                y_segments=0,
+            )
+        )
+    return routes, bounds
+
+
+def cylindrical_baseline(graph, *, seed=0):
+    """Run Bachmaier et al. (2008/2011/2012) cylindrical pipeline and measure metrics."""
+    result, elapsed = attempt_time(
+        run_cylindrical_pipeline, graph.nodes, graph.edges, seed=seed
+    )
+    routes, bounds = cylindrical_routes(result)
+    reverse_edges = sum(
+        any(b[0] <= a[0] for a, b in zip(route.points, route.points[1:]))
+        for route in routes
+    )
+    if reverse_edges != 0:
+        raise ValueError(f"cylindrical layout produced reverse edges: {reverse_edges}")
+    geom = crossing_metrics(routes, bounds)
+    rm = route_metrics(routes, bounds, bends=True, geometry=False)
+    bw, bh = bounds[2], bounds[3]
+    diag = (bw**2 + bh**2) ** 0.5
+    n_edges = len(graph.edges)
+    metrics = {
+        "status": "ok",
+        "reference_method": "bachmaier_2008_2011_2012_cylindrical",
+        "model_layers": result.leveling.layer_count,
+        "used_layers": len({result.leveling.node_to_layer[u] for u in graph.nodes}),
+        "dummy_nodes": len(result.subdivided.dummy_nodes),
+        "geometric_crossings": geom["geometric_crossings"],
+        "crossing_edge_pairs": geom["crossing_edge_pairs"],
+        "overlapping_edge_pairs": geom["overlapping_edge_pairs"],
+        "embedding_crossings": result.ordering.crossings,
+        "reverse_direction_edges": 0,
+        "reverse_direction_fraction": 0.0,
+        "bends": rm["bends"],
+        "total_edge_length": rm["total_edge_length"],
+        "length_per_frame_diagonal": rm["total_edge_length"] / diag if diag > 0 else None,
+        "mean_length_per_frame_diagonal": (
+            rm["total_edge_length"] / diag / n_edges if diag > 0 and n_edges else None
+        ),
+        "x_seam_edges": rm["x_seam_edges"],
+        "x_seam_fraction": rm["x_seam_edges"] / n_edges if n_edges else 0.0,
+        "y_seam_edges": 0,
+        "y_seam_fraction": 0.0,
+        "y_seam_events": 0,
+        "leveling_seconds": result.leveling_time,
+        "subdivision_seconds": result.subdivision_time,
+        "crossing_seconds": result.crossing_time,
+        "coordinate_seconds": result.coordinate_time,
+        "layout_seconds": elapsed,
+    }
+    return metrics, (result, routes, bounds)
 
 
 def framework_study(graph, run, args):
