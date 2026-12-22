@@ -9,6 +9,7 @@
 | `src/generator/tests/` | 生成器の性質・再現性・保存済みの固定入力 |
 | `src/layout_common/tests/` | DAG処理の契約、放射型描画の統合テストとimportの独立性 |
 | `src/radial_layout/tests/` | 放射型描画固有の階層・ダミー挿入・描画 |
+| `src/cylindrical_layout/tests/` | 循環階層（円筒）描画の各工程・Cyclic BK・描画・CLI |
 | `experiments/tests/` | 比較実験の評価器と放射型の幾何交差 |
 
 複数手法の公開APIや共通処理とのつながりを比較するテストは `layout_common/tests/` に置く。
