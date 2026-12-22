@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchPresets,
   fetchRadialLayout,
@@ -18,13 +18,8 @@ import {
   type TranslationKeys,
 } from "./i18n/translations";
 import { computeDotLayout } from "./layouts/graphvizDot";
-import type {
-  DotLayoutResponse,
-  GraphData,
-  GraphPreset,
-  RadialLayoutResponse,
-  TorusLayoutResponse,
-} from "./types";
+import { useLayout } from "./components/useLayout";
+import type { GraphData, GraphPreset } from "./types";
 
 const FALLBACK_PRESETS: GraphPreset[] = [
   {
@@ -56,10 +51,10 @@ export function App() {
   );
 
   const [presets, setPresets] = useState<GraphPreset[]>(FALLBACK_PRESETS);
-  const [graph, setGraph] = useState<GraphData>({
-    nodes: FALLBACK_PRESETS[0].nodes,
-    edges: FALLBACK_PRESETS[0].edges,
-  });
+  const [graph, setGraph] = useState<GraphData>(FALLBACK_PRESETS[0]);
+  const [source, setSource] = useState<"presets" | "custom" | "generator">("presets");
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const generation = useRef(0);
   const [isGenerating, setIsGenerating] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("parallel");
   const [displayOptions, setDisplayOptions] = useState<DisplayOptionsState>({
@@ -69,23 +64,14 @@ export function App() {
     showLegend: true,
   });
 
-  const [torusState, setTorusState] = useState<{
-    data: TorusLayoutResponse | null;
-    loading: boolean;
-    error: string | null;
-  }>({ data: null, loading: false, error: null });
+  const torusState = useLayout(graph, fetchTorusLayout);
+  const dotState = useLayout(graph, computeDotLayout);
+  const radialState = useLayout(graph, fetchRadialLayout);
 
-  const [dotState, setDotState] = useState<{
-    data: DotLayoutResponse | null;
-    loading: boolean;
-    error: string | null;
-  }>({ data: null, loading: false, error: null });
-
-  const [radialState, setRadialState] = useState<{
-    data: RadialLayoutResponse | null;
-    loading: boolean;
-    error: string | null;
-  }>({ data: null, loading: false, error: null });
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t("appTitle");
+  }, [locale, t]);
 
   useEffect(() => {
     let active = true;
@@ -93,7 +79,6 @@ export function App() {
       .then((list) => {
         if (active && list.length > 0) {
           setPresets(list);
-          setGraph({ nodes: list[0].nodes, edges: list[0].edges });
         }
       })
       .catch(() => {
@@ -104,70 +89,24 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    setTorusState((prev) => ({ ...prev, loading: true, error: null }));
-    setDotState((prev) => ({ ...prev, loading: true, error: null }));
-    setRadialState((prev) => ({ ...prev, loading: true, error: null }));
-
-    fetchTorusLayout(graph)
-      .then((data) => {
-        if (!cancelled) setTorusState({ data, loading: false, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setTorusState({
-            data: null,
-            loading: false,
-            error: err instanceof Error ? err.message : String(err),
-          });
-        }
-      });
-
-    computeDotLayout(graph)
-      .then((data) => {
-        if (!cancelled) setDotState({ data, loading: false, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setDotState({
-            data: null,
-            loading: false,
-            error: err instanceof Error ? err.message : String(err),
-          });
-        }
-      });
-
-    fetchRadialLayout(graph)
-      .then((data) => {
-        if (!cancelled) setRadialState({ data, loading: false, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setRadialState({
-            data: null,
-            loading: false,
-            error: err instanceof Error ? err.message : String(err),
-          });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [graph]);
+  const handleSelect = (next: GraphData, kind: typeof source) => {
+    generation.current += 1;
+    setIsGenerating(false);
+    setGenerationError(null);
+    setGraph(next);
+    setSource(kind);
+  };
 
   const handleGenerate = async (params: GenerateParams) => {
+    const request = ++generation.current;
     setIsGenerating(true);
+    setGenerationError(null);
     try {
       const generated = await generateGraphApi(params);
-      setGraph({ nodes: generated.nodes, edges: generated.edges });
+      if (request === generation.current) handleSelect(generated, "generator");
     } catch (err) {
-      setTorusState((prev) => ({
-        ...prev,
-        error: err instanceof Error ? err.message : String(err),
-      }));
-    } finally {
+      if (request !== generation.current) return;
+      setGenerationError(err instanceof Error ? err.message : String(err));
       setIsGenerating(false);
     }
   };
@@ -175,9 +114,16 @@ export function App() {
   return (
     <div className="app-shell">
       <header className="top-header">
+        <svg className="brand" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" rx="11" fill="#115e59" />
+          <path d="M0 23H9L22 11L35 23H44M9 23L22 34L35 23" fill="none" stroke="#99f6e4" strokeWidth="2" />
+          {[ [9,23], [22,11], [22,34], [35,23] ].map(([x,y]) => (
+            <circle key={x + "," + y} cx={x} cy={y} r="3.5" fill="white" />
+          ))}
+        </svg>
         <div>
           <h1>{t("appTitle")}</h1>
-          <p className="subtitle">{t("appSubtitle")}</p>
+          <p className="subtitle">PacificVis 2027 VisNotes · {t("appSubtitle")}</p>
         </div>
         <button
           type="button"
@@ -197,7 +143,9 @@ export function App() {
           displayOptions={displayOptions}
           onChangeDisplayOptions={setDisplayOptions}
           onGenerate={handleGenerate}
-          onSelectGraph={setGraph}
+          onSelectGraph={handleSelect}
+          generationError={generationError}
+          source={source}
           isGenerating={isGenerating}
         />
 

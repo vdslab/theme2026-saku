@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { TranslationKeys } from "../i18n/translations";
 import type {
   DotLayoutResponse,
@@ -10,14 +10,9 @@ import type { DisplayOptionsState } from "./GraphInputPanel";
 import { PlanarCanvas } from "./PlanarCanvas";
 import { StatusBadge } from "./StatusBadge";
 import { TorusCanvas } from "./TorusCanvas";
+import type { PanelState } from "./useLayout";
 
 export type ViewMode = "parallel" | "torus" | "dot" | "radial";
-
-interface PanelState<T> {
-  data: T | null;
-  loading: boolean;
-  error: string | null;
-}
 
 interface ComparisonViewProps {
   t: (key: TranslationKeys) => string;
@@ -29,6 +24,13 @@ interface ComparisonViewProps {
   displayOptions: DisplayOptionsState;
 }
 
+const modes = [
+  ["parallel", "viewParallel"],
+  ["torus", "viewFocusTorus"],
+  ["dot", "viewFocusDot"],
+  ["radial", "viewFocusRadial"],
+] as const;
+
 export function ComparisonView({
   t,
   viewMode,
@@ -39,104 +41,57 @@ export function ComparisonView({
   displayOptions,
 }: ComparisonViewProps) {
   const [hoveredNodeId, setHoveredNodeId] = useState<NodeId | null>(null);
+  const shared = { displayOptions, hoveredNodeId, onHoverNode: setHoveredNodeId, t };
 
-  const showTorus = viewMode === "parallel" || viewMode === "torus";
-  const showDot = viewMode === "parallel" || viewMode === "dot";
-  const showRadial = viewMode === "parallel" || viewMode === "radial";
+  const panel = (
+    mode: Exclude<ViewMode, "parallel">,
+    title: TranslationKeys,
+    state: PanelState<unknown>,
+    canvas: ReactNode,
+  ) => {
+    if (viewMode !== "parallel" && mode !== viewMode) return null;
+    return (
+      <section key={mode} className={"panel-card canvas-card " + mode} aria-label={t(title)}>
+        <div className="canvas-header">
+          <h2>{t(title)}</h2>
+          {mode === "torus" && torus.data && (
+            <StatusBadge status={torus.data.solver.status} t={t} />
+          )}
+        </div>
+        {state.loading ? (
+          <div className="canvas-status" role="status">{t("loading")}</div>
+        ) : state.error !== null ? (
+          <div className="canvas-status">
+            <div className="error-text" role="alert">{t("layoutError")} {state.error}</div>
+            <button type="button" className="secondary-btn" onClick={state.retry}>{t("retry")}</button>
+          </div>
+        ) : canvas}
+      </section>
+    );
+  };
 
   return (
     <div className="comparison-container">
       <div className="view-mode-bar">
-        <button
-          type="button"
-          className={viewMode === "parallel" ? "mode-btn active" : "mode-btn"}
-          onClick={() => onChangeViewMode("parallel")}
-        >
-          {t("viewParallel")}
-        </button>
-        <button
-          type="button"
-          className={viewMode === "torus" ? "mode-btn active" : "mode-btn"}
-          onClick={() => onChangeViewMode("torus")}
-        >
-          {t("viewFocusTorus")}
-        </button>
-        <button
-          type="button"
-          className={viewMode === "dot" ? "mode-btn active" : "mode-btn"}
-          onClick={() => onChangeViewMode("dot")}
-        >
-          {t("viewFocusDot")}
-        </button>
-        <button
-          type="button"
-          className={viewMode === "radial" ? "mode-btn active" : "mode-btn"}
-          onClick={() => onChangeViewMode("radial")}
-        >
-          {t("viewFocusRadial")}
-        </button>
+        <div className="mode-group" role="group" aria-label={t("viewMode")}>
+          {modes.map(([mode, key]) => (
+            <button
+              key={mode}
+              type="button"
+              className="mode-btn"
+              aria-pressed={viewMode === mode}
+              onClick={() => { setHoveredNodeId(null); onChangeViewMode(mode); }}
+            >
+              {t(key)}
+            </button>
+          ))}
+        </div>
+        <a href="#metrics">{t("metricsTitle")} ↓</a>
       </div>
-
       <div className={viewMode === "parallel" ? "canvas-grid" : "canvas-single"}>
-        {showTorus && (
-          <div className="panel-card canvas-card">
-            <div className="canvas-header">
-              <span className="canvas-title">{t("methodTorus")}</span>
-              {torus.data && <StatusBadge status={torus.data.solver.status} t={t} />}
-            </div>
-            {torus.loading && <div className="canvas-status">{t("loading")}</div>}
-            {torus.error && <div className="error-text">{torus.error}</div>}
-            {!torus.loading && !torus.error && (
-              <TorusCanvas
-                data={torus.data}
-                displayOptions={displayOptions}
-                hoveredNodeId={hoveredNodeId}
-                onHoverNode={setHoveredNodeId}
-                t={t}
-              />
-            )}
-          </div>
-        )}
-
-        {showDot && (
-          <div className="panel-card canvas-card">
-            <div className="canvas-header">
-              <span className="canvas-title">{t("methodDot")}</span>
-            </div>
-            {dot.loading && <div className="canvas-status">{t("loading")}</div>}
-            {dot.error && <div className="error-text">{dot.error}</div>}
-            {!dot.loading && !dot.error && (
-              <PlanarCanvas
-                mode="dot"
-                dotData={dot.data}
-                displayOptions={displayOptions}
-                hoveredNodeId={hoveredNodeId}
-                onHoverNode={setHoveredNodeId}
-                t={t}
-              />
-            )}
-          </div>
-        )}
-
-        {showRadial && (
-          <div className="panel-card canvas-card">
-            <div className="canvas-header">
-              <span className="canvas-title">{t("methodRadial")}</span>
-            </div>
-            {radial.loading && <div className="canvas-status">{t("loading")}</div>}
-            {radial.error && <div className="error-text">{radial.error}</div>}
-            {!radial.loading && !radial.error && (
-              <PlanarCanvas
-                mode="radial"
-                radialData={radial.data}
-                displayOptions={displayOptions}
-                hoveredNodeId={hoveredNodeId}
-                onHoverNode={setHoveredNodeId}
-                t={t}
-              />
-            )}
-          </div>
-        )}
+        {panel("torus", "methodTorus", torus, <TorusCanvas data={torus.data} {...shared} />)}
+        {panel("dot", "methodDot", dot, <PlanarCanvas mode="dot" dotData={dot.data} {...shared} />)}
+        {panel("radial", "methodRadial", radial, <PlanarCanvas mode="radial" radialData={radial.data} {...shared} />)}
       </div>
     </div>
   );
