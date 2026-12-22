@@ -18,7 +18,7 @@
 | 1. 閉路除去 | `layout_common.cycle_removal.remove_cycles` (`src/layout_common/cycle_removal.py`) | Eades–Lin–Smyth 貪欲フィードバック辺集合法（入力順タイブレーク）。反転辺は描画・評価時に元の向きへ戻す |
 | 2. 階層割当 | `radial_layout.layer_assignment.assign_layers` (`src/radial_layout/layer_assignment.py`) | `method="network-simplex"`（Gansner et al., 1993 Network Simplex + 総辺長不変の放射密度均等化 + 連結成分最外周揃え） |
 | 3. ダミー挿入 | `layout_common.hierarchy.insert_dummy_nodes` (`src/layout_common/hierarchy.py`) | 複数層をまたぐ辺の各中間層へ `DummyNode` を挿入し proper hierarchy 化 |
-| 4. 交差削減 | `radial_layout.crossing_reduction.reduce_crossings` (`src/radial_layout/crossing_reduction.py`) | `method="global-sifting"`, `rounds=10` (`constants.DEFAULT_ROUNDS`), `angle_difference="geometric"`, `initial_winding=None`, `exclude_center_spokes=False` |
+| 4. 交差削減 | `radial_layout.crossing_reduction.reduce_crossings` (`src/radial_layout/crossing_reduction.py`) | `method="global-sifting"`, `rounds=5` (`constants.DEFAULT_ROUNDS`), `angle_difference="geometric"`, `initial_winding=None`, `exclude_center_spokes=False` |
 | 5. 座標割当 | `radial_layout.coordinate_assignment.assign_coordinates` (`src/radial_layout/coordinate_assignment.py`) | `method="brandes-koepf"`, `layer_gap=1.0` (`constants.DEFAULT_LAYER_GAP`), `start_angle=0.0` (`constants.DEFAULT_START_ANGLE`) |
 | 6. 螺旋配線・計測 | `_sampling_steps`, `_sample_chain` (`src/radial_layout/drawing.py`) + `radial_drawing_metrics` (`experiments/torus_study/framework.py`) | `quality=24` (`constants.CURVE_SAMPLES_PER_TURN`), 式 (4)(5) 準拠螺旋サンプリング、1 度超折れ判定・幾何交差・逆行辺計測 |
 
@@ -46,7 +46,7 @@
 ### 工程 4: 交差削減（`src/radial_layout/crossing_reduction.py::reduce_crossings`）
 - **既定アルゴリズム（`global-sifting`）**:
   1. **初期配置**: `cartesian-barycenter`（Bachmaier 2007 §IV-B のデカルト重心法＋初期巻き数割当）で初期順序・初期巻き数を構築する。
-  2. **Global Block Sifting（`rounds=10`）**: 内部区間が 0 交差かつ総交差 $> 0$ の場合、各実頂点と各最大ダミー鎖を 1 ブロックとして全体順序上で同時に移動させる `_global_radial_sifting`（Bachmaier et al., 2011 §3.1・§5.4）を最大 10 ラウンド実行する（ブロック前後関係に閉路がある場合は層内正規化位置の平均から初期ブロック順を構築）。
+  2. **Global Block Sifting（`rounds=5`）**: 内部区間が 0 交差かつ総交差 $> 0$ の場合、各実頂点と各最大ダミー鎖を 1 ブロックとして全体順序上で同時に移動させる `_global_radial_sifting`（Bachmaier et al., 2011 §3.1・§5.4）を最大 5 ラウンド実行する（ブロック前後関係に閉路がある場合は層内正規化位置の平均から初期ブロック順を構築）。
   3. **2 層フォールバック**: 層数 $\le 2$ または `initial_winding` 指定時は Bachmaier (2007) §IV-A / Algorithm 1 の 2 層 `sifting` を用いる。
   4. **重み付けと角度平衡化**: 内部区間同士の交差には §V-A1 に従い探索対象区間数 `len(swept_edges)` の重みを付与する。各層境界では **Algorithm 2**（`balance_level_rotation`）によりレベル回転を行い、式 (4) の幾何的符号規約 $\alpha_v - \alpha_u + 2\pi \psi(e)$（`angle_difference="geometric"`）のもとで平均角度幅を最小化する（回転量は `floor(r + 0.5)` 相当）。単一頂点層に接続する辺の巻き数は 0 に固定する。
 
