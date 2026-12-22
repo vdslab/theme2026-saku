@@ -1,13 +1,14 @@
 import { useViewport } from "./useViewport";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { TranslationKeys } from "../i18n/translations";
-import type { NodeId, TorusLayoutResponse } from "../types";
+import type { NodeId, PeriodicLayoutResponse } from "../types";
 import type { DisplayOptionsState } from "./GraphInputPanel";
 
 const EDGE_COLOR = "#333333";
 
 interface TorusCanvasProps {
-  data: TorusLayoutResponse | null;
+  data: PeriodicLayoutResponse | null;
+  surface?: "torus" | "cylinder";
   displayOptions: DisplayOptionsState;
   hoveredNodeId: NodeId | null;
   onHoverNode: (id: NodeId | null) => void;
@@ -16,11 +17,13 @@ interface TorusCanvasProps {
 
 export function TorusCanvas({
   data,
+  surface = "torus",
   displayOptions,
   hoveredNodeId,
   onHoverNode,
   t,
 }: TorusCanvasProps) {
+  const markerId = useId();
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
   const { svgProps, toolbar, zoom, pan } = useViewport(t);
 
@@ -57,15 +60,16 @@ export function TorusCanvas({
   const frameW = bounds.width * SCALE;
   const frameH = bounds.height * SCALE;
 
+  const showVerticalTiles = displayOptions.showTiles && surface === "torus";
   const pad = displayOptions.showTiles ? 0.35 : 0.6;
   const vbX =
     frameX - (displayOptions.showTiles ? frameW * 0.65 : frameW * 0.12) - pad * SCALE;
   const vbY =
-    frameY - (displayOptions.showTiles ? frameH * 0.65 : frameH * 0.12) - pad * SCALE;
+    frameY - (showVerticalTiles ? frameH * 0.65 : frameH * 0.12) - pad * SCALE;
   const vbW =
     frameW * (displayOptions.showTiles ? 2.3 : 1.24) + pad * 2 * SCALE;
   const vbH =
-    frameH * (displayOptions.showTiles ? 2.3 : 1.24) + pad * 2 * SCALE;
+    frameH * (showVerticalTiles ? 2.3 : 1.24) + pad * 2 * SCALE;
 
   const hasHover = hoveredNodeId !== null || hoveredEdgeId !== null;
   const isEdgeHighlighted = (edgeId: string, source: NodeId, target: NodeId) => {
@@ -75,7 +79,7 @@ export function TorusCanvas({
   };
 
   const tileOffsets = displayOptions.showTiles
-    ? [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ dx, dy })))
+    ? [-1, 0, 1].flatMap((dx) => (showVerticalTiles ? [-1, 0, 1] : [0]).map((dy) => ({ dx, dy })))
     : [{ dx: 0, dy: 0 }];
 
   const viewCenter = { x: vbX + vbW / 2, y: vbY + vbH / 2 };
@@ -88,13 +92,13 @@ export function TorusCanvas({
         viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
         {...svgProps}
         role="img"
-        aria-label={t("methodTorus")}
+        aria-label={t(surface === "torus" ? "methodTorus" : "methodCylinder")}
       >
         <defs>
           {/* Paths end at the node center. Offset arrow tips by the node radius,
               independently of the stroke width used for highlighting and zoom. */}
           <marker
-            id="arrow-edge"
+            id={`${markerId}-arrow`}
             viewBox="0 0 10 10"
             markerUnits="userSpaceOnUse"
             refX="23"
@@ -106,7 +110,7 @@ export function TorusCanvas({
             <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill={EDGE_COLOR} />
           </marker>
           <marker
-            id="arrow-tile-muted"
+            id={`${markerId}-muted`}
             viewBox="0 0 10 10"
             markerUnits="userSpaceOnUse"
             refX="23"
@@ -138,10 +142,15 @@ export function TorusCanvas({
                   width={frameW}
                   height={frameH}
                   fill={isCenter ? "#ffffff" : "#f4f5f7"}
-                  stroke={isCenter ? "#1f2937" : "#cbd5e1"}
+                  stroke={surface === "cylinder" ? "none" : isCenter ? "#1f2937" : "#cbd5e1"}
                   strokeWidth={isCenter ? 1.8 / zoom : 1 / zoom}
                   strokeDasharray={isCenter ? undefined : "4,4"}
                 />
+
+                {surface === "cylinder" && [frameX, frameX + frameW].map((x) => (
+                  <line key={x} x1={x} x2={x} y1={frameY} y2={frameY + frameH}
+                    stroke="#475569" strokeWidth={1.5 / zoom} strokeDasharray="4,4" />
+                ))}
 
                 {data.edges.map((edge) => {
                   const highlighted = isEdgeHighlighted(
@@ -175,7 +184,7 @@ export function TorusCanvas({
                             strokeWidth={(highlighted && hasHover ? 2.6 : 1.7) / Math.sqrt(zoom)}
                             markerEnd={
                               seg.has_arrow
-                                ? `url(#${isCenter ? "arrow-edge" : "arrow-tile-muted"})`
+                                ? `url(#${markerId}-${isCenter ? "arrow" : "muted"})`
                                 : undefined
                             }
                           />
@@ -194,7 +203,7 @@ export function TorusCanvas({
                     !hasHover || node.is_dummy || relatedNodeIds.has(node.id);
                   return (
                     <g
-                      key={String(node.id)}
+                      key={JSON.stringify(node.id)}
                       opacity={active ? 1 : 0.25}
                       onMouseEnter={() => !node.is_dummy && onHoverNode(node.id)}
                       onMouseLeave={() => !node.is_dummy && onHoverNode(null)}

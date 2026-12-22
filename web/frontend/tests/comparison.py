@@ -9,7 +9,7 @@ URL = "http://localhost:5173/"
 
 def check_layout(page: Page) -> None:
     page.goto(URL)
-    expect(page.locator(".layout-svg")).to_have_count(3)
+    expect(page.locator(".layout-svg")).to_have_count(4)
     expect(page.locator(".preset-picker option")).to_have_count(6)
     for language in ["en", "ja"]:
         if language == "ja":
@@ -23,7 +23,7 @@ def check_layout(page: Page) -> None:
             )
             assert rects[0] < height
             if width >= 1024:
-                assert len(set(rects)) == 1, rects
+                assert rects[0] == rects[1] < rects[2] == rects[3], rects
             print(language, width, "first diagram:", round(rects[0]))
 
         # Check each form at the narrowest width, including the seed controls.
@@ -38,13 +38,17 @@ def check_layout(page: Page) -> None:
         page.set_viewport_size({"width": 1440, "height": 900})
         page.screenshot(path="output/web_comparison_ux_20261217/after-1440.png")
         page.set_viewport_size({"width": 390, "height": 844})
-    expect(page.locator("tbody tr").first.locator("td")).to_have_text(["0", "2", "1"])
+    expect(page.locator("tbody tr").first.locator("td")).to_have_text(
+        ["0", "0", "2", "1"]
+    )
     expect(page.locator(".torus svg.layout-svg rect")).to_have_count(9)
-    page.get_by_label("3×3 周囲タイル").uncheck()
+    expect(page.locator(".cylinder svg.layout-svg rect")).to_have_count(3)
+    page.get_by_label("周囲タイル").uncheck()
     expect(page.locator(".torus svg.layout-svg rect")).to_have_count(1)
+    expect(page.locator(".cylinder svg.layout-svg rect")).to_have_count(1)
     page.get_by_label("凡例").uncheck()
     expect(page.locator(".legend-bar")).to_have_count(0)
-    for mode in ["トーラス", "dot", "放射型"]:
+    for mode in ["トーラス", "円筒", "dot", "放射型"]:
         page.get_by_role("button", name=mode, exact=True).click()
         expect(page.locator(".layout-svg")).to_have_count(1)
         page.get_by_role("button", name="拡大").click()
@@ -59,10 +63,10 @@ def check_layout(page: Page) -> None:
     page.keyboard.up("Shift")
     expect(reset).to_contain_text("112%")
     reset.click()
-    page.get_by_role("button", name="3手法比較").click()
+    page.get_by_role("button", name="4手法比較").click()
     page.locator(".preset-picker select").select_option("dag_12")
     expect(page.locator(".summary-stats")).to_contain_text("12 頂点")
-    expect(page.locator(".layout-svg")).to_have_count(3, timeout=15000)
+    expect(page.locator(".layout-svg")).to_have_count(4, timeout=15000)
     page.get_by_role("button", name="テキスト入力").click()
     page.locator("textarea").fill("0 -> 0")
     page.get_by_role("button", name="入力グラフを適用").click()
@@ -75,7 +79,7 @@ def check_requests(page: Page) -> None:
     delayed: list[Route] = []
     page.route("**/api/graph/presets", delayed.append)
     page.goto(URL)
-    expect(page.locator(".layout-svg")).to_have_count(3)
+    expect(page.locator(".layout-svg")).to_have_count(4)
     page.route("**/api/layout/torus", delayed.append)
     page.get_by_role("button", name="Custom").click()
     page.locator("textarea").fill("0 -> 1\n1 -> 2\n2 -> 0")
@@ -92,7 +96,7 @@ def check_requests(page: Page) -> None:
             route.fulfill(status=503)
     expect(page.locator(".torus [role=alert]")).to_contain_text("HTTP 503")
     page.get_by_role("button", name="Retry").click()
-    expect(page.locator(".layout-svg")).to_have_count(3)
+    expect(page.locator(".layout-svg")).to_have_count(4)
     page.get_by_role("button", name="Presets").click()
     expect(page.locator(".preset-picker option")).to_have_count(7)
     expect(page.locator(".summary-stats")).to_contain_text("3 nodes")
@@ -100,11 +104,11 @@ def check_requests(page: Page) -> None:
     page.route("**/api/graph/generate", lambda route: route.fulfill(status=422))
     page.get_by_role("button", name="Generate & Layout").click()
     expect(page.locator(".input-panel [role=alert]")).to_be_visible()
-    expect(page.locator(".layout-svg")).to_have_count(3)
+    expect(page.locator(".layout-svg")).to_have_count(4)
     page.unroute("**/api/graph/generate")
     page.get_by_role("button", name="Generate & Layout").click()
     expect(page.locator(".summary-stats")).to_contain_text("14 nodes")
-    expect(page.locator(".layout-svg")).to_have_count(3, timeout=20000)
+    expect(page.locator(".layout-svg")).to_have_count(4, timeout=20000)
 
 
 if __name__ == "__main__":

@@ -124,6 +124,7 @@ def compute_radial_layout(request: RadialLayoutRequest) -> RadialLayoutResponse:
         edges=edge_items,
         metrics=RadialMetrics(
             crossings=int(drawing_metrics["geometric_crossings"]),
+            combinatorial_crossings=embedding.crossings,
             bends=int(drawing_metrics["bends"]),
             reverse_direction_edges=len(acyclic.reversed_edges),
             layer_count=len(proper.layers),

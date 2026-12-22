@@ -4,14 +4,16 @@
 
 ## ライブ Web デモ
 
-ブラウザから提案手法・Graphviz `dot`・放射型杉山（Radial）の 3 手法を並べて比較できます。
+ブラウザから提案手法・循環階層の円筒描画・Graphviz `dot`・放射型杉山（Radial）の 4 手法を並べて比較できます。
 
 - **Web デモ (GitHub Pages)**: https://vdslab.github.io/theme2026-saku/
 - **バックエンド API (Vercel / FastAPI + OR-Tools CP-SAT)**: https://theme2026-saku.vercel.app/api/health
 
 ### Web デモの構成・機能
-- **フロントエンド (`web/frontend/`)**: React + TypeScript + Vite。Graphviz `dot` はブラウザ内 WASM（`@viz-js/viz`）で実行。3×3 周囲タイル表示 ON/OFF、頂点・辺ホバー連動ハイライト、ダミー頂点・層ラベル・凡例切替、ズーム・パン、英語 / 日本語切替に対応。
-- **バックエンド (`web/backend/`)**: FastAPI。提案手法（`solver="cpsat"`）、放射型杉山（`radial_layout`）、および `src/generator/` の 5 種類のランダムグラフ生成・代表プリセットを提供（Web 上限: 頂点数 $\le 50$・辺数 $\le 200$、CP-SAT 時間上限 5 秒）。
+- **フロントエンド (`web/frontend/`)**: React + TypeScript + Vite。Graphviz `dot` はブラウザ内 WASM（`@viz-js/viz`）で実行。周囲タイル表示（トーラスは縦横、円筒は左右）、頂点・辺ホバー連動ハイライト、ダミー頂点・層ラベル・凡例切替、ズーム・パン、英語 / 日本語切替に対応。
+- **バックエンド (`web/backend/`)**: FastAPI。提案手法（`solver="cpsat"`）、円筒（`/api/layout/cylinder`）、放射型杉山（`radial_layout`）、および `src/generator/` の 5 種類のランダムグラフ生成・代表プリセットを提供（Web 上限: 頂点数 $\le 50$・辺数 $\le 200$、CP-SAT 時間上限 5 秒）。
+
+円筒は `cylindrical_layout` の既定構成（SE-MST、global sifting、Cyclic BK）で独自に階層を割り当てます。単純有向グラフが入力で、左右だけが周期境界です。放射型は論文評価と同じらせん経路を表示し、完成図の幾何交差数と層順・巻き数に基づく組合せ交差数を表示します。トーラスは CP-SAT の時間制限付きで、モデルの求解状況を確認できます。
 
 ---
 

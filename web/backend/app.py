@@ -12,6 +12,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .schemas import (
+    CylinderLayoutRequest,
+    CylinderLayoutResponse,
     DEFAULT_WORKERS,
     GenerateGraphRequest,
     GenerateGraphResponse,
@@ -25,6 +27,7 @@ from .schemas import (
     TorusLayoutRequest,
     TorusLayoutResponse,
 )
+from .services.cylinder_service import compute_cylinder_layout
 from .services.graph_service import create_generated_graph, list_presets
 from .services.radial_service import compute_radial_layout
 from .services.torus_service import compute_torus_layout
@@ -40,7 +43,7 @@ def _allowed_origins() -> list[str]:
 app = FastAPI(
     title="Torus Sugiyama Layout Demo API",
     version="0.1.0",
-    description="CP-SAT flat-torus Sugiyama framework and radial Sugiyama baseline API.",
+    description="Flat-torus, cylindrical and radial Sugiyama layouts.",
 )
 
 app.add_middleware(
@@ -90,5 +93,13 @@ def layout_torus_endpoint(request: TorusLayoutRequest) -> TorusLayoutResponse:
 def layout_radial_endpoint(request: RadialLayoutRequest) -> RadialLayoutResponse:
     try:
         return compute_radial_layout(request)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/layout/cylinder", response_model=CylinderLayoutResponse)
+def layout_cylinder_endpoint(request: CylinderLayoutRequest) -> CylinderLayoutResponse:
+    try:
+        return compute_cylinder_layout(request)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error

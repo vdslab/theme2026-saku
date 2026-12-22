@@ -1,4 +1,5 @@
 import type {
+  CylinderLayoutResponse,
   GraphData,
   GraphPreset,
   GraphType,
@@ -80,5 +81,14 @@ export async function fetchRadialLayout(
       nodes: graph.nodes,
       edges: graph.edges,
     }),
+  });
+}
+
+export async function fetchCylinderLayout(
+  graph: GraphData,
+): Promise<CylinderLayoutResponse> {
+  return requestJson<CylinderLayoutResponse>("/api/layout/cylinder", {
+    method: "POST",
+    body: JSON.stringify({ nodes: graph.nodes, edges: graph.edges }),
   });
 }
