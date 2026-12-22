@@ -61,7 +61,7 @@ export interface TorusEdgeItem {
   segments: TorusSegmentItem[];
 }
 
-export interface TorusLayoutResponse {
+export interface PeriodicLayoutResponse {
   bounds: {
     x_min: number;
     x_max: number;
@@ -73,16 +73,6 @@ export interface TorusLayoutResponse {
   };
   nodes: TorusNodeItem[];
   edges: TorusEdgeItem[];
-  solver: {
-    status: SolverStatus;
-    search_status: SolverStatus | null;
-    balance_status: SolverStatus | null;
-    search_seconds: number;
-    balance_seconds: number;
-    total_seconds: number;
-    layer_count: number | null;
-    torus_count: number | null;
-  };
   metrics: {
     crossings: number;
     bends: number;
@@ -93,6 +83,23 @@ export interface TorusLayoutResponse {
     dummy_nodes: number;
     total_edge_length: number;
     layout_seconds: number;
+  };
+}
+
+export interface CylinderLayoutResponse extends PeriodicLayoutResponse {
+  layer_method: string;
+}
+
+export interface TorusLayoutResponse extends PeriodicLayoutResponse {
+  solver: {
+    status: SolverStatus;
+    search_status: SolverStatus | null;
+    balance_status: SolverStatus | null;
+    search_seconds: number;
+    balance_seconds: number;
+    total_seconds: number;
+    layer_count: number | null;
+    torus_count: number | null;
   };
   seam_method_used: string | null;
 }
@@ -129,6 +136,7 @@ export interface RadialLayoutResponse {
   edges: RadialEdgeItem[];
   metrics: {
     crossings: number;
+    combinatorial_crossings: number;
     bends: number;
     reverse_direction_edges: number;
     layer_count: number;

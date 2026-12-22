@@ -53,6 +53,16 @@ class TorusLayoutRequest(GraphPayload):
     )
 
 
+class CylinderLayoutRequest(GraphPayload):
+    """単純有向グラフの循環階層描画リクエスト。"""
+
+    @model_validator(mode="after")
+    def validate_simple_edges(self) -> "CylinderLayoutRequest":
+        if len(set(self.edges)) != len(self.edges):
+            raise ValueError("cylinder layout requires unique directed edges")
+        return self
+
+
 class RadialLayoutRequest(GraphPayload):
     """比較手法（放射型 Sugiyama）レイアウトの計算リクエスト。"""
 
@@ -162,13 +172,20 @@ class TorusMetrics(BaseModel):
     layout_seconds: float
 
 
-class TorusLayoutResponse(BaseModel):
+class PeriodicLayoutResponse(BaseModel):
     bounds: TorusBounds
     nodes: list[TorusNodeItem]
     edges: list[TorusEdgeItem]
-    solver: TorusSolverInfo
     metrics: TorusMetrics
+
+
+class TorusLayoutResponse(PeriodicLayoutResponse):
+    solver: TorusSolverInfo
     seam_method_used: str | None
+
+
+class CylinderLayoutResponse(PeriodicLayoutResponse):
+    layer_method: str
 
 
 class RadialNodeItem(BaseModel):
@@ -200,6 +217,7 @@ class RadialBounds(BaseModel):
 
 class RadialMetrics(BaseModel):
     crossings: int
+    combinatorial_crossings: int
     bends: int
     reverse_direction_edges: int
     layer_count: int

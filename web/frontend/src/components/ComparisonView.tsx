@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { TranslationKeys } from "../i18n/translations";
 import type {
+  CylinderLayoutResponse,
   DotLayoutResponse,
   NodeId,
   RadialLayoutResponse,
@@ -12,13 +13,14 @@ import { StatusBadge } from "./StatusBadge";
 import { TorusCanvas } from "./TorusCanvas";
 import type { PanelState } from "./useLayout";
 
-export type ViewMode = "parallel" | "torus" | "dot" | "radial";
+export type ViewMode = "parallel" | "torus" | "cylinder" | "dot" | "radial";
 
 interface ComparisonViewProps {
   t: (key: TranslationKeys) => string;
   viewMode: ViewMode;
   onChangeViewMode: (mode: ViewMode) => void;
   torus: PanelState<TorusLayoutResponse>;
+  cylinder: PanelState<CylinderLayoutResponse>;
   dot: PanelState<DotLayoutResponse>;
   radial: PanelState<RadialLayoutResponse>;
   displayOptions: DisplayOptionsState;
@@ -27,6 +29,7 @@ interface ComparisonViewProps {
 const modes = [
   ["parallel", "viewParallel"],
   ["torus", "viewFocusTorus"],
+  ["cylinder", "viewFocusCylinder"],
   ["dot", "viewFocusDot"],
   ["radial", "viewFocusRadial"],
 ] as const;
@@ -36,6 +39,7 @@ export function ComparisonView({
   viewMode,
   onChangeViewMode,
   torus,
+  cylinder,
   dot,
   radial,
   displayOptions,
@@ -90,6 +94,7 @@ export function ComparisonView({
       </div>
       <div className={viewMode === "parallel" ? "canvas-grid" : "canvas-single"}>
         {panel("torus", "methodTorus", torus, <TorusCanvas data={torus.data} {...shared} />)}
+        {panel("cylinder", "methodCylinder", cylinder, <TorusCanvas surface="cylinder" data={cylinder.data} {...shared} />)}
         {panel("dot", "methodDot", dot, <PlanarCanvas mode="dot" dotData={dot.data} {...shared} />)}
         {panel("radial", "methodRadial", radial, <PlanarCanvas mode="radial" radialData={radial.data} {...shared} />)}
       </div>

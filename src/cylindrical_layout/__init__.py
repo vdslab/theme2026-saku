@@ -6,7 +6,6 @@ from .crossing_reduction import (
     count_crossings,
     reduce_crossings,
 )
-from .drawing import create_cylindrical_figure, draw_cylindrical_graph
 from .layer_assignment import (
     LAYERING_METHODS,
     assign_layers,
@@ -46,3 +45,11 @@ __all__ = [
     "run_pipeline",
     "total_cyclic_span",
 ]
+
+
+def __getattr__(name: str):
+    if name in ("create_cylindrical_figure", "draw_cylindrical_graph"):
+        from . import drawing
+
+        return getattr(drawing, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

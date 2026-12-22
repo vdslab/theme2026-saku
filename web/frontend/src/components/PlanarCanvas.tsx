@@ -195,7 +195,7 @@ export function PlanarCanvas({
             const isHovered = hoveredNodeId === node.id;
             return (
               <g
-                key={String(node.id)}
+                key={JSON.stringify(node.id)}
                 opacity={hoveredNodeId === null || isHovered || node.is_dummy ? 1 : 0.45}
                 onMouseEnter={() => !node.is_dummy && onHoverNode(node.id)}
                 onMouseLeave={() => !node.is_dummy && onHoverNode(null)}

@@ -43,6 +43,42 @@ def test_presets_and_layouts():
         radial = radial_res.json()
         assert len(radial["edges"]) == len(preset["edges"])
         assert len(radial["radii"]) >= 1
+        assert radial["metrics"]["combinatorial_crossings"] >= 0
+
+        cylinder_res = client.post("/api/layout/cylinder", json=payload)
+        assert cylinder_res.status_code == 200
+        cylinder = cylinder_res.json()
+        assert cylinder["metrics"]["reverse_direction_edges"] == 0
+        assert cylinder["metrics"]["vertical_wraps"] == 0
+        assert [(edge["source"], edge["target"]) for edge in cylinder["edges"]] == [
+            tuple(edge) for edge in preset["edges"]
+        ]
+
+
+def test_cylinder_seam_and_terminal_arrow():
+    res = client.post(
+        "/api/layout/cylinder",
+        json={"nodes": [0, "1"], "edges": [[0, "1"], ["1", 0]]},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    bounds = data["bounds"]
+    wraps = 0
+    for edge in data["edges"]:
+        segments = edge["segments"]
+        assert [segment["has_arrow"] for segment in segments] == [False] * (
+            len(segments) - 1
+        ) + [True]
+        for segment in segments:
+            assert segment["source_pos"]["x"] < segment["target_pos"]["x"]
+        for a, b in zip(segments, segments[1:]):
+            end, start = a["target_pos"], b["source_pos"]
+            if end != start:
+                assert end["x"] == pytest.approx(bounds["x_max"])
+                assert start["x"] == pytest.approx(bounds["x_min"])
+                assert end["y"] == pytest.approx(start["y"])
+                wraps += 1
+    assert wraps == data["metrics"]["horizontal_wraps"] > 0
 
 
 @pytest.mark.parametrize(
@@ -109,7 +145,9 @@ def test_backend_runs_without_gurobipy_or_matplotlib():
         "r1 = c.post('/api/layout/torus', json={'nodes':[0,1,2], 'edges':[[0,1],[1,2],[2,0]]}); "
         "assert r1.status_code == 200 and r1.json()['solver']['status'] == 'OPTIMAL'; "
         "r2 = c.post('/api/layout/radial', json={'nodes':[0,1,2], 'edges':[[0,1],[1,2],[2,0]]}); "
-        "assert r2.status_code == 200"
+        "assert r2.status_code == 200; "
+        "r3 = c.post('/api/layout/cylinder', json={'nodes':[0,1,2], 'edges':[[0,1],[1,2],[2,0]]}); "
+        "assert r3.status_code == 200"
     )
     proc = subprocess.run(
         [sys.executable, "-c", code],

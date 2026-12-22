@@ -87,10 +87,6 @@ def compute_torus_layout(request: TorusLayoutRequest) -> TorusLayoutResponse:
     graph = Graph(tuple(request.nodes), tuple(request.edges))
     config = PipelineConfig(
         solver="cpsat",
-        balance_method="diff",
-        sifting_method="paper-54",
-        seam_method="joint",
-        coordinate_method="brandes_koepf_blocks_unsplit",
         solver_options=SolverOptions(
             max_time_in_seconds=request.time_limit_seconds,
             num_search_workers=DEFAULT_WORKERS,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  fetchCylinderLayout,
   fetchPresets,
   fetchRadialLayout,
   fetchTorusLayout,
@@ -65,6 +66,7 @@ export function App() {
   });
 
   const torusState = useLayout(graph, fetchTorusLayout);
+  const cylinderState = useLayout(graph, fetchCylinderLayout);
   const dotState = useLayout(graph, computeDotLayout);
   const radialState = useLayout(graph, fetchRadialLayout);
 
@@ -155,6 +157,7 @@ export function App() {
             viewMode={viewMode}
             onChangeViewMode={setViewMode}
             torus={torusState}
+            cylinder={cylinderState}
             dot={dotState}
             radial={radialState}
             displayOptions={displayOptions}
@@ -162,6 +165,7 @@ export function App() {
           <MetricsTable
             t={t}
             torus={torusState.data}
+            cylinder={cylinderState.data}
             dot={dotState.data}
             radial={radialState.data}
           />

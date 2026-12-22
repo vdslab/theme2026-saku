@@ -198,6 +198,7 @@ def crossing_metrics(
 ) -> dict[str, int]:
     """Count transverse events, including at dummy nodes and on the cut."""
     copies = multiplicities or {}
+    edge_order = {route.edge: index for index, route in enumerate(routes)}
     endpoints: dict[tuple[float, float], dict[Any, set[float]]] = defaultdict(
         lambda: defaultdict(set)
     )
@@ -259,7 +260,7 @@ def crossing_metrics(
             tuple[float, float],
         ]
     ] = []
-    for segment in sorted(segments):
+    for segment in sorted(segments, key=lambda segment: segment[:4]):
         left, _, bottom, top, edge, a, b = segment
         active = [other for other in active if other[1] + EPS >= left]
         for _, _, low, high, other_edge, c, d in active:
@@ -268,7 +269,9 @@ def crossing_metrics(
             point, overlap = hit(a, b, c, d)
             if overlap:
                 overlaps.add(
-                    (edge, other_edge) if edge <= other_edge else (other_edge, edge)
+                    (edge, other_edge)
+                    if edge_order[edge] <= edge_order[other_edge]
+                    else (other_edge, edge)
                 )
             if point is not None:
                 key = point_key(point)
@@ -299,7 +302,11 @@ def crossing_metrics(
             if alternate(list(a), list(b)):
                 centerline_crossings += 1
                 crossings += weight
-                pairs.add((edge, other) if edge <= other else (other, edge))
+                pairs.add(
+                    (edge, other)
+                    if edge_order[edge] <= edge_order[other]
+                    else (other, edge)
+                )
             else:
                 touches += weight
 
