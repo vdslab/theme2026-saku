@@ -40,6 +40,7 @@ def sift_blocks_paper_54(
     *,
     early_exit: bool = True,
     optimize_work: bool = False,
+    allow_y_wrap: bool = True,
     should_stop: Callable[[], bool] | None = None,
     on_round_end: Callable[[int, Layers, Winding, int], None] | None = None,
 ) -> tuple[Layers, Winding, Paper54Stats]:
@@ -47,6 +48,8 @@ def sift_blocks_paper_54(
 
     Apply the radial scan in §5.4 to cyclically adjacent layers. The
     last-to-first strip participates in the same swaps and crossing counts.
+    With ``allow_y_wrap=False``, scan from the first to the last position
+    with every winding fixed at zero.
 
     - Incremental crossing delta updates on adjacent block swaps (Algorithm 4).
     - One cyclic pass starting from each block's current position.
@@ -288,6 +291,35 @@ def sift_blocks_paper_54(
                 continue
 
             orig_idx = sequence.index(block)
+            if not allow_y_wrap:
+                cur_delta = 0
+                for idx in range(orig_idx, 0, -1):
+                    other = sequence[idx - 1]
+                    delta, _ = swap_blocks(other, block)
+                    cur_delta += delta
+                    sequence[idx - 1], sequence[idx] = block, other
+                    stats.swap_steps += 1
+                cur_idx = 0
+                best_idx, best_delta = orig_idx, 0
+                for candidate in range(n_blocks):
+                    if should_stop is not None and should_stop():
+                        move_block_to_index(block, cur_idx, orig_idx)
+                        return order, winding, stats
+                    if candidate > 0:
+                        other = sequence[candidate]
+                        delta, _ = swap_blocks(block, other)
+                        cur_delta += delta
+                        sequence[cur_idx], sequence[candidate] = other, block
+                        cur_idx = candidate
+                        stats.swap_steps += 1
+                    if cur_delta < best_delta:
+                        best_idx, best_delta = cur_idx, cur_delta
+                move_block_to_index(block, cur_idx, best_idx)
+                if best_delta < 0:
+                    total_crossings += best_delta
+                    improved = True
+                continue
+
             in_strips: list[tuple[tuple[int, int], list[Edge]]] = []
             for pair, inc in block_in_outer[block].items():
                 in_strips.append((pair, sorted(inc, key=lambda e: pos[e[0]])))

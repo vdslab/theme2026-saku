@@ -126,10 +126,10 @@ Algo2を有効にした場合は層回転の後に、いずれの場合も切れ
 
 ## 境界通過線分数の最適化
 
-既定の `joint` は `crossing/joint_seam.py` の循環DPで、各層の切れ目と隣接層ペアごとの共通整数巻きを選びます。
-ダミー同士の境界通過を0本にする組合せの中で、上下境界を通る全線分数を最小化します。
-0本にできる組合せがなければエラーで報告します。
-分割なしBKの層内順序制約が循環した場合は、従来方式でもダミー同士の通過を0本に保って座標を割り当てられるときに限り、警告を出して従来方式を適用します。
+既定の `joint` は、ダミー同士の境界通過が0本で、分割なしBKの層内順序制約が無閉路になる切れ目の中から、上下境界を通る全線分数を最小化します。
+循環DPで各層の切れ目と隣接層ペアごとの共通整数巻きを求め、緩和最適解が無閉路ならそのまま採用します。
+閉路がある場合は、DPの残余コストを下界として、無閉路の切れ目をA*で探索します。
+既定の50,000展開に達すると、得られている実行可能解を返します。実行可能解が得られなければエラーで報告します。
 CLIの `result.json` では `settings.seam_method_used` に実際の方式を記録します。
 
 `legacy` はUNWIND-LEVELと `crossing/seam.py` の差分更新DPを順に適用します。
@@ -141,7 +141,8 @@ config = PipelineConfig(seam_method="legacy")
 crossing = reduce_crossings(subdivided, seam_method="legacy")
 ```
 
-`crossing.optimize_joint_seam(subdivided, crossing)` で同時最適化を単独適用でき、解がない場合は `None` を返します。
+`crossing.optimize_joint_seam(subdivided, crossing)` で同時最適化を単独適用でき、実行可能解が得られなければ `None` を返します。
+`require_acyclic_blocks=False` を指定すると、内部線分の境界通過だけを制約した緩和最適解を返します。
 `crossing.optimize_seam(subdivided, crossing)` で固定した整数周に対する切れ目DPを適用でき、
 `crossing.count_seam_segments(subdivided, crossing)` で通過線分数を数えられます。
 入力は循環隣接レイヤー間の辺に分割済みであることが必要です。
@@ -163,16 +164,25 @@ from torus_layout.pipeline import run_pipeline
 from torus_layout.reporting import report_pipeline
 from torus_layout.drawing import DrawingOptions, draw_layout
 
-nodes, edges, used_seed = generate_graph("cyclic", n=8, num_cycles=2, edge_prob=0.01, seed=42)
-result = run_pipeline(Graph(tuple(nodes), tuple(edges)), PipelineConfig(
-    balance_method="diff", rounds=5,
-))
+nodes, edges, used_seed = generate_graph(
+    "cyclic", n=8, num_cycles=2, edge_prob=0.01, seed=42
+)
+result = run_pipeline(
+    Graph(tuple(nodes), tuple(edges)),
+    PipelineConfig(
+        balance_method="diff",
+        rounds=5,
+    ),
+)
 if result is not None:
     report_pipeline(result)
     draw_layout(
-        result.subdivided, result.crossing, result.coordinates,
+        result.subdivided,
+        result.crossing,
+        result.coordinates,
         options=DrawingOptions(tile_surroundings=True, surrounding_opacity=0.5),
-        save_path="layout.png", show=False,
+        save_path="layout.png",
+        show=False,
     )
 ```
 

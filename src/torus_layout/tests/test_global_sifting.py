@@ -5,12 +5,15 @@ import pytest
 from generator import generate_graph
 from torus_layout.crossing import count_crossings, reduce_crossings
 from torus_layout.crossing.global_sifting import _strip_score, sift_blocks
+from torus_layout.crossing.initialization import initial_orders
 from torus_layout.crossing.lib.crossings import (
+    count_all_crossings,
     crossings_between_edges,
     pair_crossings,
     pair_positions,
 )
 from torus_layout.crossing.lib.embedding import edges_by_directed_strip
+from torus_layout.crossing.paper_sifting import sift_blocks_paper_54
 from torus_layout.models import (
     Edge,
     Flags,
@@ -174,8 +177,6 @@ def test_parting_matches_winding_enumeration_for_either_endpoint(outgoing):
 def test_sparse_candidates_preserve_first_minimizer_and_windings(seed):
     from random import Random
 
-    from torus_layout.crossing.initialization import initial_orders
-
     rng = Random(seed)
     layer_count = 2 + seed % 4
     nodes = tuple(range(layer_count * 3))
@@ -222,3 +223,64 @@ def test_sparse_candidates_preserve_first_minimizer_and_windings(seed):
     )
     stopped = sift_blocks(subgraph, start, layers, rounds=3, should_stop=lambda: True)
     assert stopped == sift_blocks(subgraph, start, layers, rounds=0)
+
+
+def test_paper_54_no_ywrap_preserves_zero_winding_and_exact_scores():
+    ranks: dict[Node, int] = {"p": 3, "q": 3, "r": 2, "s": 2, "a": 0, "b": 1, "c": 4}
+    original_edges = (("p", "s"), ("q", "r"), ("a", "b"), ("q", "c"))
+    flags: Flags = {edge: ranks[edge[0]] > ranks[edge[1]] for edge in original_edges}
+    graph = insert_dummy_nodes(
+        Graph(tuple(ranks), original_edges), LayerAssignmentResult(ranks, flags, 0)
+    )
+    layers = sorted(graph.layers)
+    edges = list(graph.graph.edges)
+    start = initial_orders(graph.layers, layers, edges)[0]
+    checks = []
+
+    def check_round(_index, order, winding, crossings):
+        assert winding == dict.fromkeys(edges, 0)
+        assert crossings == count_all_crossings(order, winding, layers, edges)
+        checks.append(crossings)
+
+    order, winding, stats = sift_blocks_paper_54(
+        graph,
+        start,
+        layers,
+        5,
+        optimize_work=True,
+        allow_y_wrap=False,
+        early_exit=False,
+        on_round_end=check_round,
+    )
+    assert stats.round_crossings == checks
+    assert len(checks) == 5
+    assert stats.round_crossings[-1] == count_all_crossings(
+        order, winding, layers, edges
+    )
+    assert stats.parting_tests == stats.parting_advances == stats.wrap_steps == 0
+    assert stats.swap_steps > 0
+
+    result = reduce_crossings(graph, 5, sifting_method="paper-54-no-ywrap")
+    assert result.order == order
+    assert result.winding_numbers == winding == dict.fromkeys(edges, 0)
+    assert count_crossings(graph, result) == stats.round_crossings[-1]
+
+    wrap_default = sift_blocks_paper_54(graph, start, layers, 5, optimize_work=True)
+    wrap_explicit = sift_blocks_paper_54(
+        graph, start, layers, 5, optimize_work=True, allow_y_wrap=True
+    )
+    assert wrap_default == wrap_explicit
+    wrap_order, wrap_winding, wrap_stats = wrap_default
+    assert wrap_order == {
+        0: ["a", 1, 4],
+        1: [2, 5, "b"],
+        2: ["s", "r"],
+        3: ["p", "q"],
+        4: [0, 3, "c"],
+    }
+    assert list(wrap_winding.values()) == [0, 0, 0, 0, 0, 0, 0, 0, -1, 0]
+    assert wrap_stats.round_crossings == [0, 0]
+    wrapped = reduce_crossings(
+        graph, 5, sifting_method="paper-54", unwind=False, optimize_seams=False
+    )
+    assert (wrapped.order, wrapped.winding_numbers) == (wrap_order, wrap_winding)

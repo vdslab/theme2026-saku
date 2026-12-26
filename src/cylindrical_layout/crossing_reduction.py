@@ -122,6 +122,45 @@ def _order_from_sequence(
     }
 
 
+def _neighbor_crossing_delta(
+    left: list[Node], right: list[Node], position: dict[Node, int]
+) -> int:
+    """片側の端点だけを交換したときの差分を、整列済み隣接リストから求める。"""
+    if not left or not right:
+        return 0
+    if len(left) == len(right) == 1:
+        a, b = position[left[0]], position[right[0]]
+        return (a < b) - (a > b)
+
+    delta = 0
+    j = 0
+    for node in left:
+        rank = position[node]
+        while j < len(right) and position[right[j]] < rank:
+            j += 1
+        # 同じ端点を共有する辺対の寄与は 0。
+        equal = j < len(right) and right[j] == node
+        delta += len(right) - 2 * j - equal
+    return delta
+
+
+def _swap_shared_neighbors(
+    left: Node,
+    right: Node,
+    neighbors: list[Node],
+    reverse: dict[Node, list[Node]],
+    slots: dict[Node, dict[Node, int]],
+) -> None:
+    """両頂点を含む逆向き隣接リストで、隣り合う2項を交換する。"""
+    for node in neighbors:
+        indices = slots[node]
+        right_idx = indices.get(right)
+        if right_idx is not None:
+            left_idx = indices[left]
+            reverse[node][left_idx], reverse[node][right_idx] = right, left
+            indices[left], indices[right] = right_idx, left_idx
+
+
 def _sift_blocks_global(
     graph: ProperCyclicGraph,
     rounds: int,
@@ -134,106 +173,87 @@ def _sift_blocks_global(
 
     blocks = _build_blocks(graph)
     node_block = {v: b_id for b_id, block in enumerate(blocks) for v in block}
-    block_layers: list[dict[int, Node]] = [
-        {graph.node_to_layer[v]: v for v in block} for block in blocks
-    ]
+    block_layers = [{graph.node_to_layer[v]: v for v in block} for block in blocks]
     for b_id, (block, layer_map) in enumerate(zip(blocks, block_layers)):
         if len(layer_map) != len(block):
             raise ValueError(f"block {b_id} has multiple vertices on the same layer")
 
     sequence = _initial_block_sequence(graph, blocks, node_block)
     order = _order_from_sequence(graph, sequence, node_block)
-    strips = _strip_edges(graph)
-    if len(sequence) <= 1:
-        return order, count_crossings(graph, order)
+    total_cross = count_crossings(graph, order)
+    position = {node: i for nodes in order.values() for i, node in enumerate(nodes)}
 
-    # ブロック b が変更したときに交差数が変わり得るストリップの集合。
-    affected_strips: list[list[int]] = []
-    for layer_map in block_layers:
-        touched: set[int] = set()
-        for layer in layer_map:
-            touched.add((layer - 1) % k)
-            touched.add(layer)
-        affected_strips.append(sorted(touched))
+    incoming: dict[Node, list[Node]] = {node: [] for node in position}
+    outgoing: dict[Node, list[Node]] = {node: [] for node in position}
+    for u, v in graph.edges:
+        outgoing[u].append(v)
+        incoming[v].append(u)
+    for adjacency in (incoming, outgoing):
+        for neighbors in adjacency.values():
+            neighbors.sort(key=position.__getitem__)
+    in_slots = {
+        node: {neighbor: i for i, neighbor in enumerate(neighbors)}
+        for node, neighbors in incoming.items()
+    }
+    out_slots = {
+        node: {neighbor: i for i, neighbor in enumerate(neighbors)}
+        for node, neighbors in outgoing.items()
+    }
 
-    strip_cross: list[int] = [
-        _strip_crossings(order[i], order[(i + 1) % k], strips[i]) for i in range(k)
-    ]
-    total_cross = sum(strip_cross)
+    def swap(left_idx: int) -> int:
+        left, right = sequence[left_idx], sequence[left_idx + 1]
+        sequence[left_idx], sequence[left_idx + 1] = right, left
+        left_layers, right_layers = block_layers[left], block_layers[right]
+        shared = left_layers.keys() & right_layers.keys()
+        delta = 0
+        for layer in shared:
+            u, v = left_layers[layer], right_layers[layer]
+            delta += _neighbor_crossing_delta(incoming[u], incoming[v], position)
+            delta += _neighbor_crossing_delta(outgoing[u], outgoing[v], position)
+
+            next_layer = (layer + 1) % k
+            if next_layer in shared:
+                u_next, v_next = left_layers[next_layer], right_layers[next_layer]
+                # 両端の順序が反転する辺対は交差の有無が変わらない。
+                # 始点側と終点側の両方で加えた仮の差分を取り消す。
+                u_out, v_out = out_slots[u], out_slots[v]
+                if u_next in u_out and v_next in v_out:
+                    delta -= 2
+                if v_next in u_out and u_next in v_out:
+                    delta += 2
+
+        for layer in shared:
+            u, v = left_layers[layer], right_layers[layer]
+            _swap_shared_neighbors(u, v, outgoing[u], incoming, in_slots)
+            _swap_shared_neighbors(u, v, incoming[u], outgoing, out_slots)
+            position[u], position[v] = position[v], position[u]
+        return delta
 
     for _ in range(rounds):
         if total_cross == 0:
             break
         improved = False
-        visits = list(sequence)
-        for b_id in visits:
-            touched_strips = affected_strips[b_id]
-            if not touched_strips:
-                continue
-            current_local_score = sum(strip_cross[s] for s in touched_strips)
-            if current_local_score == 0:
-                continue
-
-            cur_index = sequence.index(b_id)
-            remaining = sequence[:cur_index] + sequence[cur_index + 1 :]
-            best_index = cur_index
-            best_strip_scores = {s: strip_cross[s] for s in touched_strips}
-            best_local = current_local_score
-
-            # b_id が属する層に存在する他ブロック境界の直後のみ順序が変わる。
-            rem_rank = {m: i for i, m in enumerate(remaining)}
-            layer_map = block_layers[b_id]
-            local_others = {
-                layer: [v for v in order[layer] if node_block[v] != b_id]
-                for layer in layer_map
-            }
-            boundaries = {0}
-            for others in local_others.values():
-                for v in others:
-                    boundaries.add(rem_rank[node_block[v]] + 1)
-
-            for cand_idx in sorted(boundaries):
-                if cand_idx == cur_index:
-                    continue
-                cand_orders: dict[int, list[Node]] = {}
-                for layer, others in local_others.items():
-                    before = sum(rem_rank[node_block[v]] < cand_idx for v in others)
-                    cand_orders[layer] = (
-                        others[:before] + [layer_map[layer]] + others[before:]
-                    )
-                local_sum = 0
-                cand_scores: dict[int, int] = {}
-                for s in touched_strips:
-                    up_nodes = cand_orders.get(s, order[s])
-                    nxt = (s + 1) % k
-                    lo_nodes = cand_orders.get(nxt, order[nxt])
-                    sc = _strip_crossings(up_nodes, lo_nodes, strips[s])
-                    cand_scores[s] = sc
-                    local_sum += sc
-                    if local_sum >= best_local:
-                        break
-                else:
-                    if local_sum < best_local:
-                        best_local = local_sum
-                        best_index = cand_idx
-                        best_strip_scores = cand_scores
-
-            if best_index != cur_index:
-                sequence = remaining[:best_index] + [b_id] + remaining[best_index:]
-                rank = {m: i for i, m in enumerate(sequence)}
-                for layer in layer_map:
-                    order[layer] = sorted(
-                        order[layer], key=lambda v: rank[node_block[v]]
-                    )
-                for s, sc in best_strip_scores.items():
-                    total_cross += sc - strip_cross[s]
-                    strip_cross[s] = sc
+        for block in tuple(sequence):
+            original = sequence.index(block)
+            best_index = original
+            best_delta = delta = 0
+            for idx in range(original - 1, -1, -1):
+                delta += swap(idx)
+            for idx in range(len(sequence)):
+                if delta < best_delta:
+                    best_index, best_delta = idx, delta
+                if idx + 1 < len(sequence):
+                    delta += swap(idx)
+            for idx in range(len(sequence) - 2, best_index - 1, -1):
+                swap(idx)
+            if best_delta < 0:
+                total_cross += best_delta
                 improved = True
 
         if not improved:
             break
 
-    return order, total_cross
+    return _order_from_sequence(graph, sequence, node_block), total_cross
 
 
 def _barycenter_sweep(

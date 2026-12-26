@@ -34,12 +34,19 @@ def reduce_crossings(
     The seam optimizer requires a proper graph with cyclic adjacent-layer segments.
     With UNWIND and seam optimization enabled, joint mode requires zero
     internal seam segments. The legacy mode uses sequential UNWIND and DP.
+    The paper-54-no-ywrap mode returns the zero-winding sifting embedding directly.
     """
     if seam_method not in ("joint", "legacy"):
         raise ValueError(f"unknown seam method: {seam_method!r}")
     layers = sorted(graph.layers)
     edges = list(graph.graph.edges)
     order = initial_orders(graph.layers, layers, edges)[0]
+    if sifting_method == "paper-54-no-ywrap":
+        order, winding, _ = sift_blocks_paper_54(
+            graph, order, layers, rounds, optimize_work=True, allow_y_wrap=False
+        )
+        # Boundary rotations and seam optimization can introduce y-windings.
+        return CrossingResult(order, winding)
     if sifting_method == "paper-54":
         order, winding, _ = sift_blocks_paper_54(
             graph, order, layers, rounds, optimize_work=True
