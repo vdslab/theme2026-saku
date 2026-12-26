@@ -3,36 +3,37 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from contextlib import ExitStack, contextmanager
 import csv
-from dataclasses import replace
 import json
-from pathlib import Path
 import platform
-from random import Random
 import signal
+from collections import defaultdict
+from contextlib import ExitStack, contextmanager
+from dataclasses import replace
+from itertools import pairwise
+from pathlib import Path
+from random import Random
 from statistics import median
-import sys
 from time import perf_counter
 from typing import cast
 from unittest.mock import patch
 
-from gurobipy import GRB, GurobiError, gurobi
-from matplotlib import pyplot as plt
 import networkx as nx
-
+from gurobipy import GurobiError, gurobi
+from layering_certificates import check_layering_certificates
+from matplotlib import pyplot as plt
 from plot_framework_examples import draw
+from torus_study.drawing import show_panel, torus_panel
+from torus_study.framework import graphviz, radial_baseline
+from torus_study.geometry import crossing_metrics, torus_routes
+from torus_study.stages import assignment_metrics, subdivision_metrics
+
 from torus_layout import pipeline
 from torus_layout.crossing import count_crossings, global_sifting
 from torus_layout.drawing import DrawingOptions
 from torus_layout.layering import minimize_wraps
 from torus_layout.layering.balance import diff as diff_balance
 from torus_layout.models import Graph, PipelineConfig, PipelineResult
-from torus_study.drawing import show_panel, torus_panel
-from torus_study.framework import graphviz, radial_baseline
-from torus_study.geometry import crossing_metrics, torus_routes
-from torus_study.stages import assignment_metrics, subdivision_metrics
 
 MAIN_FAMILIES = ("ws_ring", "ws_random", "scc_chain", "random", "dag")
 CYCLE_FAMILIES = ("cycle_ring", "cycle_random")
@@ -133,7 +134,7 @@ def _make_scc_chain(n: int, density: int, seed: int) -> list[tuple[int, int]]:
         for block in blocks
         for i, u in enumerate(block)
     ]
-    edges += [(left[-1], right[0]) for left, right in zip(blocks, blocks[1:])]
+    edges += [(left[-1], right[0]) for left, right in pairwise(blocks)]
     present = set(edges)
     candidates = [
         (u, v)
@@ -359,31 +360,7 @@ def _trace_solver(solve_seconds: float, trace: list[dict], *, local_license: boo
 def _check_optimality(
     trace: list[dict], layer_count: int | None, torus_count: int | None, node_count: int
 ) -> tuple[bool, bool]:
-    search_calls = [e for e in trace if e.get("model") == "Torus_Minimize_Torus_Edges"]
-    balance_calls = [e for e in trace if e.get("model") == "Torus_Balance_Diff"]
-    if (
-        not search_calls
-        or not balance_calls
-        or layer_count is None
-        or torus_count is None
-    ):
-        return False, False
-    first = search_calls[0]
-    first_ok = first.get("status") == GRB.OPTIMAL or (
-        first.get("objective") == torus_count
-        and first.get("bound", -1) > torus_count - 1 + 1e-6
-    )
-    # Note: trace does not store candidate L directly, so check step 2 and status
-    step1_ok = first_ok and all(
-        c.get("status") in (GRB.OPTIMAL, GRB.INFEASIBLE) or c.get("sol_count", 0) > 0
-        for c in search_calls
-    )
-    last_bal = balance_calls[-1]
-    step2_ok = last_bal.get("status") == GRB.OPTIMAL or (
-        last_bal.get("objective") is not None
-        and last_bal.get("bound") is not None
-        and last_bal["bound"] > round(last_bal["objective"]) - 1 + 1e-6
-    )
+    _, step1_ok, step2_ok = check_layering_certificates(trace, layer_count, torus_count)
     return step1_ok, step2_ok
 
 
@@ -411,7 +388,6 @@ def _run_periodic(
     local_license: bool,
 ) -> tuple[dict, dict, object | None]:
     trace: list[dict] = []
-    timings: dict[str, float] = {}
     torus_row = _base_metrics(case, "torus")
     cyl_row = _base_metrics(case, "cylinder")
     torus_layout_obj = None
@@ -563,7 +539,7 @@ def _run_periodic(
                 torus_layout_obj = result
         except CaseTimeout:
             row.update(status="layout_timeout", wall_seconds=perf_counter() - m_start)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - Record per-case layout errors.
             row.update(
                 status="layout_error",
                 detail=str(exc),
@@ -603,7 +579,7 @@ def _run_dot(case: dict, graph: Graph, executable: str, timeout: float) -> dict:
             y_seam_events=0,
             layout_seconds=metrics["layout_seconds"],
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - Record per-case layout errors.
         row.update(status="layout_error", detail=str(exc))
     return row
 
@@ -640,7 +616,7 @@ def _run_radial(case: dict, graph: Graph, case_seconds: float) -> dict:
         )
     except CaseTimeout:
         row.update(status="layout_timeout")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - Record per-case layout errors.
         row.update(status="layout_error", detail=str(exc))
     return row
 

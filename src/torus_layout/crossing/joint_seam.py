@@ -1,14 +1,32 @@
 """Joint seam and common-turn optimization on cyclic adjacent layer pairs."""
 
-from collections import Counter
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
+from heapq import heappop, heappush
+from itertools import count, pairwise
 from math import inf
 from typing import NamedTuple
 
 from ..models import CrossingResult, Edge, Layers, SubdividedGraph
+from ..subdivision import build_dummy_blocks
 from .seam import seam_score
 
-
 type _Cost = int | float
+type _CostTables = list[list[list[_Cost]]]
+type _BlockPair = tuple[int, int]
+
+
+@dataclass
+class JointSeamStats:
+    used_astar: bool = False
+    exact_optimal: bool = True
+    expansions: int = 0
+    relaxed_cost: _Cost = inf
+    final_cost: _Cost = inf
+    uniform_upper_bound: _Cost | None = None
+    hit_expansion_limit: bool = False
 
 
 class _Segment(NamedTuple):
@@ -24,7 +42,7 @@ def _pair_costs(
     graph: SubdividedGraph,
     crossing: CrossingResult,
     layers: list[int],
-) -> tuple[list[int], list[list[_Segment]], list[list[list[_Cost]]]]:
+) -> tuple[list[int], list[list[_Segment]], _CostTables]:
     sizes = [max(1, len(crossing.order[layer])) for layer in layers]
     location = {
         u: (i, rank)
@@ -124,52 +142,269 @@ def _strip_costs(
     return table
 
 
-def optimize_joint_seam(
-    graph: SubdividedGraph, crossing: CrossingResult
-) -> CrossingResult | None:
-    """Minimize all seam segments while requiring zero dummy-to-dummy seams.
+def _relaxed_paths(
+    sizes: list[int], tables: _CostTables
+) -> tuple[_Cost, list[int] | None, list[list[list[_Cost]]]]:
+    """Compute the exact remaining cost for each start and partial path."""
+    best_cost = inf
+    best_gaps: list[int] | None = None
+    remaining: list[list[list[_Cost]]] = []
+    for start in range(sizes[0]):
+        h: list[list[_Cost]] = [[] for _ in sizes]
+        h[-1] = [row[start] for row in tables[-1]]
+        choices: list[list[int]] = [[] for _ in sizes[:-1]]
+        # The original forward DP breaks ties by the end cut, then earlier
+        # cuts in reverse order. Rank suffixes in that order to preserve it.
+        suffix_rank = list(range(sizes[-1]))
+        for i in range(len(sizes) - 2, -1, -1):
+            for row in tables[i]:
+                cost, _, b = min(
+                    (edge_cost + remainder, suffix_rank[b], b)
+                    for b, (edge_cost, remainder) in enumerate(zip(row, h[i + 1]))
+                )
+                h[i].append(cost)
+                choices[i].append(b)
+            if i > 0:
+                ranked_cuts = sorted(
+                    range(sizes[i]), key=lambda a: suffix_rank[choices[i][a]]
+                )
+                suffix_rank = [0] * sizes[i]
+                for rank, a in enumerate(ranked_cuts):
+                    suffix_rank[a] = rank
+        remaining.append(h)
+        if h[0][start] < best_cost:
+            best_cost = h[0][start]
+            best_gaps = [start]
+            for cuts in choices:
+                best_gaps.append(cuts[best_gaps[-1]])
+    return best_cost, best_gaps, remaining
 
-    Each adjacent layer pair may apply an independent common integer turn.
-    Return None when no combination satisfies the internal-segment constraint.
-    Cyclic node orders and crossings are preserved.
+
+def _cut_pairs(blocks: list[int], gap: int) -> tuple[_BlockPair, ...]:
+    return tuple(dict.fromkeys(pairwise(blocks[gap:] + blocks[:gap])))
+
+
+def _acyclic_block_order(layer_pairs: Iterable[Iterable[_BlockPair]]) -> bool:
+    successors: dict[int, list[int]] = defaultdict(list)
+    indegree: dict[int, int] = {}
+    for pairs in layer_pairs:
+        for a, b in pairs:
+            successors[a].append(b)
+            indegree.setdefault(a, 0)
+            indegree[b] = indegree.get(b, 0) + 1
+    # Isolated blocks cannot participate in a cycle. Repeated pairs across
+    # layers contribute equally to indegree and to the decrements below.
+    ready = [block for block, degree in indegree.items() if degree == 0]
+    processed = 0
+    while ready:
+        a = ready.pop()
+        processed += 1
+        for b in successors.get(a, ()):
+            indegree[b] -= 1
+            if indegree[b] == 0:
+                ready.append(b)
+    return processed == len(indegree)
+
+
+def _uniform_cut(
+    blocks_by_layer: list[list[int]], tables: _CostTables
+) -> tuple[_Cost, list[int] | None]:
+    sorter: TopologicalSorter[int] = TopologicalSorter()
+    for blocks in blocks_by_layer:
+        for block in blocks:
+            sorter.add(block)
+        for a, b in pairwise(blocks):
+            sorter.add(b, a)
+    try:
+        sequence = tuple(sorter.static_order())
+    except CycleError:
+        return inf, None
+
+    layer_count = len(blocks_by_layer)
+    if not sequence:
+        return 0, [0] * layer_count
+
+    ranks = {block: rank for rank, block in enumerate(sequence)}
+    layer_ranks = [[ranks[block] for block in blocks] for blocks in blocks_by_layer]
+    layers_of_rank: list[list[int]] = [[] for _ in sequence]
+    for i, row in enumerate(layer_ranks):
+        for rank in dict.fromkeys(row):
+            layers_of_rank[rank].append(i)
+
+    # Every order is a restriction of the current rotation of the global
+    # topological order, so the union of its constraints is acyclic.
+    # Sweep the cut rank and update only strips adjacent to layers that move.
+    ptrs = [0] * layer_count
+    gaps = [0] * layer_count
+    finite_cost: _Cost = 0
+    inf_count = 0
+    for s in range(layer_count):
+        cost = tables[s][0][0]
+        if cost == inf:
+            inf_count += 1
+        else:
+            finite_cost += cost
+
+    best_cost: _Cost = inf if inf_count else finite_cost
+    best_gaps: list[int] | None = list(gaps) if inf_count == 0 else None
+
+    for r in range(1, len(sequence)):
+        changed = layers_of_rank[r - 1]
+        if not changed:
+            continue
+        affected = {(i - 1) % layer_count for i in changed} | set(changed)
+        for s in affected:
+            old_cost = tables[s][gaps[s]][gaps[(s + 1) % layer_count]]
+            if old_cost == inf:
+                inf_count -= 1
+            else:
+                finite_cost -= old_cost
+
+        for i in changed:
+            row = layer_ranks[i]
+            p = ptrs[i]
+            while p < len(row) and row[p] < r:
+                p += 1
+            ptrs[i] = p
+            gaps[i] = p % len(row)
+
+        for s in affected:
+            new_cost = tables[s][gaps[s]][gaps[(s + 1) % layer_count]]
+            if new_cost == inf:
+                inf_count += 1
+            else:
+                finite_cost += new_cost
+
+        if inf_count == 0 and finite_cost < best_cost:
+            best_cost = finite_cost
+            best_gaps = list(gaps)
+    return best_cost, best_gaps
+
+
+def _search_acyclic_paths(
+    blocks_by_layer: list[list[int]],
+    tables: _CostTables,
+    remaining: list[list[list[_Cost]]],
+    stats: JointSeamStats,
+    max_expansions: int,
+) -> list[int] | None:
+    upper, best_gaps = _uniform_cut(blocks_by_layer, tables)
+    if best_gaps is not None:
+        stats.uniform_upper_bound = upper
+    if upper == stats.relaxed_cost:
+        stats.final_cost = upper
+        return best_gaps
+
+    cut_pairs = [
+        [_cut_pairs(blocks, gap) for gap in range(max(1, len(blocks)))]
+        for blocks in blocks_by_layer
+    ]
+
+    def acyclic(path: Sequence[int]) -> bool:
+        return _acyclic_block_order(pairs[gap] for pairs, gap in zip(cut_pairs, path))
+
+    stats.used_astar = True
+    tie = count()
+    pq: list[tuple[_Cost, _Cost, int, int, tuple[int, ...]]] = []
+    for start, h in enumerate(remaining):
+        if h[0][start] < upper and acyclic((start,)):
+            heappush(pq, (h[0][start], 0, next(tie), start, (start,)))
+
+    # Paths with identical endpoints can carry different block constraints.
+    while pq and stats.expansions < max_expansions:
+        f, g, _, start, path = heappop(pq)
+        if f >= upper:
+            pq.clear()
+            break
+        stats.expansions += 1
+        i = len(path) - 1
+        if i == len(tables) - 1:
+            upper, best_gaps = f, list(path)
+            pq.clear()
+            break
+        for b, (cost, rem) in enumerate(
+            zip(tables[i][path[-1]], remaining[start][i + 1])
+        ):
+            new_g = g + cost
+            new_f = new_g + rem
+            if new_f < upper:
+                next_path = (*path, b)
+                if acyclic(next_path):
+                    heappush(pq, (new_f, new_g, next(tie), start, next_path))
+
+    stats.hit_expansion_limit = bool(pq) and stats.expansions >= max_expansions
+    stats.exact_optimal = not stats.hit_expansion_limit
+    stats.final_cost = upper
+    return best_gaps
+
+
+def optimize_joint_seam(
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    *,
+    require_acyclic_blocks: bool = True,
+    max_expansions: int = 50_000,
+) -> CrossingResult | None:
+    """Minimize seam segments subject to zero dummy-to-dummy seams.
+
+    The default also requires a feasible unsplit block order. If the search
+    reaches its expansion limit, return the best feasible cut found, if any.
     """
+    result, _ = optimize_joint_seam_with_stats(
+        graph,
+        crossing,
+        require_acyclic_blocks=require_acyclic_blocks,
+        max_expansions=max_expansions,
+    )
+    return result
+
+
+def optimize_joint_seam_with_stats(
+    graph: SubdividedGraph,
+    crossing: CrossingResult,
+    *,
+    require_acyclic_blocks: bool = True,
+    max_expansions: int = 50_000,
+) -> tuple[CrossingResult | None, JointSeamStats]:
+    stats = JointSeamStats()
     if not graph.graph.edges:
-        return crossing
+        stats.relaxed_cost = stats.final_cost = 0
+        return crossing, stats
     layers = sorted(crossing.order)
     if len(layers) < 2:
-        return crossing if seam_score(graph, crossing, True)[0] == 0 else None
+        internal, total = seam_score(graph, crossing, True)
+        if internal == 0:
+            stats.relaxed_cost = stats.final_cost = total
+            return crossing, stats
+        return None, stats
     start_layer = min(
         range(len(layers)), key=lambda i: max(1, len(crossing.order[layers[i]]))
     )
     layers = layers[start_layer:] + layers[:start_layer]
     sizes, strips, tables = _pair_costs(graph, crossing, layers)
-    best = inf
-    best_gaps: list[int] | None = None
-    for start in range(sizes[0]):
-        values = list(tables[0][start])
-        parents: list[list[int]] = []
-        for table, size in zip(tables[1:-1], sizes[2:]):
-            next_values, previous = [inf] * size, [0] * size
-            for a, (value, row) in enumerate(zip(values, table)):
-                if value == inf:
-                    continue
-                for b, cost in enumerate(row):
-                    candidate = value + cost
-                    if candidate < next_values[b]:
-                        next_values[b] = candidate
-                        previous[b] = a
-            values = next_values
-            parents.append(previous)
-        for end, value in enumerate(values):
-            score = value + tables[-1][end][start]
-            if score < best:
-                best = score
-                gaps = [end]
-                for previous in reversed(parents):
-                    gaps.append(previous[gaps[-1]])
-                best_gaps = [start, *reversed(gaps)]
+    stats.relaxed_cost, best_gaps, remaining = _relaxed_paths(sizes, tables)
     if best_gaps is None:
-        return None
+        return None, stats
+
+    stats.final_cost = stats.relaxed_cost
+    if require_acyclic_blocks:
+        block_of = {
+            node: block
+            for block, nodes in enumerate(build_dummy_blocks(graph))
+            for node in nodes
+        }
+        blocks_by_layer = [
+            [block_of[node] for node in crossing.order[layer]] for layer in layers
+        ]
+        if not _acyclic_block_order(
+            _cut_pairs(blocks, gap) for blocks, gap in zip(blocks_by_layer, best_gaps)
+        ):
+            best_gaps = _search_acyclic_paths(
+                blocks_by_layer, tables, remaining, stats, max_expansions
+            )
+            if best_gaps is None:
+                return None, stats
+
     order: Layers = {}
     winding = dict(crossing.winding_numbers)
     for i, (layer, a) in enumerate(zip(layers, best_gaps)):
@@ -188,4 +423,4 @@ def optimize_joint_seam(
             )
         for value, _, edge, direction in adjusted:
             winding[edge] = direction * (value - required)
-    return CrossingResult(order, winding)
+    return CrossingResult(order, winding), stats

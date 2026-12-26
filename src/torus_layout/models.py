@@ -1,9 +1,9 @@
 """工程間で受け渡すデータ。入力順と辺の重複を保持する。"""
 
-from . import constants
-
 from dataclasses import dataclass, field
 from typing import Literal
+
+from . import constants
 
 type Node = int | str
 type Edge = tuple[Node, Node]
@@ -15,7 +15,9 @@ type Positions = dict[Node, tuple[float, float]]
 type BalanceMethod = Literal["diff", "diff_square", "qp", "barycenter"]
 type SolverBackend = Literal["gurobi", "cpsat"]
 type SolverStatus = Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN"]
-type SiftingMethod = Literal["radial", "shortest", "parting", "global", "paper-54"]
+type SiftingMethod = Literal[
+    "radial", "shortest", "parting", "global", "paper-54", "paper-54-no-ywrap"
+]
 type SeamMethod = Literal["joint", "legacy"]
 
 
