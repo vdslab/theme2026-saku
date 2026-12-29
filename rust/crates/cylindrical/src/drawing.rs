@@ -23,6 +23,10 @@ pub struct CylindricalDrawOptions {
     pub tile_surroundings: bool,
     /// Whether to show `L0`, `L1`, ... guide labels.
     pub show_layer_labels: bool,
+    /// Whether to draw vertex labels and blue-filled circles (set `false` for compact white-circle panels).
+    pub show_node_labels: bool,
+    /// Optional fraction of period width shown as left/right faded tiles (default `0.5`).
+    pub tile_pad_fraction: Option<f64>,
     /// Horizontal spacing between adjacent layers in model coordinates.
     pub layer_gap: f64,
     /// Rasterization DPI when saving PNG files.
@@ -35,6 +39,8 @@ impl Default for CylindricalDrawOptions {
             draw_dummy_nodes: false,
             tile_surroundings: false,
             show_layer_labels: true,
+            show_node_labels: true,
+            tile_pad_fraction: None,
             layer_gap: 1.0,
             dpi: 180.0,
         }
@@ -61,7 +67,8 @@ pub fn render_cylindrical_svg(
     let margin_x = 0.45 * layer_gap;
     let margin_y = 0.65;
     let (x_lo, x_hi) = if options.tile_surroundings {
-        let pad = 0.5 * period_x;
+        let pad_frac = options.tile_pad_fraction.unwrap_or(0.5).clamp(0.05, 1.0);
+        let pad = pad_frac * period_x;
         (left_seam - pad, right_seam + pad)
     } else {
         (left_seam - margin_x, right_seam + margin_x)
@@ -166,10 +173,21 @@ pub fn render_cylindrical_svg(
         );
     }
 
-    let node_r = (NODE_RADIUS_PT * (scale / 48.0)).clamp(6.5, 13.0);
+    let node_r = if options.show_node_labels {
+        (NODE_RADIUS_PT * (scale / 48.0)).clamp(6.5, 13.0)
+    } else {
+        (8.0 * (scale / 48.0)).clamp(4.5, 8.0)
+    };
     let arrow_len = (7.5 * (scale / 48.0)).clamp(4.5, 8.5);
     let arrow_w = (4.8 * (scale / 48.0)).clamp(3.0, 5.5);
-    let main_edge = StrokeStyle::solid("#333333", 1.1);
+    let main_edge = StrokeStyle::solid(
+        if options.show_node_labels {
+            "#333333"
+        } else {
+            "#222222"
+        },
+        if options.show_node_labels { 1.1 } else { 1.2 },
+    );
     let copy_edge = StrokeStyle::solid("#7a828c", 1.0).with_opacity(SURROUNDING_ALPHA);
 
     let terminal_segments: HashSet<(usize, usize)> = sub
@@ -295,8 +313,15 @@ pub fn render_cylindrical_svg(
                     continue;
                 }
                 let (cx, cy) = to_svg((sx, my));
-                doc.add_circle(cx, cy, node_r, Some("#eceff2"), Some(&copy_stroke));
-                doc.add_text(cx, cy, &result.graph.label(v).to_string(), &copy_label);
+                let copy_fill = if options.show_node_labels {
+                    "#eceff2"
+                } else {
+                    "#f4f4f4"
+                };
+                doc.add_circle(cx, cy, node_r, Some(copy_fill), Some(&copy_stroke));
+                if options.show_node_labels {
+                    doc.add_text(cx, cy, &result.graph.label(v).to_string(), &copy_label);
+                }
             }
             if options.draw_dummy_nodes {
                 let d_stroke = StrokeStyle::solid("#adb5bd", 0.8);
@@ -327,7 +352,19 @@ pub fn render_cylindrical_svg(
     }
 
     // Main domain original nodes.
-    let node_stroke = StrokeStyle::solid("#2b5c8f", 1.1);
+    let node_fill = if options.show_node_labels {
+        "#e8f1fa"
+    } else {
+        "#ffffff"
+    };
+    let node_stroke = StrokeStyle::solid(
+        if options.show_node_labels {
+            "#2b5c8f"
+        } else {
+            "#222222"
+        },
+        1.1,
+    );
     let label_style = TextStyle {
         font_size,
         fill: "#1f2328".to_string(),
@@ -335,8 +372,10 @@ pub fn render_cylindrical_svg(
     };
     for (v, &pos) in coords.positions.iter().enumerate().take(sub.original_count) {
         let (cx, cy) = to_svg(pos);
-        doc.add_circle(cx, cy, node_r, Some("#e8f1fa"), Some(&node_stroke));
-        doc.add_text(cx, cy, &result.graph.label(v).to_string(), &label_style);
+        doc.add_circle(cx, cy, node_r, Some(node_fill), Some(&node_stroke));
+        if options.show_node_labels {
+            doc.add_text(cx, cy, &result.graph.label(v).to_string(), &label_style);
+        }
     }
 
     if options.draw_dummy_nodes {

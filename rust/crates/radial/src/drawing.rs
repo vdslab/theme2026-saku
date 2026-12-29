@@ -22,6 +22,8 @@ pub struct RadialDrawOptions {
     pub quality: f64,
     /// Whether to draw ring labels `L0`, `L1`, ...
     pub show_ring_labels: bool,
+    /// Whether to draw vertex labels and blue-filled circles (set `false` for compact white-circle panels).
+    pub show_node_labels: bool,
     /// Rasterization DPI for PNG outputs.
     pub dpi: f32,
 }
@@ -31,6 +33,7 @@ impl Default for RadialDrawOptions {
         Self {
             quality: 24.0,
             show_ring_labels: true,
+            show_node_labels: true,
             dpi: 180.0,
         }
     }
@@ -219,13 +222,20 @@ pub fn render_radial_svg(
         }
     }
     let node_r = if nearest.is_finite() {
-        NODE_RADIUS_BASE_PT.min(nearest * scale * 0.36).max(5.5)
-    } else {
+        let base = if options.show_node_labels {
+            NODE_RADIUS_BASE_PT
+        } else {
+            9.5
+        };
+        base.min(nearest * scale * 0.36).max(5.5)
+    } else if options.show_node_labels {
         NODE_RADIUS_BASE_PT
+    } else {
+        9.5
     };
     let marker_scale = node_r / NODE_RADIUS_BASE_PT;
-    let arrow_len = 7.5 * marker_scale.max(0.55);
-    let arrow_w = 4.6 * marker_scale.max(0.55);
+    let arrow_len = 8.5 * marker_scale.max(0.6);
+    let arrow_w = 5.2 * marker_scale.max(0.6);
 
     let mut doc = SvgDocument::new(side, side).with_background("#ffffff");
 
@@ -262,8 +272,19 @@ pub fn render_radial_svg(
         entry.push(orig);
     }
 
-    let fwd_stroke = StrokeStyle::solid("#333333", 1.1);
-    let rev_stroke = StrokeStyle::dashed("#d55e00", 1.15, "4,3");
+    let fwd_stroke = StrokeStyle::solid(
+        if options.show_node_labels {
+            "#333333"
+        } else {
+            "#222222"
+        },
+        if options.show_node_labels { 1.1 } else { 1.5 },
+    );
+    let rev_stroke = StrokeStyle::dashed(
+        "#d55e00",
+        if options.show_node_labels { 1.15 } else { 1.6 },
+        "5,3.5",
+    );
 
     for layout_edge in group_order {
         let ci = chain_index[&layout_edge];
@@ -352,7 +373,23 @@ pub fn render_radial_svg(
     }
 
     // Original vertices and labels.
-    let node_stroke = StrokeStyle::solid("#2b5c8f", 1.1 * marker_scale.max(0.6));
+    let node_fill = if options.show_node_labels {
+        "#e8f1fa"
+    } else {
+        "#ffffff"
+    };
+    let node_stroke = StrokeStyle::solid(
+        if options.show_node_labels {
+            "#2b5c8f"
+        } else {
+            "#222222"
+        },
+        if options.show_node_labels {
+            1.1 * marker_scale.max(0.6)
+        } else {
+            1.5
+        },
+    );
     let label_style = TextStyle {
         font_size: (9.5 * marker_scale).clamp(6.0, 10.0),
         fill: "#111111".to_string(),
@@ -360,8 +397,10 @@ pub fn render_radial_svg(
     };
     for (v, &pos) in coords.cartesian.iter().enumerate().take(n) {
         let (cx, cy) = to_svg(pos);
-        doc.add_circle(cx, cy, node_r, Some("#e8f1fa"), Some(&node_stroke));
-        doc.add_text(cx, cy, &result.graph.label(v).to_string(), &label_style);
+        doc.add_circle(cx, cy, node_r, Some(node_fill), Some(&node_stroke));
+        if options.show_node_labels {
+            doc.add_text(cx, cy, &result.graph.label(v).to_string(), &label_style);
+        }
     }
 
     Ok(doc.to_svg_string())

@@ -352,6 +352,7 @@ fn run_cli(cfg: CliArgs) -> Result<(), Box<dyn std::error::Error>> {
                     tile_surroundings: cfg.tile,
                     show_layer_labels: !cfg.no_layer_labels && !cfg.tile,
                     dpi: cfg.dpi,
+                    ..ToroidalDrawOptions::default()
                 };
                 save_toroidal_drawing(
                     &res.subdivided,

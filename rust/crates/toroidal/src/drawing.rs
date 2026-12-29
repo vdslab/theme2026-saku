@@ -33,6 +33,10 @@ pub struct ToroidalDrawOptions {
     pub tile_surroundings: bool,
     /// Whether to draw `L0`, `L1`, ... layer labels (plain mode only).
     pub show_layer_labels: bool,
+    /// Whether to render vertex labels and blue-filled circles (set `false` for compact white-circle panels).
+    pub show_node_labels: bool,
+    /// Optional fraction of domain width/height shown as surrounding faded tiles (default `0.5`).
+    pub tile_pad_fraction: Option<f64>,
     /// Rasterization DPI when saving PNG output.
     pub dpi: f32,
 }
@@ -43,6 +47,8 @@ impl Default for ToroidalDrawOptions {
             draw_dummy_nodes: false,
             tile_surroundings: false,
             show_layer_labels: true,
+            show_node_labels: true,
+            tile_pad_fraction: None,
             dpi: 180.0,
         }
     }
@@ -226,10 +232,26 @@ fn draw_domain_contents(
     }
 
     let edge_stroke = StrokeStyle::solid(
-        if faded { FADED_EDGE_COLOR } else { EDGE_COLOR },
-        EDGE_WIDTH_PT,
+        if faded {
+            FADED_EDGE_COLOR
+        } else if options.show_node_labels {
+            EDGE_COLOR
+        } else {
+            "#222222"
+        },
+        if options.show_node_labels {
+            EDGE_WIDTH_PT
+        } else {
+            1.45
+        },
     );
-    let arrow_fill = if faded { FADED_EDGE_COLOR } else { EDGE_COLOR };
+    let arrow_fill = if faded {
+        FADED_EDGE_COLOR
+    } else if options.show_node_labels {
+        EDGE_COLOR
+    } else {
+        "#222222"
+    };
 
     let node_shrink = |node: usize| -> f64 {
         if sub.is_dummy(node) {
@@ -307,9 +329,28 @@ fn draw_domain_contents(
         }
     }
 
-    let node_fill = if faded { "#efefef" } else { "#e8f1fa" };
-    let node_outline =
-        StrokeStyle::solid(if faded { "#7a7a7a" } else { "#2b5c8f" }, NODE_OUTLINE_PT);
+    let node_fill = if !options.show_node_labels {
+        if faded { "#f4f4f4" } else { "#ffffff" }
+    } else if faded {
+        "#efefef"
+    } else {
+        "#e8f1fa"
+    };
+    let node_outline_color = if !options.show_node_labels {
+        if faded { "#888888" } else { "#222222" }
+    } else if faded {
+        "#7a7a7a"
+    } else {
+        "#2b5c8f"
+    };
+    let node_outline = StrokeStyle::solid(
+        node_outline_color,
+        if options.show_node_labels {
+            NODE_OUTLINE_PT
+        } else {
+            1.4
+        },
+    );
     let label_style = TextStyle {
         font_size: FONT_SIZE_PT,
         fill: if faded {
@@ -326,7 +367,9 @@ fn draw_domain_contents(
         let cx = sx(positions[node].0);
         let cy = sy(positions[node].1);
         doc.add_circle(cx, cy, node_r, Some(node_fill), Some(&node_outline));
-        doc.add_text(cx, cy, &sub.original_labels[node].to_string(), &label_style);
+        if options.show_node_labels {
+            doc.add_text(cx, cy, &sub.original_labels[node].to_string(), &label_style);
+        }
     }
 
     if options.draw_dummy_nodes {
@@ -384,8 +427,12 @@ pub fn render_toroidal_svg(
     let (y_min, y_max) = vertical_bounds(coords.period, max_layer_size);
     let y_span = (y_max - y_min).max(1.0);
 
-    let node_r = DEFAULT_NODE_DIAMETER_IN * 72.0 / 2.0;
-    let node_diameter_in = DEFAULT_NODE_DIAMETER_IN + NODE_OUTLINE_PT / 72.0;
+    let node_r = if options.show_node_labels {
+        DEFAULT_NODE_DIAMETER_IN * 72.0 / 2.0
+    } else {
+        11.0
+    };
+    let node_diameter_in = (node_r * 2.0 + NODE_OUTLINE_PT) / 72.0;
     let min_y_gap = min_vertical_gap(sub, &coords.positions, y_span, options.draw_dummy_nodes);
     let (dom_w, dom_h) = paper_figure_size_pt(num_layers, y_span, min_y_gap, node_diameter_in);
 
@@ -444,10 +491,11 @@ pub fn render_toroidal_svg(
         .collect();
 
     if options.tile_surroundings {
-        let left_w = dom_w / 2.0;
-        let top_h = dom_h / 2.0;
-        let total_w = dom_w * 2.0;
-        let total_h = dom_h * 2.0;
+        let pad_frac = options.tile_pad_fraction.unwrap_or(0.5).clamp(0.05, 1.0);
+        let left_w = dom_w * pad_frac;
+        let top_h = dom_h * pad_frac;
+        let total_w = dom_w + 2.0 * left_w;
+        let total_h = dom_h + 2.0 * top_h;
         let mut doc = SvgDocument::new(total_w, total_h).with_background("#ffffff");
         doc.add_rect(0.0, 0.0, total_w, total_h, Some(SURROUNDING_BG), None, None);
         doc.add_rect(left_w, top_h, dom_w, dom_h, Some("#ffffff"), None, None);

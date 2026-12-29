@@ -6,11 +6,15 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use cylindrical::{
-    CylindricalConfig, CylindricalDrawOptions, draw_cylindrical_to_path,
+    CylindricalConfig, CylindricalDrawOptions, draw_cylindrical_to_path, render_cylindrical_svg,
     run_pipeline as run_cylindrical,
 };
 use layout_core::{RawGraphJson, SimpleDigraph, assign_layers_network_simplex, remove_cycles};
-use radial::{RadialConfig, RadialDrawOptions, draw_radial_to_path, run_pipeline as run_radial};
+use layout_render::write_svg_output;
+use radial::{
+    RadialConfig, RadialDrawOptions, draw_radial_to_path, render_radial_svg,
+    run_pipeline as run_radial,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use toroidal::coordinates::{
@@ -21,10 +25,9 @@ use toroidal::crossing::{
     optimize_joint_seam_with_options, process_sequential_boundaries, reduce_crossings, seam_score,
     sift_blocks_paper_54,
 };
-use toroidal::drawing::{ToroidalDrawOptions, save_toroidal_drawing};
+use toroidal::drawing::{ToroidalDrawOptions, render_toroidal_svg, save_toroidal_drawing};
 use toroidal::error::ToroidalError;
 use toroidal::layering::{assign_layers_with_env, solve_fixed_layers};
-use toroidal::pipeline::{ToroidalConfig, run_pipeline as run_toroidal};
 use toroidal::solver::{Env, LicenseMode, SolverConfig, create_env};
 use toroidal::subdivision::insert_dummy_nodes;
 
@@ -69,19 +72,28 @@ enum Request {
     Render {
         method: String,
         graph: RawGraphJson,
-        output_path: PathBuf,
+        #[serde(default)]
+        output_path: Option<PathBuf>,
         #[serde(default)]
         tile: bool,
         #[serde(default)]
         dummies: bool,
         #[serde(default = "default_true")]
         show_layer_labels: bool,
+        #[serde(default = "default_true")]
+        show_node_labels: bool,
+        #[serde(default)]
+        tile_pad_fraction: Option<f64>,
         #[serde(default = "default_dpi")]
         dpi: f32,
         #[serde(default)]
         time_limit: Option<f64>,
         #[serde(default = "default_rounds")]
         rounds: usize,
+    },
+    SvgToPdf {
+        svg: String,
+        output_path: PathBuf,
     },
 }
 
@@ -572,42 +584,63 @@ fn handle_network_simplex(raw: &RawGraphJson) -> Result<Value, Box<dyn std::erro
 fn handle_render(
     method: &str,
     raw: &RawGraphJson,
-    output_path: PathBuf,
+    output_path: Option<PathBuf>,
     tile: bool,
     dummies: bool,
     show_layer_labels: bool,
+    show_node_labels: bool,
+    tile_pad_fraction: Option<f64>,
     dpi: f32,
     time_limit: Option<f64>,
     rounds: usize,
+    env_slot: &mut Option<Env>,
 ) -> Result<Value, Box<dyn std::error::Error>> {
     let graph = SimpleDigraph::from_raw(raw)?;
     match method {
         "toroidal" => {
-            let tcfg = ToroidalConfig {
-                solver: solver_cfg(time_limit),
-                crossing: CrossingConfig {
+            let scfg = solver_cfg(time_limit);
+            let env = ensure_env(env_slot, &scfg)?;
+            let layered = assign_layers_with_env(&graph, env, &scfg)?;
+            let sub = insert_dummy_nodes(&graph, &layered.balance.assignment)?;
+            let crossing = reduce_crossings(
+                &sub,
+                CrossingConfig {
                     rounds,
+                    seam_method: SeamMethod::Joint,
                     ..CrossingConfig::default()
                 },
-                ..ToroidalConfig::default()
-            };
-            let res = run_toroidal(&graph, &tcfg)?;
+            )?;
+            let coords =
+                assign_coordinates(&sub, &crossing, CoordinateMethod::PeriodicBk, MIN_NODE_GAP)?;
             let opts = ToroidalDrawOptions {
                 draw_dummy_nodes: dummies,
                 tile_surroundings: tile,
                 show_layer_labels: show_layer_labels && !tile,
+                show_node_labels,
+                tile_pad_fraction,
                 dpi,
             };
-            save_toroidal_drawing(
-                &res.subdivided,
-                &res.crossing,
-                &res.coordinates,
-                &opts,
-                &output_path,
-            )?;
-            Ok(
-                json!({ "ok": true, "path": output_path.display().to_string(), "crossings": res.crossing.crossings }),
-            )
+            if let Some(path) = output_path {
+                save_toroidal_drawing(&sub, &crossing, &coords, &opts, &path)?;
+                Ok(json!({
+                    "ok": true,
+                    "path": path.display().to_string(),
+                    "crossings": crossing.crossings,
+                    "layers": layered.search.layer_count,
+                    "x_wraps": layered.search.torus_count,
+                    "dummies": sub.node_count - sub.original_node_count,
+                }))
+            } else {
+                let svg = render_toroidal_svg(&sub, &crossing, &coords, &opts);
+                Ok(json!({
+                    "ok": true,
+                    "svg": svg,
+                    "crossings": crossing.crossings,
+                    "layers": layered.search.layer_count,
+                    "x_wraps": layered.search.torus_count,
+                    "dummies": sub.node_count - sub.original_node_count,
+                }))
+            }
         }
         "cylindrical" => {
             let res = run_cylindrical(
@@ -621,13 +654,30 @@ fn handle_render(
                 draw_dummy_nodes: dummies,
                 tile_surroundings: tile,
                 show_layer_labels,
+                show_node_labels,
+                tile_pad_fraction,
                 dpi,
                 ..CylindricalDrawOptions::default()
             };
-            draw_cylindrical_to_path(&res, &output_path, &opts)?;
-            Ok(
-                json!({ "ok": true, "path": output_path.display().to_string(), "crossings": res.ordering.crossings }),
-            )
+            if let Some(path) = output_path {
+                draw_cylindrical_to_path(&res, &path, &opts)?;
+                Ok(json!({
+                    "ok": true,
+                    "path": path.display().to_string(),
+                    "crossings": res.ordering.crossings,
+                    "layers": res.subdivided.layer_count,
+                    "dummies": res.subdivided.total_nodes - res.subdivided.original_count,
+                }))
+            } else {
+                let svg = render_cylindrical_svg(&res, &opts);
+                Ok(json!({
+                    "ok": true,
+                    "svg": svg,
+                    "crossings": res.ordering.crossings,
+                    "layers": res.subdivided.layer_count,
+                    "dummies": res.subdivided.total_nodes - res.subdivided.original_count,
+                }))
+            }
         }
         "radial" => {
             let res = run_radial(
@@ -639,13 +689,27 @@ fn handle_render(
             )?;
             let opts = RadialDrawOptions {
                 show_ring_labels: show_layer_labels,
+                show_node_labels,
                 dpi,
                 ..RadialDrawOptions::default()
             };
-            draw_radial_to_path(&res, &output_path, &opts)?;
-            Ok(
-                json!({ "ok": true, "path": output_path.display().to_string(), "crossings": res.embedding.crossings }),
-            )
+            if let Some(path) = output_path {
+                draw_radial_to_path(&res, &path, &opts)?;
+                Ok(json!({
+                    "ok": true,
+                    "path": path.display().to_string(),
+                    "crossings": res.embedding.crossings,
+                    "reversed": res.reversed_edges.len(),
+                }))
+            } else {
+                let svg = render_radial_svg(&res, &opts)?;
+                Ok(json!({
+                    "ok": true,
+                    "svg": svg,
+                    "crossings": res.embedding.crossings,
+                    "reversed": res.reversed_edges.len(),
+                }))
+            }
         }
         other => Err(format!("unknown render method: {other}").into()),
     }
@@ -699,6 +763,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         tile,
                         dummies,
                         show_layer_labels,
+                        show_node_labels,
+                        tile_pad_fraction,
                         dpi,
                         time_limit,
                         rounds,
@@ -709,10 +775,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         tile,
                         dummies,
                         show_layer_labels,
+                        show_node_labels,
+                        tile_pad_fraction,
                         dpi,
                         time_limit,
                         rounds,
+                        &mut env_slot,
                     ),
+                    Request::SvgToPdf { svg, output_path } => write_svg_output(
+                        &svg,
+                        &output_path,
+                        180.0,
+                    )
+                    .map(|()| json!({ "ok": true, "path": output_path.display().to_string() }))
+                    .map_err(Into::into),
                 };
                 match res {
                     Ok(v) => v,
