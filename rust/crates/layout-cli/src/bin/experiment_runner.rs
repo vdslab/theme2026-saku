@@ -498,6 +498,12 @@ fn handle_radial(raw: &RawGraphJson, rounds: usize) -> Result<Value, Box<dyn std
     let t_total = Instant::now();
     let res = run_radial(&graph, &cfg)?;
     let total_sec = t_total.elapsed().as_secs_f64();
+    let winding: Vec<isize> = res
+        .hierarchy
+        .edges
+        .iter()
+        .map(|e| *res.coordinates.winding.get(e).unwrap_or(&0))
+        .collect();
     Ok(json!({
         "ok": true,
         "reversed_edges": res.reversed_edges,
@@ -511,7 +517,7 @@ fn handle_radial(raw: &RawGraphJson, rounds: usize) -> Result<Value, Box<dyn std
             "chains": res.hierarchy.chains,
         },
         "order": res.embedding.order,
-        "winding": res.embedding.winding,
+        "winding": winding,
         "crossings": res.embedding.crossings,
         "radii": res.coordinates.radii,
         "polar": res.coordinates.polar,
