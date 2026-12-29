@@ -1,0 +1,11 @@
+[package]
+name = "layout-render"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+layout-core.workspace = true
+resvg.workspace = true
+svg2pdf.workspace = true
+thiserror.workspace = true
