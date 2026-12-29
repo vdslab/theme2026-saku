@@ -151,7 +151,10 @@ def main() -> None:
         bc_order = initial_orders(sub.layers, layers, edges)[0]
         init_sec = perf_counter() - t_init0
 
-        for init_name, order0 in (("input_order", input_order), ("barycenter", bc_order)):
+        for init_name, order0 in (
+            ("input_order", input_order),
+            ("barycenter", bc_order),
+        ):
             w0 = compute_winding_numbers(edges, order0, sub.layers, layers)
             c0 = count_all_crossings(order0, w0, layers, edges)
             t0 = perf_counter()
@@ -167,7 +170,9 @@ def main() -> None:
                     "init_method": init_name,
                     "initial_crossings": c0,
                     "after_5r_crossings": c5,
-                    "init_seconds": round(init_sec if init_name == "barycenter" else 0.0, 6),
+                    "init_seconds": round(
+                        init_sec if init_name == "barycenter" else 0.0, 6
+                    ),
                     "sifting_seconds": round(sift_sec, 6),
                 }
             )
@@ -179,7 +184,9 @@ def main() -> None:
                 order_r = copy.deepcopy(bc_order)
                 w_r = compute_winding_numbers(edges, order_r, sub.layers, layers)
             else:
-                order_r, w_r = sift_blocks(sub, copy.deepcopy(bc_order), layers, rounds=r)
+                order_r, w_r = sift_blocks(
+                    sub, copy.deepcopy(bc_order), layers, rounds=r
+                )
             sift_sec = perf_counter() - t0
             emb_c = count_all_crossings(order_r, w_r, layers, edges)
             post_r = _process_boundaries(
@@ -219,7 +226,11 @@ def main() -> None:
                 return CrossingResult(ord_c, w_c)
             if variant == "plus_unwind":
                 return _process_boundaries(
-                    sub, emb, unwind=True, optimize_seams=False, prioritize_internal_seams=True
+                    sub,
+                    emb,
+                    unwind=True,
+                    optimize_seams=False,
+                    prioritize_internal_seams=True,
                 )
             if variant == "plus_legacy_dp":
                 return _process_boundaries(
@@ -285,7 +296,9 @@ def main() -> None:
                 "median_sifting_s": _med(items, "sifting_seconds"),
             }
         )
-    write_csv(out_dir / "rounds_summary.csv", rounds_summary, list(rounds_summary[0].keys()))
+    write_csv(
+        out_dir / "rounds_summary.csv", rounds_summary, list(rounds_summary[0].keys())
+    )
 
     post_summary = []
     for variant in POSTPROC_VARIANTS:
@@ -305,7 +318,9 @@ def main() -> None:
                 "median_length_ok": _med(ok_unsplit, "total_edge_length"),
             }
         )
-    write_csv(out_dir / "postproc_summary.csv", post_summary, list(post_summary[0].keys()))
+    write_csv(
+        out_dir / "postproc_summary.csv", post_summary, list(post_summary[0].keys())
+    )
 
     # Paired vs sifting_only
     by_case: dict[str, dict[str, dict]] = defaultdict(dict)

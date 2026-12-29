@@ -2,7 +2,12 @@
 
 import os
 
-from playwright.sync_api import Page, Route, expect, sync_playwright
+from playwright.sync_api import (  # pyright: ignore[reportMissingImports]
+    Page,
+    Route,
+    expect,
+    sync_playwright,
+)
 
 URL = "http://localhost:5173/"
 

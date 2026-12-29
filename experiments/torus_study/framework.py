@@ -478,7 +478,9 @@ def cylindrical_baseline(graph, *, seed=0):
         "reverse_direction_fraction": 0.0,
         "bends": rm["bends"],
         "total_edge_length": rm["total_edge_length"],
-        "length_per_frame_diagonal": rm["total_edge_length"] / diag if diag > 0 else None,
+        "length_per_frame_diagonal": rm["total_edge_length"] / diag
+        if diag > 0
+        else None,
         "mean_length_per_frame_diagonal": (
             rm["total_edge_length"] / diag / n_edges if diag > 0 and n_edges else None
         ),

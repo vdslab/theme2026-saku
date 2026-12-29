@@ -29,6 +29,7 @@ from torus_layout.crossing.joint_seam import (
 from torus_layout.crossing.seam import _prepare_pair, _transition, seam_score
 from torus_layout.models import (
     CrossingResult,
+    Edge,
     Flags,
     Graph,
     LayerAssignmentResult,
@@ -239,8 +240,12 @@ def test_joint_dp_matches_exhaustive_cuts_and_turns(seed, layer_count):
 
 def _case_with_dummy_chains(seed, layer_count):
     rng = random.Random(seed)
-    ranks = {3 * i + j: i for i in range(layer_count) for j in range(2)}
-    edges = [(3 * i, 3 * ((i + 1) % layer_count)) for i in range(layer_count)]
+    ranks: dict[Node, int] = {
+        3 * i + j: i for i in range(layer_count) for j in range(2)
+    }
+    edges: list[Edge] = [
+        (3 * i, 3 * ((i + 1) % layer_count)) for i in range(layer_count)
+    ]
     edges.extend(
         (3 * i + 1, 3 * ((i - 1) % layer_count) + 1)
         for i in rng.sample(range(layer_count), 3)
@@ -253,7 +258,7 @@ def _case_with_dummy_chains(seed, layer_count):
         and (u, v) not in edges
         and rng.random() < 0.25
     )
-    flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
+    flags: Flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
     graph = insert_dummy_nodes(
         Graph(tuple(ranks), tuple(edges)), LayerAssignmentResult(ranks, flags, 0)
     )
@@ -370,7 +375,7 @@ def test_incremental_uniform_cut_all_inf_and_cyclic():
     assert _uniform_cut(blocks, all_inf) == (math.inf, None)
 
     cyclic = [[0, 1], [1, 0]]
-    finite = [[[0, 1], [1, 0]] for _ in range(2)]
+    finite: list[list[list[int | float]]] = [[[0, 1], [1, 0]] for _ in range(2)]
     assert _uniform_cut(cyclic, finite) == (math.inf, None)
 
 

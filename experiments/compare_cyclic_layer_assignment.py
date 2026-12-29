@@ -558,7 +558,8 @@ def main():
         help="disable per-solve and per-case time limits",
     )
     parser.add_argument(
-        "--fingerprint-source", action="store_true",
+        "--fingerprint-source",
+        action="store_true",
         help="record and verify source hashes without invoking Git",
     )
     args = parser.parse_args()
@@ -582,9 +583,11 @@ def main():
     if args.fingerprint_source:
         provenance = {"source_sha256": source_fingerprints()}
     else:
-        provenance = {"source_rev": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True
-        ).strip()}
+        provenance = {
+            "source_rev": subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], text=True
+            ).strip()
+        }
     settings = {
         **provenance,
         "python": platform.python_version(),
@@ -672,7 +675,9 @@ def main():
 
     if args.fingerprint_source:
         if source_fingerprints() != provenance["source_sha256"]:
-            raise RuntimeError("Experiment sources or input archives changed during the run")
+            raise RuntimeError(
+                "Experiment sources or input archives changed during the run"
+            )
         settings["source_verified"] = True
         (output / "settings.json").write_text(json.dumps(settings, indent=2) + "\n")
 

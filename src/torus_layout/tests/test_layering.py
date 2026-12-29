@@ -783,9 +783,7 @@ def test_dense_graph_cycle_rows_fit_local_license(size, local_solver, monkeypatc
     )
     assert status == "OPTIMAL" and cap == len(edges) // 2
     assert flags is not None
-    initial = LayerAssignmentResult(
-        {node: i for i, node in enumerate(nodes)}, flags, 0
-    )
+    initial = LayerAssignmentResult({node: i for i, node in enumerate(nodes)}, flags, 0)
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
     monkeypatch.setattr(minimize_wraps, "optimize", inspect)
     trial = minimize_wraps.solve_fixed_layers(

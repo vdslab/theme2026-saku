@@ -150,7 +150,10 @@ def main():
     sys.path[:0] = [str(source / "src"), str(source / "experiments")]
     raw_catalog = catalog_path.read_bytes()
     catalog = json.loads(raw_catalog)
-    with (ROOT / "output/real_feedback_gallery_20261215/paper-benchmark/input-fingerprints.csv").open(newline="") as stream:
+    with (
+        ROOT
+        / "output/real_feedback_gallery_20261215/paper-benchmark/input-fingerprints.csv"
+    ).open(newline="") as stream:
         existing = {row["case_id"] for row in csv.DictReader(stream)}
     selected = list(candidates(catalog, existing))
     print(
