@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -17,6 +17,8 @@ from .lib.embedding import (
     edges_by_directed_strip,
     map_node_layers,
 )
+
+type _ActiveDeltas = dict[tuple[int, int], dict[int, tuple[Edge, int]]]
 
 
 @dataclass
@@ -149,37 +151,49 @@ def sift_blocks_paper_54(
         return max(0, (abs(2 * (right[2] - left[2]) + shift) + correction) // 2)
 
     count_pair = pair_cross_integer if optimize_work else pair_cross
+    edge_multiplicity: dict[Edge, int] = Counter(edges) if allow_y_wrap else {}
 
-    def edge_strip_crossings(edge: Edge, pair: tuple[int, int]) -> int:
-        total = 0
-        for other in strips[pair]:
-            if other != edge:
-                total += count_pair(edge, other)
-        return total
+    def parting_pair_delta(
+        pos_e0: int,
+        pos_e1: int,
+        w_e: int,
+        change: int,
+        pos_f0: int,
+        pos_f1: int,
+        w_f: int,
+    ) -> int:
+        stats.edge_pair_evals += 2
+        shift, correction = integer_pair_terms(
+            (pos_e0, pos_e1, w_e), (pos_f0, pos_f1, w_f)
+        )
+        center = 2 * (w_f - w_e) + shift
+        return max(0, (abs(center - 2 * change) + correction) // 2) - max(
+            0, (abs(center) + correction) // 2
+        )
 
-    def try_parting_step(edge: Edge, pair: tuple[int, int], change: int) -> int:
-        """Return the crossing delta without updating the embedding."""
-        w = winding[edge]
-        if not optimize_work:
-            before = edge_strip_crossings(edge, pair)
-            winding[edge] = w + change
-            after = edge_strip_crossings(edge, pair)
-            winding[edge] = w
-            return after - before
-
-        # The two windings use the same endpoint ranks and pair terms.
-        left = (pos[edge[0]], pos[edge[1]], w)
+    def parting_delta(edge: Edge, change: int, others: list[Edge]) -> int:
+        p0, p1, w = pos[edge[0]], pos[edge[1]], winding[edge]
         delta = 0
-        for other in strips[pair]:
-            if other == edge:
-                continue
-            right = (pos[other[0]], pos[other[1]], winding[other])
-            shift, correction = integer_pair_terms(left, right)
-            center = 2 * (right[2] - w) + shift
-            delta += max(0, (abs(center - 2 * change) + correction) // 2)
-            delta -= max(0, (abs(center) + correction) // 2)
-        stats.edge_pair_evals += 2 * (len(strips[pair]) - 1)
+        for other in others:
+            if other != edge:
+                u, v = other
+                delta += parting_pair_delta(
+                    p0, p1, w, change, pos[u], pos[v], winding[other]
+                )
         return delta
+
+    def parting_frontier(
+        pair: tuple[int, int],
+        change: int,
+        incident: list[Edge],
+        ptr: int,
+    ) -> tuple[Edge, int] | None:
+        m = len(incident)
+        if ptr < 3 * m:
+            edge = incident[ptr % m]
+            if change * winding[edge] < 1:
+                return edge, parting_delta(edge, change, strips[pair])
+        return None
 
     def block_affected_crossings(block: int) -> int:
         total = 0
@@ -194,7 +208,9 @@ def sift_blocks_paper_54(
                     total += count_pair(e1, e2)
         return total
 
-    def swap_blocks(b1: int, b2: int) -> tuple[int, set[tuple[int, int]]]:
+    def swap_blocks(
+        b1: int, b2: int, active_deltas: _ActiveDeltas | None = None
+    ) -> tuple[int, set[tuple[int, int]]]:
         """Swap adjacent blocks b1 (left) and b2 (right) and return crossing delta."""
         shared = block_layers[b1].keys() & block_layers[b2].keys()
         if not shared:
@@ -213,6 +229,13 @@ def sift_blocks_paper_54(
                     for e2 in e2s:
                         if e1 != e2:
                             delta -= count_pair(e1, e2)
+                if active_deltas is not None and (frontiers := active_deltas.get(pair)):
+                    # Only endpoint comparisons involving the adjacent block can change.
+                    for change, (edge, candidate_delta) in frontiers.items():
+                        frontiers[change] = (
+                            edge,
+                            candidate_delta - parting_delta(edge, change, e2s),
+                        )
 
         for layer in shared:
             n1 = block_layers[b1][layer]
@@ -229,6 +252,12 @@ def sift_blocks_paper_54(
                     for e2 in e2s:
                         if e1 != e2:
                             delta += count_pair(e1, e2)
+                if active_deltas is not None and (frontiers := active_deltas.get(pair)):
+                    for change, (edge, candidate_delta) in frontiers.items():
+                        frontiers[change] = (
+                            edge,
+                            candidate_delta + parting_delta(edge, change, e2s),
+                        )
         return delta, affected_pairs
 
     def move_block_to_front_wrap(block: int) -> int:
@@ -349,8 +378,11 @@ def sift_blocks_paper_54(
                     winding[edge] = -1
             cur_delta += block_affected_crossings(block)
 
-            in_ptr = {pair: 0 for pair, _ in in_strips}
-            out_ptr = {pair: 0 for pair, _ in out_strips}
+            active_deltas: _ActiveDeltas = defaultdict(dict)
+            scans = (
+                (-1, in_strips, {pair: 0 for pair, _ in in_strips}),
+                (1, out_strips, {pair: 0 for pair, _ in out_strips}),
+            )
 
             cur_idx = orig_idx
             for step in range(n_blocks):
@@ -365,7 +397,7 @@ def sift_blocks_paper_54(
                 if step > 0:
                     if cur_idx < n_blocks - 1:
                         other = sequence[cur_idx + 1]
-                        delta, changed_strips = swap_blocks(block, other)
+                        delta, changed_strips = swap_blocks(block, other, active_deltas)
                         cur_delta += delta
                         sequence[cur_idx], sequence[cur_idx + 1] = other, block
                         cur_idx += 1
@@ -377,52 +409,71 @@ def sift_blocks_paper_54(
                         cur_idx = 0
                         stats.wrap_steps += 1
 
-                # Monotonic parting update independently per strip (after <= before).
-                for pair, inc in in_strips:
-                    if (
-                        optimize_work
-                        and changed_strips is not None
-                        and pair not in changed_strips
-                    ):
-                        continue
-                    m = len(inc)
-                    ptr = in_ptr[pair]
-                    while ptr < 3 * m:
-                        edge = inc[ptr % m]
-                        if winding[edge] <= -1:
-                            break
-                        delta = try_parting_step(edge, pair, -1)
-                        stats.parting_tests += 1
-                        if delta > 0:
-                            break
-                        winding[edge] -= 1
-                        cur_delta += delta
-                        ptr += 1
-                        stats.parting_advances += 1
-                    in_ptr[pair] = ptr
+                # Initialize the frontiers at the start and rebuild them after a wrap.
+                if changed_strips is None:
+                    active_deltas.clear()
+                    for change, scan_strips, pointers in scans:
+                        for pair, incident in scan_strips:
+                            frontier = parting_frontier(
+                                pair, change, incident, pointers[pair]
+                            )
+                            if frontier is not None:
+                                active_deltas[pair][change] = frontier
 
-                for pair, out in out_strips:
-                    if (
-                        optimize_work
-                        and changed_strips is not None
-                        and pair not in changed_strips
-                    ):
-                        continue
-                    m = len(out)
-                    ptr = out_ptr[pair]
-                    while ptr < 3 * m:
-                        edge = out[ptr % m]
-                        if winding[edge] >= 1:
-                            break
-                        delta = try_parting_step(edge, pair, 1)
-                        stats.parting_tests += 1
-                        if delta > 0:
-                            break
-                        winding[edge] += 1
-                        cur_delta += delta
-                        ptr += 1
-                        stats.parting_advances += 1
-                    out_ptr[pair] = ptr
+                # Monotonic parting update independently per strip (after <= before).
+                for change, scan_strips, pointers in scans:
+                    for pair, incident in scan_strips:
+                        if (
+                            optimize_work
+                            and changed_strips is not None
+                            and pair not in changed_strips
+                        ):
+                            continue
+                        frontiers = active_deltas[pair]
+                        ptr = pointers[pair]
+                        while (frontier := frontiers.get(change)) is not None:
+                            edge, delta = frontier
+                            stats.parting_tests += 1
+                            if delta > 0:
+                                break
+
+                            old_w = winding[edge]
+                            new_w = old_w + change
+                            winding[edge] = new_w
+                            multiplicity = edge_multiplicity[edge]
+                            cur_delta += multiplicity * delta
+                            ptr += 1
+                            stats.parting_advances += 1
+
+                            if (opposite := frontiers.get(-change)) is not None:
+                                other, other_delta = opposite
+                                if other == edge:
+                                    other_delta = parting_delta(
+                                        other, -change, strips[pair]
+                                    )
+                                else:
+                                    args = (
+                                        pos[other[0]],
+                                        pos[other[1]],
+                                        winding[other],
+                                        -change,
+                                        pos[edge[0]],
+                                        pos[edge[1]],
+                                    )
+                                    other_delta += multiplicity * (
+                                        parting_pair_delta(*args, new_w)
+                                        - parting_pair_delta(*args, old_w)
+                                    )
+                                frontiers[-change] = other, other_delta
+
+                            next_frontier = parting_frontier(
+                                pair, change, incident, ptr
+                            )
+                            if next_frontier is None:
+                                del frontiers[change]
+                            else:
+                                frontiers[change] = next_frontier
+                        pointers[pair] = ptr
 
                 if cur_delta < best_delta:
                     best_delta = cur_delta

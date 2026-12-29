@@ -1,21 +1,30 @@
 """既存のGurobi環境設定。環境生成は求解時のみ行う。"""
 
 import os
-from collections.abc import Generator
-from contextlib import contextmanager
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from contextvars import ContextVar
-from typing import cast
+from typing import Any, cast
+
 import gurobipy as gp
 from dotenv import load_dotenv
 
 _local_license: ContextVar[bool] = ContextVar(
     "torus_layout_local_license", default=False
 )
+_shared_env: ContextVar[tuple[object, bool, list[bool], gp.Env] | None] = ContextVar(
+    "torus_layout_shared_env", default=None
+)
 
 
-def optimize(model: gp.Model) -> None:
+def optimize(
+    model: gp.Model, callback: Callable[[gp.Model, int], None] | None = None
+) -> None:
     try:
-        model.optimize()
+        if callback is None:
+            model.optimize()
+        else:
+            model.optimize(callback)
     except gp.GurobiError as error:
         if error.errno != gp.GRB.Error.SIZE_LIMIT_EXCEEDED:
             raise
@@ -32,8 +41,89 @@ def optimize(model: gp.Model) -> None:
         ) from error
 
 
+class _CallbackModelProxy:
+    """Keep one-argument optimize hooks compatible with lazy constraints."""
+
+    _model: gp.Model
+    _callback: Callable[[gp.Model, int], None]
+
+    def __init__(
+        self, model: gp.Model, callback: Callable[[gp.Model, int], None]
+    ) -> None:
+        object.__setattr__(self, "_model", model)
+        object.__setattr__(self, "_callback", callback)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._model, name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        setattr(self._model, name, value)
+
+    def optimize(self, callback: Any = None, *args: Any, **kwargs: Any) -> Any:
+        if callback is None:
+            return self._model.optimize(self._callback, *args, **kwargs)
+
+        def combined(model: gp.Model, where: int) -> None:
+            self._callback(model, where)
+            callback(model, where)
+
+        return self._model.optimize(combined, *args, **kwargs)
+
+
+def run_optimize(
+    optimize_fn: Any,
+    model: gp.Model,
+    callback: Callable[[gp.Model, int], None] | None = None,
+) -> None:
+    if callback is None:
+        optimize_fn(model)
+    elif optimize_fn is optimize:
+        optimize(model, callback=callback)
+    else:
+        optimize_fn(_CallbackModelProxy(model, callback))
+
+
 @contextmanager
-def use_local_license(enabled: bool = True) -> Generator[None, None, None]:
+def shared_gurobi_env(
+    env_factory: Callable[[], gp.Env] | None = None,
+) -> Generator[gp.Env]:
+    factory = create_gurobi_env if env_factory is None else env_factory
+    local_mode = _local_license.get()
+    current = _shared_env.get()
+    if (
+        current is not None
+        and current[0] is factory
+        and current[1] == local_mode
+        and current[2][0]
+    ):
+        yield current[3]
+        return
+    with factory() as env:
+        alive = [True]
+        token = _shared_env.set((factory, local_mode, alive, env))
+        try:
+            yield env
+        finally:
+            alive[0] = False
+            _shared_env.reset(token)
+
+
+def acquire_gurobi_env(
+    env_factory: Callable[[], gp.Env],
+) -> AbstractContextManager[gp.Env]:
+    current = _shared_env.get()
+    if (
+        current is not None
+        and current[0] is env_factory
+        and current[1] == _local_license.get()
+        and current[2][0]
+    ):
+        return nullcontext(current[3])
+    return env_factory()
+
+
+@contextmanager
+def use_local_license(enabled: bool = True) -> Generator[None]:
     """Explicit, scoped local-license selection; never a silent WLS fallback."""
     token = _local_license.set(enabled)
     try:

@@ -1,5 +1,6 @@
 """既存の階層調整手法を、同じデータ契約で選択する。"""
 
+from contextlib import nullcontext
 from time import perf_counter
 from typing import Protocol
 
@@ -15,6 +16,7 @@ from ..models import (
     SolverOptions,
     Weights,
 )
+from . import minimize_wraps
 from .balance.barycenter import optimize_barycenter
 from .balance.diff import optimize_diff
 from .search import find_minimum_configuration
@@ -58,6 +60,33 @@ def balance_layers(
     solver: SolverBackend = constants.DEFAULT_LAYER_SOLVER,
     solver_options: SolverOptions | None = None,
 ) -> LayerAssignmentResult:
+    return _balance_layers_internal(
+        graph,
+        torus_count,
+        layer_count,
+        method,
+        w=w,
+        lam=lam,
+        initial_assignment=initial_assignment,
+        solver=solver,
+        solver_options=solver_options,
+    )
+
+
+def _balance_layers_internal(
+    graph: Graph,
+    torus_count: int,
+    layer_count: int,
+    method: BalanceMethod = constants.DEFAULT_BALANCE_METHOD,
+    *,
+    w: Weights | None = None,
+    lam: dict[Edge, int] | None = None,
+    initial_assignment: LayerAssignmentResult | None = None,
+    solver: SolverBackend = constants.DEFAULT_LAYER_SOLVER,
+    solver_options: SolverOptions | None = None,
+    fixed_zero_edges: frozenset[Edge] | None = None,
+    scc_torus_counts: tuple[tuple[tuple[Edge, ...], int], ...] | None = None,
+) -> LayerAssignmentResult:
     edges = list(set(graph.edges))
     weights: Weights = {edge: 1 for edge in edges} if w is None else w
     spans: dict[Edge, int] = {edge: 1 for edge in edges} if lam is None else lam
@@ -100,6 +129,8 @@ def balance_layers(
             spans,
             initial_assignment=initial_assignment,
             solver="gurobi",
+            fixed_zero_edges=fixed_zero_edges,
+            scc_torus_counts=scc_torus_counts,
         )
     if method == "barycenter":
         return optimize_barycenter(
@@ -176,29 +207,41 @@ def assign_layers(
         if solver == "cpsat"
         else (solver_options, solver_options, None)
     )
-    search = find_minimum_configuration(
-        graph, w, lam, solver=solver, solver_options=search_options
-    )
-    if search.layer_count is None or search.torus_count is None:
-        return None
-    balance_options = base_options
-    if total_budget is not None and solver == "cpsat":
-        remaining = max(0.05, total_budget - (perf_counter() - started))
-        workers = base_options.num_search_workers if base_options is not None else None
-        balance_options = SolverOptions(
-            max_time_in_seconds=remaining, num_search_workers=workers
+    factory = minimize_wraps.create_gurobi_env
+    env_context = nullcontext()
+    if solver == "gurobi" and callable(factory):
+        from .lib.solver import shared_gurobi_env
+
+        env_context = shared_gurobi_env(factory)
+
+    with env_context:
+        search = find_minimum_configuration(
+            graph, w, lam, solver=solver, solver_options=search_options
         )
-    assignment = balance_layers(
-        graph,
-        search.torus_count,
-        search.layer_count,
-        method,
-        w=w,
-        lam=lam,
-        initial_assignment=search.initial_assignment,
-        solver=solver,
-        solver_options=balance_options,
-    )
-    if not assignment.node_to_layer:
-        return None
-    return search, assignment
+        if search.layer_count is None or search.torus_count is None:
+            return None
+        balance_options = base_options
+        if total_budget is not None and solver == "cpsat":
+            remaining = max(0.05, total_budget - (perf_counter() - started))
+            workers = (
+                base_options.num_search_workers if base_options is not None else None
+            )
+            balance_options = SolverOptions(
+                max_time_in_seconds=remaining, num_search_workers=workers
+            )
+        assignment = _balance_layers_internal(
+            graph,
+            search.torus_count,
+            search.layer_count,
+            method,
+            w=w,
+            lam=lam,
+            initial_assignment=search.initial_assignment,
+            solver=solver,
+            solver_options=balance_options,
+            fixed_zero_edges=search.fixed_zero_edges,
+            scc_torus_counts=search.scc_torus_counts,
+        )
+        if not assignment.node_to_layer:
+            return None
+        return search, assignment

@@ -7,7 +7,11 @@ import math
 from collections import Counter, defaultdict, deque
 from random import Random
 
-from torus_layout.crossing.joint_seam import optimize_joint_seam_with_stats
+from torus_layout.crossing.joint_seam import (
+    JointSeamStats,
+    _extend_reachability,
+    optimize_joint_seam_with_stats,
+)
 from torus_layout.models import (
     CrossingResult,
     Edge,
@@ -44,6 +48,33 @@ def _independent_is_dag(order: Layers, block_of: dict[Node, int]) -> bool:
             if indeg[v] == 0:
                 queue.append(v)
     return seen == len(nodes)
+
+
+def test_extend_reachability_matches_dag_prefixes() -> None:
+    block_of: dict[Node, int] = {i: i for i in range(71)}
+    batches = [
+        (),
+        ((0, 1), (1, 70), (0, 1)),
+        ((70, 69), (0, 69)),
+        ((69, 0),),  # Closes a cycle through multiple earlier layers.
+        ((2, 2),),
+        ((3, 4), (4, 3)),  # Closes a cycle within the same batch.
+        ((2, 0), (69, 3)),
+    ]
+    reach = (0,) * len(block_of)
+    accepted: Layers = {}
+    for batch in batches:
+        order: Layers = accepted | {
+            len(accepted) + i: [a, b] for i, (a, b) in enumerate(batch)
+        }
+        extended = _extend_reachability(reach, batch)
+        assert (extended is not None) == _independent_is_dag(order, block_of)
+        if extended is not None:
+            reach = extended
+            accepted = order
+    assert reach[2] == sum(1 << i for i in (0, 1, 3, 69, 70))
+    assert reach[3] == 0
+    assert _extend_reachability((), ()) == ()
 
 
 def _exhaustive_oracle(
@@ -214,6 +245,7 @@ def test_exhaustive_oracle_24_cases_across_3_to_5_layers() -> None:
             result, stats = optimize_joint_seam_with_stats(sub, crossing)
             assert result is not None
             assert stats.exact_optimal
+            assert stats.expansions == 0
             assert stats.relaxed_cost == oracle_rel, (
                 f"Relaxed mismatch L={num_layers} trial={trial}"
             )
@@ -226,7 +258,7 @@ def test_exhaustive_oracle_24_cases_across_3_to_5_layers() -> None:
 
 def test_astar_matches_oracle_when_relaxed_optimum_is_cyclic() -> None:
     """Construct small cases where relaxed optimal cuts induce block cycles so A* activates."""
-    for seed in (5007, 5061):
+    for seed, expansions in ((5007, 8), (5061, 16)):
         sub, crossing = _build_fixture(5, [3] * 5, seed, num_chains=3, extra_edges=8)
         # Vary both original-to-original edges and chain ends, keeping inner windings zero.
         rng = Random(seed + 77)
@@ -250,13 +282,32 @@ def test_astar_matches_oracle_when_relaxed_optimum_is_cyclic() -> None:
         result, stats = optimize_joint_seam_with_stats(sub, embedding)
         assert result is not None, seed
         assert _independent_is_dag(result.order, block_of), seed
-        assert stats.exact_optimal and stats.used_astar and stats.expansions > 0, seed
+        assert stats == JointSeamStats(
+            used_astar=True,
+            expansions=expansions,
+            relaxed_cost=2,
+            final_cost=3,
+            uniform_upper_bound=5,
+        ), seed
         assert stats.relaxed_cost < stats.final_cost, seed
         assert stats.relaxed_cost == _exhaustive_oracle(
             sub, embedding, require_dag=False
         ), seed
         assert stats.final_cost == _exhaustive_oracle(
             sub, embedding, require_dag=True
+        ), seed
+        limited, limited_stats = optimize_joint_seam_with_stats(
+            sub, embedding, max_expansions=2
+        )
+        assert limited is not None and _independent_is_dag(limited.order, block_of)
+        assert limited_stats == JointSeamStats(
+            used_astar=True,
+            exact_optimal=False,
+            expansions=2,
+            relaxed_cost=2,
+            final_cost=5,
+            uniform_upper_bound=5,
+            hit_expansion_limit=True,
         ), seed
 
 

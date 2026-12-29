@@ -1,7 +1,7 @@
 """Joint seam and common-turn optimization on cyclic adjacent layer pairs."""
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from heapq import heappop, heappush
@@ -281,6 +281,27 @@ def _uniform_cut(
     return best_cost, best_gaps
 
 
+def _extend_reachability(
+    reach: tuple[int, ...], pairs: tuple[_BlockPair, ...]
+) -> tuple[int, ...] | None:
+    """Extend strict transitive closure, rejecting any cycle in the batch."""
+    if not pairs:
+        return reach
+    cur = list(reach)
+    for a, c in pairs:
+        if a == c or (cur[c] >> a) & 1:
+            return None
+        if (cur[a] >> c) & 1:
+            continue
+        added = (1 << c) | cur[c]
+        bit_a = 1 << a
+        cur[a] |= added
+        for x, mask in enumerate(cur):
+            if mask & bit_a:
+                cur[x] = mask | added
+    return tuple(cur)
+
+
 def _search_acyclic_paths(
     blocks_by_layer: list[list[int]],
     tables: _CostTables,
@@ -295,24 +316,33 @@ def _search_acyclic_paths(
         stats.final_cost = upper
         return best_gaps
 
+    block_index = {
+        block: i
+        for i, block in enumerate(
+            dict.fromkeys(block for blocks in blocks_by_layer for block in blocks)
+        )
+    }
+    indexed_layers = [
+        [block_index[block] for block in blocks] for blocks in blocks_by_layer
+    ]
     cut_pairs = [
         [_cut_pairs(blocks, gap) for gap in range(max(1, len(blocks)))]
-        for blocks in blocks_by_layer
+        for blocks in indexed_layers
     ]
-
-    def acyclic(path: Sequence[int]) -> bool:
-        return _acyclic_block_order(pairs[gap] for pairs, gap in zip(cut_pairs, path))
+    empty_reach = (0,) * len(block_index)
 
     stats.used_astar = True
     tie = count()
-    pq: list[tuple[_Cost, _Cost, int, int, tuple[int, ...]]] = []
+    pq: list[tuple[_Cost, _Cost, int, int, tuple[int, ...], tuple[int, ...]]] = []
     for start, h in enumerate(remaining):
-        if h[0][start] < upper and acyclic((start,)):
-            heappush(pq, (h[0][start], 0, next(tie), start, (start,)))
+        if h[0][start] < upper:
+            start_reach = _extend_reachability(empty_reach, cut_pairs[0][start])
+            if start_reach is not None:
+                heappush(pq, (h[0][start], 0, next(tie), start, (start,), start_reach))
 
     # Paths with identical endpoints can carry different block constraints.
     while pq and stats.expansions < max_expansions:
-        f, g, _, start, path = heappop(pq)
+        f, g, _, start, path, reach = heappop(pq)
         if f >= upper:
             pq.clear()
             break
@@ -328,9 +358,11 @@ def _search_acyclic_paths(
             new_g = g + cost
             new_f = new_g + rem
             if new_f < upper:
-                next_path = (*path, b)
-                if acyclic(next_path):
-                    heappush(pq, (new_f, new_g, next(tie), start, next_path))
+                next_reach = _extend_reachability(reach, cut_pairs[i + 1][b])
+                if next_reach is not None:
+                    heappush(
+                        pq, (new_f, new_g, next(tie), start, (*path, b), next_reach)
+                    )
 
     stats.hit_expansion_limit = bool(pq) and stats.expansions >= max_expansions
     stats.exact_optimal = not stats.hit_expansion_limit
