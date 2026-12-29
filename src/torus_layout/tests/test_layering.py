@@ -2,6 +2,7 @@ from contextlib import nullcontext
 from contextvars import copy_context
 from itertools import pairwise, permutations, product
 from types import SimpleNamespace
+from typing import Any, cast
 
 import gurobipy as gp
 import pytest
@@ -31,7 +32,7 @@ from torus_layout.layering.lib.solver import (
     shared_gurobi_env,
     use_local_license,
 )
-from torus_layout.models import LayerAssignmentResult
+from torus_layout.models import Edge, Flags, LayerAssignmentResult, Node
 
 CASES = [
     (tuple(range(4)), ((0, 1), (1, 2), (2, 3))),
@@ -290,7 +291,8 @@ def test_balance_ignores_invalid_or_empty_warm_start(
 
 
 def test_dag_model_has_only_two_rows_per_free_edge(local_solver):
-    nodes, edges = [0, 1, 2], [(0, 1), (1, 2)]
+    nodes: list[Node] = [0, 1, 2]
+    edges: list[Edge] = [(0, 1), (1, 2)]
     with local_solver() as env, gp.Model(env=env) as model:
         add_layer_variables_and_constraints(
             model, nodes, edges, 3, dict.fromkeys(edges, 1)
@@ -322,10 +324,10 @@ def test_fixed_layer_probe_uses_best_bound_and_accepts_start_at_cap(
     local_solver, monkeypatch
 ):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
-    nodes = [0, 1, 2]
-    edges = [(0, 1), (1, 0), (1, 2)]
-    fixed = frozenset({(1, 2)})
-    spans = dict.fromkeys(edges, 1)
+    nodes: list[Node] = [0, 1, 2]
+    edges: list[Edge] = [(0, 1), (1, 0), (1, 2)]
+    fixed: frozenset[Edge] = frozenset({(1, 2)})
+    spans: dict[Edge, int] = dict.fromkeys(edges, 1)
     initial = LayerAssignmentResult(
         {0: 0, 1: 1, 2: 2},
         {(0, 1): False, (1, 0): True, (1, 2): False},
@@ -380,10 +382,10 @@ def test_capped_probe_stops_at_user_objective_with_start_at_cap(
     local_solver, monkeypatch
 ):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
-    nodes = list(range(4))
-    edges = list(pairwise([*nodes, 0]))
-    ranks = dict(enumerate((0, 2, 1, 3)))
-    flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
+    nodes: list[Node] = list(range(4))
+    edges: list[Edge] = list(pairwise([*nodes, 0]))
+    ranks: dict[Node, int] = dict(enumerate((0, 2, 1, 3)))
+    flags: Flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
     result = minimize_wraps.solve_fixed_layers(
         nodes,
         edges,
@@ -399,9 +401,9 @@ def test_capped_probe_stops_at_user_objective_with_start_at_cap(
 
 def test_capped_probe_uses_scc_lower_bounds(local_solver, monkeypatch):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
-    nodes = list(range(8))
-    first = tuple(pairwise((0, 1, 2, 3, 0)))
-    second = tuple(pairwise((4, 5, 6, 7, 4)))
+    nodes: list[Node] = list(range(8))
+    first: tuple[Edge, ...] = tuple(pairwise((0, 1, 2, 3, 0)))
+    second: tuple[Edge, ...] = tuple(pairwise((4, 5, 6, 7, 4)))
 
     def inspect(model):
         model.update()
@@ -422,9 +424,9 @@ def test_capped_probe_uses_scc_lower_bounds(local_solver, monkeypatch):
 
 
 def test_scc_decomposition_handles_deep_graph_and_self_loops():
-    nodes = list(range(2000))
-    forward = list(pairwise(nodes))
-    edges = [*forward, (1500, 1499), (1999, 1999)]
+    nodes: list[Node] = list(range(2000))
+    forward: list[Edge] = list(pairwise(nodes))
+    edges: list[Edge] = [*forward, (1500, 1499), (1999, 1999)]
     decomposition = decompose_scc(nodes, edges)
     assert len(decomposition.components) == len(nodes) - 1
     assert decomposition.components[1499] == (1499, 1500)
@@ -434,9 +436,10 @@ def test_scc_decomposition_handles_deep_graph_and_self_loops():
 
 
 def test_integer_reconstruction_enforces_both_weighted_span_bounds():
-    nodes, edges = [0, 1, 2], [(0, 1), (1, 2), (0, 2)]
-    spans = dict.fromkeys(edges, 2)
-    flags = dict.fromkeys(edges, False)
+    nodes: list[Node] = [0, 1, 2]
+    edges: list[Edge] = [(0, 1), (1, 2), (0, 2)]
+    spans: dict[Edge, int] = dict.fromkeys(edges, 2)
+    flags: Flags = dict.fromkeys(edges, False)
     assert reconstruct_integer_layers(nodes, edges, flags, spans, 5) is None
     assert reconstruct_integer_layers(nodes, edges, flags, spans, 6) == (
         {0: 0, 1: 2, 2: 4},
@@ -449,15 +452,16 @@ def test_integer_reconstruction_enforces_both_weighted_span_bounds():
 
 
 def test_read_assignment_recovers_fractional_ranks():
-    nodes, edges = [0, 1], [(0, 1)]
-    model = SimpleNamespace(Status=GRB.OPTIMAL, SolCount=1)
-    y = {0: SimpleNamespace(X=0.5), 1: SimpleNamespace(X=1.5)}
+    nodes: list[Node] = [0, 1]
+    edges: list[Edge] = [(0, 1)]
+    model: Any = SimpleNamespace(Status=GRB.OPTIMAL, SolCount=1)
+    y: Any = {0: SimpleNamespace(X=0.5), 1: SimpleNamespace(X=1.5)}
     ranks, flags = read_assignment(
         model,
         nodes,
         edges,
         y,
-        {},
+        cast(Any, {}),
         fixed_zero_edges=frozenset(edges),
         minimum_spans={(0, 1): 1},
         layer_count=2,
@@ -468,14 +472,12 @@ def test_read_assignment_recovers_fractional_ranks():
 
 
 def test_cycle_detection_deduplicates_and_bounds_short_cycles():
-    edges = [(0, 1), (1, 0), (1, 2), (2, 0), (0, 1), (2, 2)]
+    edges: list[Edge] = [(0, 1), (1, 0), (1, 2), (2, 0), (0, 1), (2, 2)]
+    k4_edges: list[Edge] = list(permutations(range(4), 2))
     assert fas_cuts.find_two_cycles(edges) == [((0, 1), (1, 0))]
     assert fas_cuts.find_three_cycles(edges) == [((0, 1), (1, 2), (2, 0))]
     assert fas_cuts.find_three_cycles(edges, max_cycles=0) == []
-    assert (
-        len(fas_cuts.find_three_cycles(list(permutations(range(4), 2)), max_cycles=2))
-        == 2
-    )
+    assert len(fas_cuts.find_three_cycles(k4_edges, max_cycles=2)) == 2
     cycles = fas_cuts.find_violated_cycles([0, 1, 2], edges)
     assert cycles[0] == [(2, 2)]
     assert set().union(*map(set, cycles)) == set(edges)
@@ -540,12 +542,13 @@ def test_diff_uses_simplified_objective_and_improves_warm_start(
     uniform, local_solver, monkeypatch
 ):
     monkeypatch.setattr(diff, "create_gurobi_env", local_solver)
-    nodes, edges = [0, 1, 2], [(0, 1), (1, 0), (1, 2)]
-    spans = dict.fromkeys(edges, 1)
-    weights = (
+    nodes: list[Node] = [0, 1, 2]
+    edges: list[Edge] = [(0, 1), (1, 0), (1, 2)]
+    spans: dict[Edge, int] = dict.fromkeys(edges, 1)
+    weights: dict[Edge, float] = (
         dict.fromkeys(edges, 2.0) if uniform else dict(zip(edges, [2.0, 0.5, 4.0]))
     )
-    fixed = frozenset({(1, 2)})
+    fixed: frozenset[Edge] = frozenset({(1, 2)})
     initial = LayerAssignmentResult(
         {0: 0, 1: 1, 2: 3}, {(0, 1): False, (1, 0): True, (1, 2): False}, 0
     )
@@ -606,8 +609,8 @@ def test_diff_recovers_fractional_optimum(local_solver, monkeypatch):
 
 def test_capped_probe_proves_infeasible_via_best_bound_stop(local_solver, monkeypatch):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
-    nodes = list(range(4))
-    edges = list(pairwise([*nodes, 0]))
+    nodes: list[Node] = list(range(4))
+    edges: list[Edge] = list(pairwise([*nodes, 0]))
     result = minimize_wraps.solve_fixed_layers(nodes, edges, 4, max_torus_count=0)
     assert result.torus_count is None
     assert result.normalized_status == "INFEASIBLE"
@@ -669,9 +672,9 @@ def test_large_layer_count_four_cycle(local_solver, monkeypatch, reject_first_re
     from torus_layout.layering.lib import results
 
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
-    nodes = list(range(4))
-    edges = list(pairwise([*nodes, 0]))
-    spans = dict.fromkeys(edges, 1)
+    nodes: list[Node] = list(range(4))
+    edges: list[Edge] = list(pairwise([*nodes, 0]))
+    spans: dict[Edge, int] = dict.fromkeys(edges, 1)
     attempts = []
 
     def inspect(model):
@@ -705,13 +708,13 @@ def test_large_layer_count_four_cycle(local_solver, monkeypatch, reject_first_re
 
 @pytest.mark.parametrize("solver", ["gurobi", "cpsat"])
 def test_search_tightens_unproved_wrap_count(solver, local_solver, monkeypatch):
-    nodes = tuple(range(7))
-    cycle = tuple(pairwise((0, 1, 2, 3, 0)))
-    edges = cycle + ((0, 2), (0, 4), (4, 5), (5, 6))
+    nodes: tuple[Node, ...] = tuple(range(7))
+    cycle: tuple[Edge, ...] = tuple(pairwise((0, 1, 2, 3, 0)))
+    edges: tuple[Edge, ...] = cycle + ((0, 2), (0, 4), (4, 5), (5, 6))
     graph = Graph(nodes, edges)
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
-    old_ranks = dict(enumerate((3, 0, 1, 2, 4, 5, 6)))
-    old_flags = {(u, v): old_ranks[u] > old_ranks[v] for u, v in edges}
+    old_ranks: dict[Node, int] = dict(enumerate((3, 0, 1, 2, 4, 5, 6)))
+    old_flags: Flags = {(u, v): old_ranks[u] > old_ranks[v] for u, v in edges}
     queries = []
     step2 = []
 
@@ -735,8 +738,8 @@ def test_search_tightens_unproved_wrap_count(solver, local_solver, monkeypatch):
             return minimize_wraps.FixedLayerSolve(
                 LayerAssignmentResult({}, {}, 0), None, GRB.INFEASIBLE, "INFEASIBLE"
             )
-        ranks = dict(enumerate((0, 1, 2, 3, 1, 2, 3)))
-        flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
+        ranks: dict[Node, int] = dict(enumerate((0, 1, 2, 3, 1, 2, 3)))
+        flags: Flags = {(u, v): ranks[u] > ranks[v] for u, v in edges}
         return minimize_wraps.FixedLayerSolve(
             LayerAssignmentResult(ranks, flags, 0), 1, GRB.OPTIMAL, "OPTIMAL"
         )
@@ -750,7 +753,9 @@ def test_search_tightens_unproved_wrap_count(solver, local_solver, monkeypatch):
     from torus_layout.layering import router
 
     monkeypatch.setattr(router, "optimize_diff", balance)
-    result, assignment = assign_layers(graph, solver=solver)
+    assigned = assign_layers(graph, solver=solver)
+    assert assigned is not None
+    result, assignment = assigned
     assert queries == [(4, 2), (2, 1), (3, 1)]
     assert (result.torus_count, result.layer_count, result.normalized_status) == (
         1,
@@ -764,8 +769,8 @@ def test_search_tightens_unproved_wrap_count(solver, local_solver, monkeypatch):
 
 @pytest.mark.parametrize("size", [15, 16])
 def test_dense_graph_cycle_rows_fit_local_license(size, local_solver, monkeypatch):
-    nodes = list(range(size))
-    edges = list(permutations(nodes, 2))
+    nodes: list[Node] = list(range(size))
+    edges: list[Edge] = list(permutations(nodes, 2))
     row_counts = []
 
     def inspect(model):
@@ -778,7 +783,9 @@ def test_dense_graph_cycle_rows_fit_local_license(size, local_solver, monkeypatc
     )
     assert status == "OPTIMAL" and cap == len(edges) // 2
     assert flags is not None
-    initial = LayerAssignmentResult(dict(enumerate(nodes)), flags, 0)
+    initial = LayerAssignmentResult(
+        {node: i for i, node in enumerate(nodes)}, flags, 0
+    )
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
     monkeypatch.setattr(minimize_wraps, "optimize", inspect)
     trial = minimize_wraps.solve_fixed_layers(
@@ -793,7 +800,7 @@ def test_dense_graph_cycle_rows_fit_local_license(size, local_solver, monkeypatc
 def test_unused_minimum_span_is_ignored(solver, local_solver, monkeypatch):
     monkeypatch.setattr(minimize_wraps, "create_gurobi_env", local_solver)
     graph = Graph((0, 1), ((0, 1),))
-    spans = {(0, 1): 1, (1, 0): 3}
+    spans: dict[Edge, int] = {(0, 1): 1, (1, 0): 3}
     result = find_minimum_configuration(graph, lam=spans, solver=solver)
     assert (result.layer_count, result.torus_count) == (2, 0)
     trial = minimize_wraps.solve_fixed_layers([0, 1], [(0, 1)], 2, spans, solver=solver)
@@ -803,7 +810,7 @@ def test_unused_minimum_span_is_ignored(solver, local_solver, monkeypatch):
 def test_shared_environment_respects_license_scope_and_lifetime():
     modes = []
 
-    def factory():
+    def factory() -> Any:
         modes.append(_local_license.get())
         return nullcontext(object())
 
