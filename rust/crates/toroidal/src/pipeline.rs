@@ -47,7 +47,11 @@ pub struct ToroidalTimings {
     pub balance_sec: f64,
     /// Dummy-node subdivision runtime.
     pub subdivision_sec: f64,
-    /// Crossing reduction and seam optimization runtime.
+    /// Crossing reduction (initialization + sifting) runtime.
+    pub sifting_sec: f64,
+    /// Seam optimization DP / A* runtime.
+    pub seam_dp_sec: f64,
+    /// Total crossing reduction and seam optimization runtime.
     pub crossing_sec: f64,
     /// Coordinate assignment runtime.
     pub coordinate_sec: f64,
@@ -104,6 +108,8 @@ pub fn run_pipeline(
         search_sec: layering.search.runtime,
         balance_sec: layering.balance.runtime,
         subdivision_sec,
+        sifting_sec: crossing.sifting_sec,
+        seam_dp_sec: crossing.seam_dp_sec,
         crossing_sec,
         coordinate_sec,
     };

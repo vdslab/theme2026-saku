@@ -656,17 +656,18 @@ fn search_acyclic_paths(
     best_gaps
 }
 
-/// Minimize seam segments subject to zero dummy-to-dummy seams and acyclic unsplit blocks.
+/// Minimize seam segments subject to zero dummy-to-dummy seams and optional acyclic blocks.
 ///
-/// Mirrors `torus_layout.crossing.joint_seam.optimize_joint_seam_with_stats`.
+/// When `require_acyclic_blocks` is `false`, returns the relaxed cyclic DP optimum directly.
 ///
 /// # Errors
 ///
 /// Returns [`ToroidalError::InvalidEmbedding`] if the embedding violates proper cyclic structure.
-pub fn optimize_joint_seam_with_stats(
+pub fn optimize_joint_seam_with_options(
     sub: &SubdividedGraph,
     order: &[Vec<usize>],
     winding: &[i32],
+    require_acyclic_blocks: bool,
     max_expansions: usize,
 ) -> Result<(Option<Embedding>, JointSeamStats), ToroidalError> {
     let mut stats = JointSeamStats::default();
@@ -705,33 +706,35 @@ pub fn optimize_joint_seam_with_stats(
     stats.final_cost = Some(relaxed);
 
     let blocks = build_dummy_blocks(sub)?;
-    let mut block_of = vec![0usize; sub.node_count];
-    for (b, nodes) in blocks.iter().enumerate() {
-        for &node in nodes {
-            block_of[node] = b;
+    if require_acyclic_blocks {
+        let mut block_of = vec![0usize; sub.node_count];
+        for (b, nodes) in blocks.iter().enumerate() {
+            for &node in nodes {
+                block_of[node] = b;
+            }
         }
-    }
-    let blocks_by_layer: Vec<Vec<usize>> = rotated_layers
-        .iter()
-        .map(|&l| order[l].iter().map(|&n| block_of[n]).collect())
-        .collect();
-    let initial_pairs: Vec<Vec<(usize, usize)>> = blocks_by_layer
-        .iter()
-        .zip(&best_gaps)
-        .map(|(blocks, &gap)| cut_pairs(blocks, gap))
-        .collect();
+        let blocks_by_layer: Vec<Vec<usize>> = rotated_layers
+            .iter()
+            .map(|&l| order[l].iter().map(|&n| block_of[n]).collect())
+            .collect();
+        let initial_pairs: Vec<Vec<(usize, usize)>> = blocks_by_layer
+            .iter()
+            .zip(&best_gaps)
+            .map(|(blocks, &gap)| cut_pairs(blocks, gap))
+            .collect();
 
-    if !acyclic_block_order(&initial_pairs) {
-        let Some(acyclic_gaps) = search_acyclic_paths(
-            &blocks_by_layer,
-            &tables,
-            &remaining,
-            &mut stats,
-            max_expansions,
-        ) else {
-            return Ok((None, stats));
-        };
-        best_gaps = acyclic_gaps;
+        if !acyclic_block_order(&initial_pairs) {
+            let Some(acyclic_gaps) = search_acyclic_paths(
+                &blocks_by_layer,
+                &tables,
+                &remaining,
+                &mut stats,
+                max_expansions,
+            ) else {
+                return Ok((None, stats));
+            };
+            best_gaps = acyclic_gaps;
+        }
     }
 
     let mut new_order = order.to_vec();
@@ -767,6 +770,22 @@ pub fn optimize_joint_seam_with_stats(
     }
 
     Ok((Some((new_order, new_winding)), stats))
+}
+
+/// Minimize seam segments subject to zero dummy-to-dummy seams and acyclic unsplit blocks.
+///
+/// Mirrors `torus_layout.crossing.joint_seam.optimize_joint_seam_with_stats`.
+///
+/// # Errors
+///
+/// Returns [`ToroidalError::InvalidEmbedding`] if the embedding violates proper cyclic structure.
+pub fn optimize_joint_seam_with_stats(
+    sub: &SubdividedGraph,
+    order: &[Vec<usize>],
+    winding: &[i32],
+    max_expansions: usize,
+) -> Result<(Option<Embedding>, JointSeamStats), ToroidalError> {
+    optimize_joint_seam_with_options(sub, order, winding, true, max_expansions)
 }
 
 #[cfg(test)]

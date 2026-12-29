@@ -2,7 +2,8 @@
 
 use std::env;
 
-use gurobi_rs::{Env, Model, Status, param};
+pub use gurobi_rs::Env;
+use gurobi_rs::{Model, Status, param};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 

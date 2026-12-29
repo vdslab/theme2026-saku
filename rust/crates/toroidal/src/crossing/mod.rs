@@ -7,6 +7,8 @@ pub mod paper_sifting;
 pub mod seam;
 pub mod unwind;
 
+use std::time::Instant;
+
 use serde::{Deserialize, Serialize};
 
 use crate::error::ToroidalError;
@@ -14,7 +16,9 @@ use crate::subdivision::SubdividedGraph;
 
 pub use crossings::count_all_crossings;
 pub use initialization::initial_order;
-pub use joint_seam::{JointSeamStats, optimize_joint_seam_with_stats};
+pub use joint_seam::{
+    JointSeamStats, optimize_joint_seam_with_options, optimize_joint_seam_with_stats,
+};
 pub use paper_sifting::{Paper54Stats, sift_blocks_paper_54};
 pub use seam::{count_seam_segments, optimize_seam, seam_score};
 pub use unwind::unwind_levels;
@@ -60,7 +64,7 @@ impl Default for CrossingConfig {
 }
 
 /// Output of toroidal crossing reduction and seam optimization.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CrossingResult {
     /// Final vertex ordering inside each layer `0..m`.
     pub order: Vec<Vec<usize>>,
@@ -72,6 +76,10 @@ pub struct CrossingResult {
     pub sifting_stats: Paper54Stats,
     /// Joint seam optimization statistics (present only when `SeamMethod::Joint` ran).
     pub seam_stats: Option<JointSeamStats>,
+    /// Wall-clock runtime of initialization + sifting in seconds.
+    pub sifting_sec: f64,
+    /// Wall-clock runtime of seam optimization in seconds.
+    pub seam_dp_sec: f64,
 }
 
 /// Run circular barycenter initialization, `paper-54` sifting, and optional seam optimization.
@@ -87,9 +95,11 @@ pub fn reduce_crossings(
     sub: &SubdividedGraph,
     config: CrossingConfig,
 ) -> Result<CrossingResult, ToroidalError> {
+    let t_sift = Instant::now();
     let init = initial_order(sub);
     let (order, winding, sifting_stats) =
         sift_blocks_paper_54(sub, &init, config.rounds, config.allow_y_wrap)?;
+    let sifting_sec = t_sift.elapsed().as_secs_f64();
 
     if !config.allow_y_wrap || config.seam_method == SeamMethod::None {
         let crossings = count_all_crossings(sub, &order, &winding);
@@ -99,13 +109,17 @@ pub fn reduce_crossings(
             crossings,
             sifting_stats,
             seam_stats: None,
+            sifting_sec,
+            seam_dp_sec: 0.0,
         });
     }
 
+    let t_seam = Instant::now();
     match config.seam_method {
         SeamMethod::Joint => {
             let (maybe_res, seam_stats) =
                 optimize_joint_seam_with_stats(sub, &order, &winding, config.max_astar_expansions)?;
+            let seam_dp_sec = t_seam.elapsed().as_secs_f64();
             let Some((final_order, final_winding)) = maybe_res else {
                 return Err(ToroidalError::JointSeamInfeasible);
             };
@@ -116,11 +130,14 @@ pub fn reduce_crossings(
                 crossings,
                 sifting_stats,
                 seam_stats: Some(seam_stats),
+                sifting_sec,
+                seam_dp_sec,
             })
         }
         SeamMethod::Sequential => {
             let (final_order, final_winding) =
                 process_sequential_boundaries(sub, &order, &winding)?;
+            let seam_dp_sec = t_seam.elapsed().as_secs_f64();
             let crossings = count_all_crossings(sub, &final_order, &final_winding);
             Ok(CrossingResult {
                 order: final_order,
@@ -128,6 +145,8 @@ pub fn reduce_crossings(
                 crossings,
                 sifting_stats,
                 seam_stats: None,
+                sifting_sec,
+                seam_dp_sec,
             })
         }
         SeamMethod::None => unreachable!("handled above"),
