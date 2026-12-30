@@ -337,6 +337,10 @@ fn smoke_solver_tuning_solves_cyclic_graph_optimally() -> Result<(), Box<dyn std
     use toroidal::layering::assign_layers_with_env;
     use toroidal::solver::SolverTuning;
 
+    let default_cfg = SolverConfig::default();
+    assert_eq!(default_cfg.threads, 0);
+    assert_eq!(default_cfg.tuning, SolverTuning::recommended());
+
     let tuning = SolverTuning {
         branch_priority_t: Some(10),
         var_hint_from_warmstart: true,

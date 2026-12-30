@@ -86,13 +86,13 @@ pub struct SolverConfig {
     pub verbose: bool,
     /// Per-model time limit in seconds (`None` leaves Gurobi's default).
     pub time_limit: Option<f64>,
-    /// Number of solver threads (`1` for deterministic single-threaded runs).
+    /// Number of solver threads (`0` lets Gurobi choose automatically; `1` for deterministic single-threaded runs).
     pub threads: i32,
     /// Random seed passed to Gurobi.
     pub seed: i32,
     /// Relative MIP optimality gap tolerance.
     pub mip_gap: f64,
-    /// Opt-in structure-driven Gurobi tuning parameters (A-2 #8/#9).
+    /// Structure-driven Gurobi tuning parameters (defaults to [`SolverTuning::recommended`]).
     pub tuning: SolverTuning,
 }
 
@@ -102,10 +102,10 @@ impl Default for SolverConfig {
             license: LicenseMode::Wls,
             verbose: false,
             time_limit: Some(10.0),
-            threads: 1,
+            threads: 0,
             seed: 0,
             mip_gap: 0.0,
-            tuning: SolverTuning::default(),
+            tuning: SolverTuning::recommended(),
         }
     }
 }

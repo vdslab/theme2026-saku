@@ -24,6 +24,16 @@ pub struct RadialDrawOptions {
     pub show_ring_labels: bool,
     /// Whether to draw vertex labels and blue-filled circles (set `false` for compact white-circle panels).
     pub show_node_labels: bool,
+    /// Optional target panel size `(width_pt, height_pt)` for 1:1 paper-figure rendering.
+    pub target_box_pt: Option<(f64, f64)>,
+    /// Optional vertex circle radius in points (paper-panel mode).
+    pub node_radius_pt: Option<f64>,
+    /// Optional edge stroke width in points (paper-panel mode).
+    pub edge_width_pt: Option<f64>,
+    /// Optional arrowhead scale in points matching matplotlib `mutation_scale` (paper-panel mode).
+    pub arrow_scale_pt: Option<f64>,
+    /// Whether to draw concentric layer guide circles as thin solid lines instead of dashed lines.
+    pub solid_guides: bool,
     /// Rasterization DPI for PNG outputs.
     pub dpi: f32,
 }
@@ -34,6 +44,11 @@ impl Default for RadialDrawOptions {
             quality: 24.0,
             show_ring_labels: true,
             show_node_labels: true,
+            target_box_pt: None,
+            node_radius_pt: None,
+            edge_width_pt: None,
+            arrow_scale_pt: None,
+            solid_guides: false,
             dpi: 180.0,
         }
     }
@@ -202,10 +217,29 @@ pub fn render_radial_svg(
 ) -> Result<String, RadialError> {
     let coords = &result.coordinates;
     let n = result.graph.node_count();
+    let is_paper = options.target_box_pt.is_some();
     let outer_radius = coords.radii.iter().copied().fold(1.0_f64, f64::max);
-    let limit = outer_radius + DRAWING_MARGIN;
-    let side = (outer_radius * 2.0 * 44.0).clamp(MIN_SIDE_PT, MAX_SIDE_PT);
-    let pad = 12.0;
+    let steps_by_seg = sampling_steps(&coords.polar, &coords.winding, options.quality)?;
+    let max_curve_r = result
+        .hierarchy
+        .chains
+        .iter()
+        .flat_map(|chain| sample_chain(chain, &coords.polar, &coords.winding, &steps_by_seg))
+        .map(|(x, y)| x.hypot(y))
+        .fold(outer_radius, f64::max);
+    let limit = if is_paper {
+        max_curve_r + max_curve_r * 0.12 + 0.3
+    } else {
+        outer_radius + DRAWING_MARGIN
+    };
+    let (side, pad) = if let Some((box_w, box_h)) = options.target_box_pt {
+        (box_w.min(box_h), 0.0)
+    } else {
+        (
+            (outer_radius * 2.0 * 44.0).clamp(MIN_SIDE_PT, MAX_SIDE_PT),
+            12.0,
+        )
+    };
     let scale = (side - 2.0 * pad) / (2.0 * limit);
     let center = side * 0.5;
     let to_svg =
@@ -221,7 +255,9 @@ pub fn render_radial_svg(
             }
         }
     }
-    let node_r = if nearest.is_finite() {
+    let node_r = if let Some(r) = options.node_radius_pt {
+        r
+    } else if nearest.is_finite() {
         let base = if options.show_node_labels {
             NODE_RADIUS_BASE_PT
         } else {
@@ -234,13 +270,22 @@ pub fn render_radial_svg(
         9.5
     };
     let marker_scale = node_r / NODE_RADIUS_BASE_PT;
-    let arrow_len = 8.5 * marker_scale.max(0.6);
-    let arrow_w = 5.2 * marker_scale.max(0.6);
+    let (arrow_len, arrow_w) = if let Some(a_scale) = options.arrow_scale_pt {
+        (0.62 * a_scale, 0.50 * a_scale)
+    } else if is_paper {
+        (0.62 * 6.4, 0.50 * 6.4)
+    } else {
+        (8.5 * marker_scale.max(0.6), 5.2 * marker_scale.max(0.6))
+    };
 
     let mut doc = SvgDocument::new(side, side).with_background("#ffffff");
 
     // Concentric guide circles.
-    let ring_stroke = StrokeStyle::dashed("#c7c7c7", 0.85, "2,3");
+    let ring_stroke = if options.solid_guides || is_paper {
+        StrokeStyle::solid("#e5e7eb", 0.5)
+    } else {
+        StrokeStyle::dashed("#c7c7c7", 0.85, "2,3")
+    };
     for &r in &coords.radii {
         if r > 0.0 {
             doc.add_circle(center, center, r * scale, None, Some(&ring_stroke));
@@ -248,7 +293,6 @@ pub fn render_radial_svg(
     }
 
     // Spiral edges.
-    let steps_by_seg = sampling_steps(&coords.polar, &coords.winding, options.quality)?;
     let reversed_set: HashSet<(usize, usize)> = result.reversed_edges.iter().copied().collect();
     let chain_index: HashMap<(usize, usize), usize> = result
         .layout_edges
@@ -272,19 +316,36 @@ pub fn render_radial_svg(
         entry.push(orig);
     }
 
-    let fwd_stroke = StrokeStyle::solid(
-        if options.show_node_labels {
-            "#333333"
-        } else {
-            "#222222"
-        },
-        if options.show_node_labels { 1.1 } else { 1.5 },
-    );
-    let rev_stroke = StrokeStyle::dashed(
-        "#d55e00",
-        if options.show_node_labels { 1.15 } else { 1.6 },
-        "5,3.5",
-    );
+    let edge_w = options
+        .edge_width_pt
+        .unwrap_or(if options.show_node_labels { 1.1 } else { 1.5 });
+    let fwd_stroke = if is_paper {
+        StrokeStyle::solid("#333333", edge_w).with_opacity(0.88)
+    } else {
+        StrokeStyle::solid(
+            if options.show_node_labels {
+                "#333333"
+            } else {
+                "#222222"
+            },
+            edge_w,
+        )
+    };
+    let rev_stroke = if is_paper {
+        let dash = format!("{:.2},{:.2}", 4.0 * edge_w, 2.0 * edge_w);
+        StrokeStyle::dashed("#d55e00", edge_w, dash).with_opacity(0.88)
+    } else {
+        StrokeStyle::dashed(
+            "#d55e00",
+            if options.show_node_labels { 1.15 } else { 1.6 },
+            "5,3.5",
+        )
+    };
+    let shrink_end = if is_paper {
+        node_r * 0.90
+    } else {
+        node_r + 1.0
+    };
 
     for layout_edge in group_order {
         let ci = chain_index[&layout_edge];
@@ -307,7 +368,7 @@ pub fn render_radial_svg(
                 &mut doc,
                 &svg_pts,
                 if is_rev { &rev_stroke } else { &fwd_stroke },
-                node_r + 1.0,
+                shrink_end,
                 arrow_len,
                 arrow_w,
             );
@@ -340,7 +401,7 @@ pub fn render_radial_svg(
                     &mut doc,
                     &svg_pts,
                     if is_rev { &rev_stroke } else { &fwd_stroke },
-                    node_r + 1.0,
+                    shrink_end,
                     arrow_len,
                     arrow_w,
                 );
@@ -379,12 +440,16 @@ pub fn render_radial_svg(
         "#ffffff"
     };
     let node_stroke = StrokeStyle::solid(
-        if options.show_node_labels {
+        if is_paper {
+            "#1f2937"
+        } else if options.show_node_labels {
             "#2b5c8f"
         } else {
             "#222222"
         },
-        if options.show_node_labels {
+        if is_paper {
+            0.75
+        } else if options.show_node_labels {
             1.1 * marker_scale.max(0.6)
         } else {
             1.5
@@ -417,14 +482,23 @@ fn draw_spiral_arrow(
     let Some((trimmed, tip, dir)) = trim_polyline_end(points, shrink_end) else {
         return;
     };
-    if let Some((shaft, base, _)) = trim_polyline_end(&trimmed, arrow_len) {
+    if let Some((shaft, base, _)) = trim_polyline_end(&trimmed, arrow_len * 0.72) {
+        let poly_base = trim_polyline_end(&trimmed, arrow_len)
+            .map(|(_, b, _)| b)
+            .unwrap_or(base);
         doc.add_polyline(&shaft, stroke);
         let nx = -dir.1;
         let ny = dir.0;
         let half_w = 0.5 * arrow_w;
-        let left = (base.0 + nx * half_w, base.1 + ny * half_w);
-        let right = (base.0 - nx * half_w, base.1 - ny * half_w);
-        doc.add_polygon(&[tip, left, right], Some(&stroke.color), None);
+        let left = (poly_base.0 + nx * half_w, poly_base.1 + ny * half_w);
+        let right = (poly_base.0 - nx * half_w, poly_base.1 - ny * half_w);
+        if (stroke.opacity - 1.0).abs() > 1e-6 {
+            doc.begin_group(None, None, Some(stroke.opacity));
+            doc.add_polygon(&[tip, left, right], Some(&stroke.color), None);
+            doc.end_group();
+        } else {
+            doc.add_polygon(&[tip, left, right], Some(&stroke.color), None);
+        }
     } else {
         doc.add_polyline(&trimmed, stroke);
     }
