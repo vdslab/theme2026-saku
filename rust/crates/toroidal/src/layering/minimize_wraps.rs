@@ -80,6 +80,9 @@ pub fn solve_fixed_layers(
     for strict in [false, true] {
         let mut model = Model::with_env("Torus_Minimize_Torus_Edges", env)?;
         apply_common_params(&mut model, solver_cfg)?;
+        if let Some(focus) = solver_cfg.tuning.mip_focus_step1b {
+            model.set_param(param::MIPFocus, focus)?;
+        }
 
         let (y_vars, t_vars) = add_layer_variables_and_constraints(
             &mut model,
@@ -93,6 +96,7 @@ pub fn solve_fixed_layers(
             scc_mode,
             initial_assignment,
             strict,
+            &solver_cfg.tuning,
         )?;
 
         let mut obj = Expr::default();

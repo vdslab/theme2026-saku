@@ -330,3 +330,40 @@ fn smoke_simplex_lp_warmstart() -> Result<(), Box<dyn std::error::Error>> {
     assert!((model.get_attr(attr::ObjVal)? - 6.0).abs() < 1e-9);
     Ok(())
 }
+
+#[test]
+fn smoke_solver_tuning_solves_cyclic_graph_optimally() -> Result<(), Box<dyn std::error::Error>> {
+    use layout_core::SimpleDigraph;
+    use toroidal::layering::assign_layers_with_env;
+    use toroidal::solver::SolverTuning;
+
+    let tuning = SolverTuning {
+        branch_priority_t: Some(10),
+        var_hint_from_warmstart: true,
+        mip_focus_step1a: Some(2),
+        mip_focus_step1b: Some(1),
+        mip_focus_step2: Some(2),
+        no_rel_heur_time_step2: Some(0.0),
+        cuts: None,
+        zero_half_cuts: Some(2),
+        implied_cuts: Some(2),
+        presolve: Some(2),
+        var_branch: None,
+        symmetry: Some(2),
+        mip_gap_abs: Some(0.5),
+    };
+    let config = SolverConfig {
+        license: LicenseMode::Wls,
+        time_limit: Some(10.0),
+        tuning,
+        ..SolverConfig::default()
+    };
+    let env = create_env(&config)?;
+    // Directed 4-cycle with one chord: min wrap count T* = 1.
+    let graph = SimpleDigraph::from_indexed(4, vec![(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)])?;
+    let res = assign_layers_with_env(&graph, &env, &config)?;
+    assert_eq!(res.search.torus_count, 1);
+    assert_eq!(res.search.status, NormalizedStatus::Optimal);
+    assert_eq!(res.balance.status, NormalizedStatus::Optimal);
+    Ok(())
+}

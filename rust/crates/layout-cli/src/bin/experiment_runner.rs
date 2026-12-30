@@ -28,7 +28,7 @@ use toroidal::crossing::{
 use toroidal::drawing::{ToroidalDrawOptions, render_toroidal_svg, save_toroidal_drawing};
 use toroidal::error::ToroidalError;
 use toroidal::layering::{assign_layers_with_env, solve_fixed_layers};
-use toroidal::solver::{Env, LicenseMode, SolverConfig, create_env};
+use toroidal::solver::{Env, LicenseMode, SolverConfig, SolverTuning, create_env};
 use toroidal::subdivision::insert_dummy_nodes;
 
 #[derive(Deserialize)]
@@ -42,6 +42,10 @@ enum Request {
         run_no_ywrap: bool,
         #[serde(default = "default_rounds")]
         rounds: usize,
+        #[serde(default)]
+        threads: Option<i32>,
+        #[serde(default)]
+        tuning: Option<SolverTuning>,
     },
     ToroidalFixedLayers {
         graph: RawGraphJson,
@@ -117,6 +121,7 @@ fn solver_cfg(time_limit: Option<f64>) -> SolverConfig {
         threads: 1,
         seed: 0,
         mip_gap: 0.0,
+        tuning: SolverTuning::default(),
     }
 }
 
@@ -154,10 +159,18 @@ fn handle_toroidal_pair(
     time_limit: Option<f64>,
     run_no_ywrap: bool,
     rounds: usize,
+    threads: Option<i32>,
+    tuning: Option<SolverTuning>,
     env_slot: &mut Option<Env>,
 ) -> Result<Value, Box<dyn std::error::Error>> {
     let graph = SimpleDigraph::from_raw(raw)?;
-    let cfg = solver_cfg(time_limit);
+    let mut cfg = solver_cfg(time_limit);
+    if let Some(th) = threads {
+        cfg.threads = th;
+    }
+    if let Some(tu) = tuning {
+        cfg.tuning = tu;
+    }
     let env = ensure_env(env_slot, &cfg)?;
 
     let t_total = Instant::now();
@@ -734,11 +747,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         time_limit,
                         run_no_ywrap,
                         rounds,
+                        threads,
+                        tuning,
                     } => handle_toroidal_pair(
                         &graph,
                         time_limit,
                         run_no_ywrap,
                         rounds,
+                        threads,
+                        tuning,
                         &mut env_slot,
                     ),
                     Request::ToroidalFixedLayers {
