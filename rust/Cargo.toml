@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/layout-core",
+    "crates/layout-render",
+    "crates/cylindrical",
+    "crates/radial",
+    "crates/toroidal",
+    "crates/layout-cli",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+layout-core = { path = "crates/layout-core" }
+layout-render = { path = "crates/layout-render" }
+cylindrical = { path = "crates/cylindrical" }
+radial = { path = "crates/radial" }
+toroidal = { path = "crates/toroidal" }
+gurobi-rs = { version = "2", features = ["gurobi14"] }
+dotenvy = "0.15"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+resvg = "0.45"
+svg2pdf = "0.13"

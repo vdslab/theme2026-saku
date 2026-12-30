@@ -6,6 +6,7 @@
 | [src/generator/](../src/generator/) · [src/layout_common/](../src/layout_common/) | 生成入力、複数レイアウトの共通部品。 |
 | [src/radial_layout/](../src/radial_layout/) | 放射型の比較実装。通常の階層描画は実験からGraphviz `dot` を実行する。 |
 | [src/cylindrical_layout/](../src/cylindrical_layout/) | Bachmaier ら（2008 / 2011 / 2012）の循環階層（円筒）描画の原論文実装。 |
+| [rust/](../rust/) | Rust ワークスペース（`layout-core`, `layout-render`, `cylindrical`, `radial`, `toroidal`, `layout-cli`）。論文で扱う全 3 パイプラインと純 Rust 描画（SVG/PNG/PDF）を実装。ビルド・テストは `rust/` 配下で `GUROBI_HOME=/Library/gurobi1400/macos_universal2` を指定して `cargo build --release -p layout-cli` / `cargo test --workspace`。 |
 | [experiments/](../experiments/) | 実験・監査・集計・描画スクリプト。`run_torus_study.py`・`run_torus_validation.py` が主な入口で、共通処理は `torus_study/`。 |
 | パッケージごとの `tests/` と [experiments/tests/](../experiments/tests/) | 本体と実験コードの検証。[実行手順](testing.md) |
 | `documents/` | 研究背景、定式化、決定事項、参照価値のある検証記録。 |

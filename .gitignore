@@ -148,3 +148,6 @@ output/**/*.html
 output/**/workers/
 output/**/case_progress.jsonl
 
+# Rust build artifacts
+/rust/target/
+
