@@ -7,6 +7,7 @@ use layout_core::{ranks_fit_unit_span, reconstruct_integer_layers_unit_span};
 
 use crate::error::ToroidalError;
 use crate::layering::fas_cuts::add_short_cycle_constraints;
+use crate::solver::SolverTuning;
 
 /// Tolerance for checking integrality of Gurobi MIP/LP variable values.
 pub const INTEGER_TOLERANCE: f64 = 1e-6;
@@ -126,6 +127,7 @@ pub fn add_layer_variables_and_constraints(
     scc_bound_mode: SccBoundMode,
     initial_assignment: Option<&RawLayerAssignment>,
     strict_tolerances: bool,
+    tuning: &SolverTuning,
 ) -> Result<(Vec<Var>, Vec<Option<Var>>), ToroidalError> {
     configure_big_m_tolerances(model, layer_count, strict_tolerances)?;
 
@@ -203,6 +205,26 @@ pub fn add_layer_variables_and_constraints(
     }
 
     model.update()?;
+
+    if let Some(pri) = tuning.branch_priority_t {
+        for v in &y_vars {
+            model.set_obj_attr(attr::BranchPriority, v, 0)?;
+        }
+        for tv in t_vars.iter().flatten() {
+            model.set_obj_attr(attr::BranchPriority, tv, pri)?;
+        }
+    }
+
+    if tuning.var_hint_from_warmstart
+        && let Some(initial) = initial_assignment
+        && initial.flags.len() == edges.len()
+    {
+        for (maybe_t, &flag) in t_vars.iter().zip(&initial.flags) {
+            if let Some(tv) = maybe_t {
+                model.set_obj_attr(attr::VarHintVal, tv, if flag { 1.0 } else { 0.0 })?;
+            }
+        }
+    }
 
     if let Some(initial) = initial_assignment
         && valid_warm_start(

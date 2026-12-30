@@ -28,7 +28,7 @@ use toroidal::crossing::{
 use toroidal::drawing::{ToroidalDrawOptions, render_toroidal_svg, save_toroidal_drawing};
 use toroidal::error::ToroidalError;
 use toroidal::layering::{assign_layers_with_env, solve_fixed_layers};
-use toroidal::solver::{Env, LicenseMode, SolverConfig, create_env};
+use toroidal::solver::{Env, LicenseMode, SolverConfig, SolverTuning, create_env};
 use toroidal::subdivision::insert_dummy_nodes;
 
 #[derive(Deserialize)]
@@ -42,6 +42,10 @@ enum Request {
         run_no_ywrap: bool,
         #[serde(default = "default_rounds")]
         rounds: usize,
+        #[serde(default)]
+        threads: Option<i32>,
+        #[serde(default)]
+        tuning: Option<SolverTuning>,
     },
     ToroidalFixedLayers {
         graph: RawGraphJson,
@@ -84,6 +88,24 @@ enum Request {
         show_node_labels: bool,
         #[serde(default)]
         tile_pad_fraction: Option<f64>,
+        #[serde(default)]
+        target_box_pt: Option<(f64, f64)>,
+        #[serde(default)]
+        aspect_ratio: Option<f64>,
+        #[serde(default)]
+        tile_pad_x_fraction: Option<f64>,
+        #[serde(default)]
+        tile_pad_y_fraction: Option<f64>,
+        #[serde(default)]
+        node_radius_pt: Option<f64>,
+        #[serde(default)]
+        edge_width_pt: Option<f64>,
+        #[serde(default)]
+        arrow_scale_pt: Option<f64>,
+        #[serde(default = "default_true")]
+        show_seam_frame: bool,
+        #[serde(default)]
+        solid_guides: bool,
         #[serde(default = "default_dpi")]
         dpi: f32,
         #[serde(default)]
@@ -114,9 +136,10 @@ fn solver_cfg(time_limit: Option<f64>) -> SolverConfig {
         license: LicenseMode::Wls,
         verbose: false,
         time_limit,
-        threads: 1,
+        threads: 0,
         seed: 0,
         mip_gap: 0.0,
+        tuning: SolverTuning::recommended(),
     }
 }
 
@@ -154,10 +177,18 @@ fn handle_toroidal_pair(
     time_limit: Option<f64>,
     run_no_ywrap: bool,
     rounds: usize,
+    threads: Option<i32>,
+    tuning: Option<SolverTuning>,
     env_slot: &mut Option<Env>,
 ) -> Result<Value, Box<dyn std::error::Error>> {
     let graph = SimpleDigraph::from_raw(raw)?;
-    let cfg = solver_cfg(time_limit);
+    let mut cfg = solver_cfg(time_limit);
+    if let Some(th) = threads {
+        cfg.threads = th;
+    }
+    if let Some(tu) = tuning {
+        cfg.tuning = tu;
+    }
     let env = ensure_env(env_slot, &cfg)?;
 
     let t_total = Instant::now();
@@ -580,6 +611,19 @@ fn handle_network_simplex(raw: &RawGraphJson) -> Result<Value, Box<dyn std::erro
     }))
 }
 
+#[derive(Default)]
+struct PaperRenderStyle {
+    target_box_pt: Option<(f64, f64)>,
+    aspect_ratio: Option<f64>,
+    tile_pad_x_fraction: Option<f64>,
+    tile_pad_y_fraction: Option<f64>,
+    node_radius_pt: Option<f64>,
+    edge_width_pt: Option<f64>,
+    arrow_scale_pt: Option<f64>,
+    show_seam_frame: bool,
+    solid_guides: bool,
+}
+
 #[allow(clippy::too_many_arguments)]
 fn handle_render(
     method: &str,
@@ -590,6 +634,7 @@ fn handle_render(
     show_layer_labels: bool,
     show_node_labels: bool,
     tile_pad_fraction: Option<f64>,
+    style: &PaperRenderStyle,
     dpi: f32,
     time_limit: Option<f64>,
     rounds: usize,
@@ -618,6 +663,15 @@ fn handle_render(
                 show_layer_labels: show_layer_labels && !tile,
                 show_node_labels,
                 tile_pad_fraction,
+                target_box_pt: style.target_box_pt,
+                aspect_ratio: style.aspect_ratio,
+                tile_pad_x_fraction: style.tile_pad_x_fraction,
+                tile_pad_y_fraction: style.tile_pad_y_fraction,
+                node_radius_pt: style.node_radius_pt,
+                edge_width_pt: style.edge_width_pt,
+                arrow_scale_pt: style.arrow_scale_pt,
+                show_seam_frame: style.show_seam_frame,
+                solid_guides: style.solid_guides,
                 dpi,
             };
             if let Some(path) = output_path {
@@ -656,6 +710,13 @@ fn handle_render(
                 show_layer_labels,
                 show_node_labels,
                 tile_pad_fraction,
+                target_box_pt: style.target_box_pt,
+                aspect_ratio: style.aspect_ratio,
+                node_radius_pt: style.node_radius_pt,
+                edge_width_pt: style.edge_width_pt,
+                arrow_scale_pt: style.arrow_scale_pt,
+                show_seam_frame: style.show_seam_frame,
+                solid_guides: style.solid_guides,
                 dpi,
                 ..CylindricalDrawOptions::default()
             };
@@ -690,6 +751,11 @@ fn handle_render(
             let opts = RadialDrawOptions {
                 show_ring_labels: show_layer_labels,
                 show_node_labels,
+                target_box_pt: style.target_box_pt,
+                node_radius_pt: style.node_radius_pt,
+                edge_width_pt: style.edge_width_pt,
+                arrow_scale_pt: style.arrow_scale_pt,
+                solid_guides: style.solid_guides,
                 dpi,
                 ..RadialDrawOptions::default()
             };
@@ -734,11 +800,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         time_limit,
                         run_no_ywrap,
                         rounds,
+                        threads,
+                        tuning,
                     } => handle_toroidal_pair(
                         &graph,
                         time_limit,
                         run_no_ywrap,
                         rounds,
+                        threads,
+                        tuning,
                         &mut env_slot,
                     ),
                     Request::ToroidalFixedLayers {
@@ -765,23 +835,46 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         show_layer_labels,
                         show_node_labels,
                         tile_pad_fraction,
+                        target_box_pt,
+                        aspect_ratio,
+                        tile_pad_x_fraction,
+                        tile_pad_y_fraction,
+                        node_radius_pt,
+                        edge_width_pt,
+                        arrow_scale_pt,
+                        show_seam_frame,
+                        solid_guides,
                         dpi,
                         time_limit,
                         rounds,
-                    } => handle_render(
-                        &method,
-                        &graph,
-                        output_path,
-                        tile,
-                        dummies,
-                        show_layer_labels,
-                        show_node_labels,
-                        tile_pad_fraction,
-                        dpi,
-                        time_limit,
-                        rounds,
-                        &mut env_slot,
-                    ),
+                    } => {
+                        let style = PaperRenderStyle {
+                            target_box_pt,
+                            aspect_ratio,
+                            tile_pad_x_fraction,
+                            tile_pad_y_fraction,
+                            node_radius_pt,
+                            edge_width_pt,
+                            arrow_scale_pt,
+                            show_seam_frame,
+                            solid_guides,
+                        };
+                        handle_render(
+                            &method,
+                            &graph,
+                            output_path,
+                            tile,
+                            dummies,
+                            show_layer_labels,
+                            show_node_labels,
+                            tile_pad_fraction,
+                            &style,
+                            dpi,
+                            time_limit,
+                            rounds,
+                            &mut env_slot,
+                        )
+                    }
                     Request::SvgToPdf { svg, output_path } => write_svg_output(
                         &svg,
                         &output_path,

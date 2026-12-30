@@ -275,6 +275,9 @@ pub fn solve_min_fas_component(
 
     let mut model = Model::with_env("Torus_MinFAS_LazyCut", env)?;
     apply_common_params(&mut model, solver_cfg)?;
+    if let Some(focus) = solver_cfg.tuning.mip_focus_step1a {
+        model.set_param(param::MIPFocus, focus)?;
+    }
     model.set_param(param::LazyConstraints, 1)?;
 
     let t_vars: Vec<Var> = (0..local_edges.len())

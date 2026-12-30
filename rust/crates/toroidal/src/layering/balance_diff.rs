@@ -208,6 +208,12 @@ pub fn optimize_diff(
 
     let mut model = Model::with_env("Torus_Balance_Diff", env)?;
     apply_common_params(&mut model, solver_cfg)?;
+    if let Some(focus) = solver_cfg.tuning.mip_focus_step2 {
+        model.set_param(param::MIPFocus, focus)?;
+    }
+    if let Some(nr_time) = solver_cfg.tuning.no_rel_heur_time_step2 {
+        model.set_param(param::NoRelHeurTime, nr_time)?;
+    }
 
     let (y_vars, t_vars) = add_layer_variables_and_constraints(
         &mut model,
@@ -221,6 +227,7 @@ pub fn optimize_diff(
         SccBoundMode::Eq,
         warm_ref,
         false,
+        &solver_cfg.tuning,
     )?;
 
     let mut obj = Expr::default();
