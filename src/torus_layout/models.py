@@ -63,6 +63,12 @@ class LayerSearchResult:
         default=None, compare=False, repr=False
     )
     normalized_status: SolverStatus | None = field(default=None, compare=False)
+    fixed_zero_edges: frozenset[Edge] | None = field(
+        default=None, compare=False, repr=False
+    )
+    scc_torus_counts: tuple[tuple[tuple[Edge, ...], int], ...] | None = field(
+        default=None, compare=False, repr=False
+    )
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,5 @@
 """Audit the selected layer counts by exhaustive fixed-layer solves."""
+
 import argparse
 import hashlib
 import json
@@ -20,10 +21,14 @@ def main():
             raise ValueError(f"Source changed since the paired run: {path}")
     sweeps = run / "layer-sweeps.jsonl"
     sweeps.touch(exist_ok=False)
-    args = SimpleNamespace(solver_seconds=settings["solver_seconds"], local_license=True)
+    args = SimpleNamespace(
+        solver_seconds=settings["solver_seconds"], local_license=True
+    )
     for line in (run / "inputs.jsonl").read_text().splitlines():
         case = json.loads(line)
-        graph = Graph(tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"])))
+        graph = Graph(
+            tuple(case["graph"]["nodes"]), tuple(map(tuple, case["graph"]["edges"]))
+        )
         points = [fixed(graph, layers, args) for layers in range(2, case["nodes"] + 1)]
         append(sweeps, {"id": case["id"], "points": points})
 

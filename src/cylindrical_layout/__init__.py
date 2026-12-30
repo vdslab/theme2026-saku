@@ -1,5 +1,7 @@
 """Bachmaier et al. (2008/2011/2012) cyclic (cylindrical) layered graph drawing."""
 
+from typing import TYPE_CHECKING
+
 from .coordinate_assignment import assign_coordinates
 from .crossing_reduction import (
     CROSSING_METHODS,
@@ -23,6 +25,9 @@ from .models import (
 )
 from .pipeline import run_pipeline
 from .subdivision import insert_dummy_nodes
+
+if TYPE_CHECKING:
+    from .drawing import create_cylindrical_figure, draw_cylindrical_graph
 
 __all__ = [
     "CROSSING_METHODS",

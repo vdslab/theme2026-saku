@@ -120,20 +120,28 @@ Torus の境界通過（階層方向 / 層内方向） {row["torus_layer_wrap"]}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("replay", type=Path, help="Directory written by render_real_feedback.py")
+    parser.add_argument(
+        "replay", type=Path, help="Directory written by render_real_feedback.py"
+    )
     folder = parser.parse_args().replay
-    cases = {case["id"]: case for case in json.loads((folder / "results.json").read_text())}
+    cases = {
+        case["id"]: case for case in json.loads((folder / "results.json").read_text())
+    }
     with (folder / "summary.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     if len(rows) != len(cases) or {row["id"] for row in rows} != cases.keys():
-        raise ValueError("The summary and layout results must list the same unique cases.")
+        raise ValueError(
+            "The summary and layout results must list the same unique cases."
+        )
     (folder / "web-previews").mkdir(exist_ok=True)
     cards = [card(folder, row, cases[row["id"]]) for row in rows]
     legacy = ""
     if (folder.parent / "real-layout-gallery/index.html").is_file():
         legacy = '<a href="../real-layout-gallery/index.html">従来の167件</a>'
     page = PAGE.replace("__TOTAL__", str(len(cards))).replace("__LEGACY__", legacy)
-    (folder / "index.html").write_text(page.replace("__CARDS__", "\n".join(cards)), encoding="utf-8")
+    (folder / "index.html").write_text(
+        page.replace("__CARDS__", "\n".join(cards)), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

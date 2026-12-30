@@ -5,8 +5,10 @@ from ...models import SolverStatus
 # Gurobi GRB.Status 定数（gurobipy 未導入環境でも import できるよう数値で保持）
 _GRB_OPTIMAL = 2
 _GRB_INFEASIBLE = 3
+_GRB_CUTOFF = 6
 _GRB_TIME_LIMIT = 9
 _GRB_SUBOPTIMAL = 13
+_GRB_USER_OBJ_LIMIT = 15
 
 # OR-Tools CpSolverStatus 定数
 _CPSAT_UNKNOWN = 0
@@ -20,9 +22,12 @@ def normalize_gurobi_status(status: int, has_solution: bool) -> SolverStatus:
     """Gurobi のモデルステータスを共通ステータスへ変換する。"""
     if status == _GRB_OPTIMAL and has_solution:
         return "OPTIMAL"
-    if status == _GRB_INFEASIBLE:
+    if status in (_GRB_INFEASIBLE, _GRB_CUTOFF):
         return "INFEASIBLE"
-    if status in (_GRB_TIME_LIMIT, _GRB_SUBOPTIMAL) and has_solution:
+    if (
+        status in (_GRB_TIME_LIMIT, _GRB_SUBOPTIMAL, _GRB_USER_OBJ_LIMIT)
+        and has_solution
+    ):
         return "FEASIBLE"
     return "UNKNOWN"
 

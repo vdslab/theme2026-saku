@@ -25,7 +25,12 @@ from torus_layout.crossing.seam import seam_score
 from torus_layout.layering import minimize_wraps
 from torus_layout.layering.balance import diff as diff_balance
 from torus_layout.models import CoordinateResult, Graph, PipelineConfig
-from torus_study.geometry import crossing_metrics, displacement, route_metrics, torus_routes
+from torus_study.geometry import (
+    crossing_metrics,
+    displacement,
+    route_metrics,
+    torus_routes,
+)
 from torus_study.stages import subdivision_metrics
 
 COORD_METHODS = (
@@ -71,7 +76,9 @@ def _uniform_coordinates(sub, crossing) -> CoordinateResult:
     return CoordinateResult(positions, period)
 
 
-def _turn_angle_deg(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> float:
+def _turn_angle_deg(
+    a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]
+) -> float:
     dx1, dy1 = displacement(a, b)
     dx2, dy2 = displacement(b, c)
     n1 = math.hypot(dx1, dy1)
@@ -114,9 +121,7 @@ def _evaluate_coords(graph: Graph, sub, crossing, coords: CoordinateResult) -> d
         "overlap_edge_pairs": geom.get("overlapping_edge_pairs", 0),
         "bends": rm["bends"],
         "sharp_bends_45": sharp_bends,
-        "mean_long_cum_angle": round(
-            sum(long_cum_angles) / len(long_cum_angles), 4
-        )
+        "mean_long_cum_angle": round(sum(long_cum_angles) / len(long_cum_angles), 4)
         if long_cum_angles
         else 0.0,
         "inner_segments": inner_segs,

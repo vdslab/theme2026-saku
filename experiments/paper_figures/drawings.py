@@ -581,7 +581,10 @@ def draw_cylindrical_axes(
                 is_center = offset_x == 0.0
                 a = (pu[0] + offset_x, pu[1])
                 b = (pv[0] + offset_x, pv[1])
-                if max(a[0], b[0]) < ax.get_xlim()[0] or min(a[0], b[0]) > ax.get_xlim()[1]:
+                if (
+                    max(a[0], b[0]) < ax.get_xlim()[0]
+                    or min(a[0], b[0]) > ax.get_xlim()[1]
+                ):
                     continue
                 _draw_arrow_segment(
                     ax,

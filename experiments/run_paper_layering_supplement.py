@@ -55,9 +55,7 @@ def _trace_solver(solve_seconds: float, *, local_license: bool):
         stack.enter_context(solver_lib.use_local_license(True))
     stack.enter_context(patch.object(minimize_wraps, "optimize", tracked_optimize))
     stack.enter_context(patch.object(diff_balance, "optimize", tracked_optimize))
-    stack.enter_context(
-        patch.object(diff_square_balance, "optimize", tracked_optimize)
-    )
+    stack.enter_context(patch.object(diff_square_balance, "optimize", tracked_optimize))
     stack.enter_context(patch.object(qp_balance, "optimize", tracked_optimize))
     return stack
 
@@ -318,7 +316,9 @@ def main() -> None:
                 row["status"] = "error"
                 row["detail"] = str(exc)
             b1_rows.append(row)
-        log(f"[B1 {idx}/{len(cases)}] {case['id']} L={search.layer_count} T={search.torus_count}")
+        log(
+            f"[B1 {idx}/{len(cases)}] {case['id']} L={search.layer_count} T={search.torus_count}"
+        )
 
     b1_fields = [
         "case_id",
@@ -382,8 +382,15 @@ def main() -> None:
         diffs_cross, diffs_bend, diffs_span, diffs_sq, diffs_dum = [], [], [], [], []
         for cid, m in by_case.items():
             d_row, v_row = m.get("diff"), m.get(variant)
-            if d_row and v_row and d_row.get("status") == "ok" and v_row.get("status") == "ok":
-                diffs_cross.append(d_row["geometric_crossings"] - v_row["geometric_crossings"])
+            if (
+                d_row
+                and v_row
+                and d_row.get("status") == "ok"
+                and v_row.get("status") == "ok"
+            ):
+                diffs_cross.append(
+                    d_row["geometric_crossings"] - v_row["geometric_crossings"]
+                )
                 diffs_bend.append(d_row["bends"] - v_row["bends"])
                 diffs_span.append(d_row["span_sum"] - v_row["span_sum"])
                 diffs_sq.append(d_row["span_square_sum"] - v_row["span_square_sum"])
@@ -393,10 +400,14 @@ def main() -> None:
                 "baseline": variant,
                 "n_pairs": len(diffs_cross),
                 "diff_fewer_crossings": sum(1 for x in diffs_cross if x < 0),
-                "median_crossing_diff": round(median(diffs_cross), 2) if diffs_cross else "",
+                "median_crossing_diff": round(median(diffs_cross), 2)
+                if diffs_cross
+                else "",
                 "diff_fewer_bends": sum(1 for x in diffs_bend if x < 0),
                 "median_bend_diff": round(median(diffs_bend), 2) if diffs_bend else "",
-                "median_span_sum_diff": round(median(diffs_span), 2) if diffs_span else "",
+                "median_span_sum_diff": round(median(diffs_span), 2)
+                if diffs_span
+                else "",
                 "median_span_sq_diff": round(median(diffs_sq), 2) if diffs_sq else "",
                 "median_dummies_diff": round(median(diffs_dum), 2) if diffs_dum else "",
             }
@@ -416,7 +427,9 @@ def main() -> None:
                 search = layering_router.find_minimum_configuration(g)
             fixed_l = min(12, math.ceil(math.sqrt(2 * 12)))
             for L in range(2, 13):
-                with _trace_solver(args.solve_seconds, local_license=args.local_license):
+                with _trace_solver(
+                    args.solve_seconds, local_license=args.local_license
+                ):
                     solved = minimize_wraps.solve_fixed_layers(
                         list(g.nodes), list(set(g.edges)), L
                     )
@@ -454,7 +467,9 @@ def main() -> None:
                         **ds,
                     }
                 )
-            log(f"[B2] {cid} search_L={search.layer_count} (T={search.torus_count}) fixed_L={fixed_l}")
+            log(
+                f"[B2] {cid} search_L={search.layer_count} (T={search.torus_count}) fixed_L={fixed_l}"
+            )
 
     b2_fields = [
         "case_id",

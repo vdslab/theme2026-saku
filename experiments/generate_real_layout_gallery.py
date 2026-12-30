@@ -402,7 +402,10 @@ def main():
         case["id"]: case
         for case in load_real_cases(cache, source / "experiments/tfl_outbound.json")
     }
-    with (ROOT / "output/real_feedback_gallery_20261215/paper-benchmark/input-fingerprints.csv").open(newline="") as stream:
+    with (
+        ROOT
+        / "output/real_feedback_gallery_20261215/paper-benchmark/input-fingerprints.csv"
+    ).open(newline="") as stream:
         hashes = {row["case_id"]: row["graph_sha256"] for row in csv.DictReader(stream)}
     all_cases = {}
     existing_digests = set()

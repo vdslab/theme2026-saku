@@ -1,7 +1,7 @@
 """OR-Tools CP-SAT によるトーラス階層割当の変数・制約・ヒント構築。"""
 
-from fractions import Fraction
 import math
+from fractions import Fraction
 from typing import Any
 
 from ortools.sat.python import cp_model

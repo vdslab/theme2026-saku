@@ -2,10 +2,11 @@
 
 import gurobipy as gp
 from gurobipy import GRB
-from ...models import Node, Edge, Weights, LayerAssignmentResult
-from ..lib.solver import create_gurobi_env, optimize
+
+from ...models import Edge, LayerAssignmentResult, Node, Weights
 from ..lib.model import add_layer_variables_and_constraints
 from ..lib.results import read_assignment
+from ..lib.solver import create_gurobi_env, optimize
 
 
 def optimize_diff_square(
